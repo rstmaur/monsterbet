@@ -155,13 +155,34 @@ img{max-width:100%; display:block}
 .age{font-family:var(--ui); font-weight:900; font-size:10.5px; border:1.5px solid var(--soft);
   color:var(--soft); border-radius:99px; padding:2px 8px}
 
+/* Hidden until the hero is off-screen, matching the landing page.
+   position:fixed is otherwise painted mid-page in full-page screenshots. */
 .sticky-cta{position:fixed; left:0; right:0; bottom:0; z-index:80; display:flex;
   align-items:center; gap:12px; padding:9px 14px calc(9px + env(safe-area-inset-bottom));
-  background:#171023; border-top:1px solid rgba(148,178,216,.22)}
+  background:#171023; border-top:1px solid rgba(148,178,216,.22);
+  transform:translateY(110%); transition:transform .22s ease; visibility:hidden}
+.sticky-cta.show{transform:translateY(0); visibility:visible}
 .sticky-cta span{display:flex; flex-direction:column; color:#fff; font-family:var(--ui);
   font-weight:800; font-size:13.5px; line-height:1.2; min-width:0}
 .sticky-cta small{font-family:var(--txt); font-weight:400; font-size:13px; color:#9DB2CE}
 .sticky-cta .btn{margin-left:auto; flex:none; padding:11px 20px; font-size:14.5px}
+@media (prefers-reduced-motion:reduce){.sticky-cta{transition:none}}
+
+.assumptions{margin-top:14px; padding:14px 16px; background:var(--grey); border-radius:12px}
+.assumptions h3{font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--soft); margin-bottom:6px}
+.assumptions p,.assumptions li{font-size:14px; color:var(--mid); line-height:1.55}
+.assumptions ul{margin:6px 0 0; padding:0 0 0 1.15em; list-style:disc}
+.assumptions li{margin:0 0 4px}
+.annualized-details{margin-top:14px; border:1px solid var(--line); border-radius:12px; background:#fff}
+.annualized-details summary{cursor:pointer; list-style:none; padding:14px 16px; position:relative;
+  font-family:var(--ui); font-weight:700; font-size:14.5px; padding-right:42px}
+.annualized-details summary::-webkit-details-marker{display:none}
+.annualized-details summary::after{content:""; position:absolute; right:16px; top:19px; width:7px; height:7px;
+  border-right:2px solid var(--soft); border-bottom:2px solid var(--soft); transform:rotate(45deg)}
+.annualized-details[open] summary::after{transform:rotate(-135deg); top:22px}
+.annualized-details .annualized-body{padding:0 16px 14px}
+.based-on{font-size:13.5px; color:var(--mid); margin-top:8px; line-height:1.45}
 
 .tools-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
 .tool-card{padding:25px; border:1px solid #dfd5f3; border-radius:14px;

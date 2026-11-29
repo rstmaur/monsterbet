@@ -113,24 +113,34 @@
     var bannerText = !result.hasNetEdge
       ? 'No net edge at these prices, after fees.'
       : (result.netEdge < E.THIN_EDGE
-        ? 'A thin net edge — easy to lose to a worse fill or a fee you missed.'
-        : 'There is a net edge in the math, if both sides fill at the prices you entered.');
+        ? 'A thin theoretical result after fees — easy to lose to a worse fill or a fee you missed.'
+        : 'A theoretical net edge after fees, if both sides fill at the prices you entered.');
 
     var warnings = result.warnings.map(function (w) {
       return '<article class="warning ' + w.level + '"><h3>' + escapeHtml(w.title) + '</h3><p>' + escapeHtml(w.text) + '</p></article>';
     }).join('');
 
+    var afterFeesNote = result.hasNetEdge
+      ? ('After fees, the net edge is ' + E.formatPct(result.netEdge) + '. On a ' + E.formatUsd(result.stake, 0) + ' stake, that is ' + E.formatUsd(result.profitOnStake) + ' — you would get ' + E.formatUsd(result.returnIfBothFill) + ' back in total. This is a theoretical result, not a promised profit.')
+      : ('After fees, the two sides cost at least the payout. There is no theoretical profit on a ' + E.formatUsd(result.stake, 0) + ' stake at these numbers.');
+
     results.innerHTML =
       '<div class="result-banner ' + bannerClass + '">' + escapeHtml(bannerText) + '</div>' +
       '<div class="metrics">' +
         metric('Total cost', E.formatUsd(result.totalCost, 4), 'To buy both sides of a $1 payout. Before fees: ' + E.formatUsd(result.costBeforeFees, 4) + '. Fees: ' + E.formatUsd(result.fees, 4) + '.') +
-        metric('Net edge after fees', E.formatPct(result.netEdge), 'Profit per dollar of capital locked, after fees, if both sides fill. This is the number to trust, not the headline gap.') +
-        metric('Gross edge', E.formatPct(result.grossEdge), 'Payout minus the two prices, before fees, divided by that combined cost.') +
-        metric('Profit on ' + E.formatUsd(result.stake, 0), E.formatUsd(result.profitOnStake), 'If both sides fill at these prices: you would get ' + E.formatUsd(result.returnIfBothFill) + ' back in total. Not a promised result.') +
-        metric('Simple annualized return', E.formatPct(result.annualized), 'Net edge × 365 ÷ ' + result.days + ' days locked. A pro-rata illustration only — not a forecast, not compound interest, and not a recommendation.', true) +
+        metric('Theoretical result after fees', result.hasNetEdge ? E.formatUsd(result.profitOnStake) : E.formatUsd(result.profitOnStake), afterFeesNote, true) +
       '</div>' +
-      '<p class="split">To equalize the payouts on a ' + E.formatUsd(result.stake, 0) + ' package, the calculator would place <b>' + E.formatUsd(result.stakeA) + '</b> on side A and <b>' + E.formatUsd(result.stakeB) + '</b> on side B, including fees.</p>' +
-      '<p class="formula">Formulas: gross edge = (1 − cost of both sides) ÷ cost of both sides. Net edge = (1 − total cost including fees) ÷ total cost. Annualized = net edge × 365 / days. Buying both sides of a complementary pair is sized so each side pays $1 if it wins.</p>' +
+      '<p class="based-on">Based only on the numbers you entered. Gross edge before fees: ' + E.formatPct(result.grossEdge) + '. To equalize the payouts on a ' + E.formatUsd(result.stake, 0) + ' package, the calculator would place <b>' + E.formatUsd(result.stakeA) + '</b> on side A and <b>' + E.formatUsd(result.stakeB) + '</b> on side B, including fees.</p>' +
+      '<div class="assumptions"><h3>Execution assumptions</h3><ul>' +
+        '<li>Both sides fill at the prices you typed.</li>' +
+        '<li>The two contracts are exact complements (same event, rules, and resolution source).</li>' +
+        '<li>Fees are as entered; a one-sided fill leaves ordinary open risk, not a locked edge.</li>' +
+      '</ul></div>' +
+      '<details class="annualized-details"><summary>Simple annualized illustration</summary>' +
+        '<div class="annualized-body"><div class="metric wide"><span>Simple annualized return</span><b>' + escapeHtml(E.formatPct(result.annualized)) + '</b>' +
+        '<p>Net edge × 365 ÷ ' + result.days + ' days locked. A pro-rata illustration only — not a forecast, not compound interest, and not a recommendation. Based only on the numbers you entered.</p></div></div>' +
+      '</details>' +
+      '<p class="formula">Formulas: total cost = both sides + fees, for a $1 payout. Net edge = (1 − total cost) ÷ total cost. Theoretical profit on a stake = stake × net edge. Annualized = net edge × 365 / days.</p>' +
       '<div class="warnings">' + warnings + '</div>';
   }
 

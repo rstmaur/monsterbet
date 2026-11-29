@@ -50,7 +50,7 @@
       return;
     }
     if (!age.checked) {
-      setStatus('err', 'Please confirm you are of legal age where you live (18+, and 21+ in many U.S. jurisdictions).');
+      setStatus('err', 'Please confirm you are 21 or older.');
       return;
     }
 

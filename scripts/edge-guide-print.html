@@ -52,6 +52,15 @@ li{margin:0 0 5px}
 .benefit p{color:#C6D6EA;font-size:11pt;margin:0;line-height:1.4}
 .cover .notice{margin-top:auto;background:rgba(196,255,67,.10);border:1px solid rgba(196,255,67,.28);border-radius:10px;padding:12px 16px;color:#DCE7C8;font-size:10.5pt;line-height:1.45}
 
+.diagram{margin:8px 0 12px}
+.diagram svg{width:100%;height:auto;display:block}
+.cover .diagram{margin:16px 0 0}
+.benefits{margin:16px 0 0;display:flex;flex-direction:column;gap:10px}
+.benefit h3{font-size:14pt}
+.cover .meta{margin-top:14px}
+.cover h1{font-size:30pt;margin-top:14px}
+.cover .lead{font-size:12.5pt}
+
 </style>
 </head>
 <body>
@@ -61,6 +70,30 @@ li{margin:0 0 5px}
   <h1>How to verify an edge before you trust it</h1>
   <div class="rule"></div>
   <p class="lead">A practical checklist for reading a two-sided price before you treat a gap as an opportunity.</p>
+  <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img" aria-labelledby="t d">
+  <title id="t">Illustration: two complementary contracts and the effect of fees</title>
+  <desc id="d">Side A at 48 cents plus side B at 50 cents, plus a 1 percent fee on each side, costs 98.98 cents against a 1 dollar payout. Theoretical result after fees is 1.03 dollars on a 100 dollar stake.</desc>
+  <rect width="640" height="200" rx="14" fill="#171023"/>
+
+  <text x="18" y="26" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#C4FF43">ILLUSTRATION</text>
+  <text x="622" y="26" text-anchor="end" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">48¢ + 50¢ · 1% fees · $100 stake</text>
+  <rect x="18" y="42" width="168" height="78" rx="11" fill="#251A37" stroke="#49345F"/>
+  <text x="102" y="64" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">SIDE A</text>
+  <text x="102" y="96" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#fff">48¢</text>
+  <text x="204" y="90" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#C4FF43">+</text>
+  <rect x="222" y="42" width="168" height="78" rx="11" fill="#251A37" stroke="#49345F"/>
+  <text x="306" y="64" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">SIDE B</text>
+  <text x="306" y="96" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#fff">50¢</text>
+  <text x="408" y="90" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#C4FF43">=</text>
+  <rect x="426" y="42" width="196" height="78" rx="11" fill="#1C1330" stroke="#C4FF43"/>
+  <text x="524" y="64" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#C4FF43">TOTAL COST AFTER FEES</text>
+  <text x="524" y="96" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" fill="#fff">$0.9898</text>
+  <rect x="18" y="134" width="604" height="12" rx="6" fill="#251A37"/>
+  <rect x="18" y="134" width="247" height="12" rx="6" fill="#8751ED"/>
+  <rect x="18" y="154" width="604" height="12" rx="6" fill="#251A37"/>
+  <rect x="18" y="154" width="125" height="12" rx="6" fill="#C4FF43"/>
+  <text x="18" y="186" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#C6D6EA">Gross edge 2.04%  →  after 1% fees each side ($0.0098)  →  net 1.03%  ·  theoretical result $1.03 on $100</text>
+</svg></div>
   <div class="benefits">
     <div class="benefit"><h3>Check the prices.</h3><p>Add both sides together. A single attractive quote is not an edge.</p></div>
     <div class="benefit"><h3>Include the fees.</h3><p>Commission and other costs can erase a thin gap. Always look at the net number.</p></div>
@@ -78,17 +111,28 @@ li{margin:0 0 5px}
   <p>If side A pays $1 when an outcome happens, and side B pays $1 when it does not, then buying one of each should return $1 no matter which way the event goes. The question is simply: did you pay less than $1, all-in, to own that pair?</p>
   <h3>A worked illustration — not a quote</h3>
   <p class="muted">Suppose, for illustration only, a prediction-market contract is offered at 48¢ on side A and 50¢ on side B. One of the two is assumed to pay $1 at settlement.</p>
-  <table class="table">
-    <thead><tr><th>Item</th><th>Amount</th></tr></thead>
-    <tbody>
-      <tr><td>Cost of side A</td><td class="num">$0.48</td></tr>
-      <tr><td>Cost of side B</td><td class="num">$0.50</td></tr>
-      <tr><td>Combined cost, before fees</td><td class="num">$0.98</td></tr>
-      <tr><td>Payout (exactly one side pays)</td><td class="num">$1.00</td></tr>
-      <tr><td>Gross profit per $1 payout</td><td class="num">$0.02</td></tr>
-      <tr><td>Gross edge (profit ÷ combined cost)</td><td class="num">2.04%</td></tr>
-    </tbody>
-  </table>
+  <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 188" role="img" aria-labelledby="t d">
+  <title id="t">Illustration: two complementary contracts added together</title>
+  <desc id="d">Buying side A at 48 cents and side B at 50 cents costs 98 cents before fees against a 1 dollar payout, a 2.04 percent gross edge.</desc>
+  <rect width="640" height="188" rx="14" fill="#171023"/>
+
+  <text x="18" y="26" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#C4FF43">ILLUSTRATION · TWO COMPLEMENTARY CONTRACTS</text>
+  <rect x="18" y="42" width="190" height="100" rx="12" fill="#251A37" stroke="#49345F"/>
+  <text x="113" y="66" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">SIDE A</text>
+  <text x="113" y="102" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="32" font-weight="800" fill="#fff">48¢</text>
+  <text x="113" y="124" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">Pays $1 if A happens</text>
+  <text x="230" y="100" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" fill="#C4FF43">+</text>
+  <rect x="248" y="42" width="190" height="100" rx="12" fill="#251A37" stroke="#49345F"/>
+  <text x="343" y="66" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">SIDE B</text>
+  <text x="343" y="102" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="32" font-weight="800" fill="#fff">50¢</text>
+  <text x="343" y="124" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">Pays $1 if A does not</text>
+  <text x="460" y="100" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" fill="#C4FF43">=</text>
+  <rect x="478" y="42" width="144" height="100" rx="12" fill="#1C1330" stroke="#C4FF43"/>
+  <text x="550" y="66" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing=".8" fill="#C4FF43">COMBINED</text>
+  <text x="550" y="98" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#fff">$0.98</text>
+  <text x="550" y="124" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#C6D6EA">payout $1.00</text>
+  <text x="18" y="170" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#C6D6EA">Gross profit $0.02  ·  gross edge 2.04%  ·  before fees, and only if both sides fill as exact opposites</text>
+</svg></div>
   <p>That 2.04% is the <strong>gross</strong> edge on capital, before fees, and only if both contracts fill at 48¢ and 50¢ and really are exact opposites. It is not a typical result, not an average, and not a return you are being promised.</p>
   <div class="warn"><strong>What this is not.</strong> A single-sided “I like this pick” is not an arbitrage edge. A model that disagrees with a market is not an arbitrage edge. A screenshot of a gap is not an arbitrage edge. Those may be research inputs. They are not a locked, two-sided payoff.</div>
   <div class="foot"><span>How to verify an edge before you trust it</span><span>Page 2 of 8</span></div>
@@ -106,6 +150,24 @@ li{margin:0 0 5px}
     <li><strong>American odds:</strong> first convert to decimal. Positive odds <em>A</em> become 1 + (A ÷ 100). Negative odds <em>−A</em> become 1 + (100 ÷ A). Then take 1 ÷ decimal.</li>
   </ul>
   <p>Add the two costs. If the sum is $1 or more, there is no gross edge, no matter how dramatic one of the two prices looks.</p>
+  <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 118" role="img" aria-labelledby="t d">
+  <title id="t">Illustration: combined cost compared with the payout</title>
+  <desc id="d">Combined prices of 98 cents leave 2 cents of room against a 1 dollar payout, before fees.</desc>
+  <rect width="640" height="118" rx="14" fill="#171023"/>
+
+  <text x="18" y="24" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#C4FF43">ILLUSTRATION · COST VERSUS PAYOUT</text>
+  <rect x="18" y="40" width="196" height="54" rx="10" fill="#251A37"/>
+  <text x="116" y="62" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#CFC3FF">Combined prices</text>
+  <text x="116" y="82" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#fff">$0.98</text>
+  <text x="232" y="74" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#C4FF43">&lt;</text>
+  <rect x="250" y="40" width="176" height="54" rx="10" fill="#1C1330" stroke="#C4FF43"/>
+  <text x="338" y="62" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#C4FF43">Payout</text>
+  <text x="338" y="82" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#fff">$1.00</text>
+  <rect x="444" y="40" width="178" height="54" rx="10" fill="#251A37"/>
+  <text x="533" y="62" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#CFC3FF">Room before fees</text>
+  <text x="533" y="82" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#C4FF43">$0.02</text>
+  <text x="18" y="110" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#9DB2CE">If the two costs add to $1 or more, there is no gross edge — no matter how dramatic one quote looks.</text>
+</svg></div>
   <div class="callout"><strong>A familiar no-edge case.</strong> Two sides both priced at −110 (decimal 1.909) cost 1/1.909 + 1/1.909 ≈ $1.048 to receive $1. That is a combined cost above the payout — the opposite of an edge. The “juice” is already in the price.</div>
   <h3>Then scale to your stake</h3>
   <p>Once you know the cost of a $1 payout package, you can scale it. If that package costs $0.98 and you want to deploy $100, you are buying 100 ÷ 0.98 packages, and the gross profit — if both sides fill — is $100 × (0.02 ÷ 0.98) ≈ $2.04, before fees.</p>
@@ -116,19 +178,30 @@ li{margin:0 0 5px}
 <section class="page">
   <h2>3. Fees can erase a thin edge</h2>
   <p>A 2% gross gap can disappear once you pay to transact on both sides. Always compute a <strong>net</strong> edge: profit after every cost, divided by the total capital you actually lock.</p>
-  <p>Return to the illustration: 48¢ and 50¢, now with a 1% fee on each side.</p>
-  <table class="table">
-    <thead><tr><th>Item</th><th>Amount</th></tr></thead>
-    <tbody>
-      <tr><td>Combined price, before fees</td><td class="num">$0.9800</td></tr>
-      <tr><td>Fee on side A (1% of $0.48)</td><td class="num">$0.0048</td></tr>
-      <tr><td>Fee on side B (1% of $0.50)</td><td class="num">$0.0050</td></tr>
-      <tr><td>Total cost</td><td class="num">$0.9898</td></tr>
-      <tr><td>Net profit per $1 payout</td><td class="num">$0.0102</td></tr>
-      <tr><td>Net edge (profit ÷ total cost)</td><td class="num">1.03%</td></tr>
-      <tr><td>Profit on a $100 stake, if both fill</td><td class="num">$1.03</td></tr>
-    </tbody>
-  </table>
+  <p>Return to the illustration: 48¢ and 50¢, now with a 1% fee on each side. Combined prices are $0.98; fees add $0.0098; total cost is $0.9898 against a $1 payout.</p>
+  <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 210" role="img" aria-labelledby="t d">
+  <title id="t">Illustration: fees shrinking the gross edge</title>
+  <desc id="d">Gross profit of 2 cents is reduced by a 0.48 cent fee and a 0.50 cent fee, leaving 1.02 cents, a 1.03 percent net edge, or 1.03 dollars on a 100 dollar stake.</desc>
+  <rect width="640" height="210" rx="14" fill="#171023"/>
+
+  <text x="18" y="26" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#C4FF43">ILLUSTRATION · FEES SHRINK THE EDGE</text>
+  <text x="18" y="54" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#C6D6EA">Gross profit</text>
+  <text x="200" y="54" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#fff">$0.0200</text>
+  <rect x="300" y="42" width="322" height="14" rx="7" fill="#8751ED"/>
+  <text x="18" y="82" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#C6D6EA">Fee on A (1% of $0.48)</text>
+  <text x="200" y="82" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#fff">−$0.0048</text>
+  <rect x="300" y="70" width="77" height="14" rx="7" fill="#6B4AA3"/>
+  <text x="18" y="110" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#C6D6EA">Fee on B (1% of $0.50)</text>
+  <text x="200" y="110" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#fff">−$0.0050</text>
+  <rect x="300" y="98" width="80" height="14" rx="7" fill="#6B4AA3"/>
+  <line x1="18" y1="126" x2="622" y2="126" stroke="#3A3148"/>
+  <text x="18" y="150" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#C4FF43">Net profit</text>
+  <text x="200" y="150" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#C4FF43">$0.0102</text>
+  <rect x="300" y="138" width="164" height="14" rx="7" fill="#C4FF43"/>
+  <text x="18" y="184" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#fff">Net edge 1.03%</text>
+  <text x="622" y="184" text-anchor="end" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#C6D6EA">Theoretical result after fees: $1.03 on a $100 stake</text>
+  <text x="18" y="200" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">Bars are proportional to $0.0200 and $0.0102. Same illustration as the calculator defaults. Not a market quote.</text>
+</svg></div>
   <p>Fees cut this illustration almost in half. A slightly higher fee, or a fee you forgot on one side, would wipe it out. If the gross gap is positive and the net number is zero or negative, <strong>there is no edge</strong> — only a headline.</p>
   <h3>Fees hide in more than one place</h3>
   <ul>
@@ -144,6 +217,21 @@ li{margin:0 0 5px}
   <h2>4. Liquidity: a quote is not a fill</h2>
   <p>The profit figures in this guide — and in the calculator — assume a condition that often fails in the real world: <strong>both sides fill at the prices you entered.</strong></p>
   <p>A number on a screen is an invitation, not a completed trade. In a thin market the size sitting at that price may be a few dollars, or it may vanish as soon as someone tries to take it. Completing the second side is usually the harder job. Prices move. The gap you spotted can close in the time it takes to work the other contract.</p>
+  <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 132" role="img" aria-labelledby="t d">
+  <title id="t">A quoted price is not a completed fill on both sides</title>
+  <desc id="d">A quote on a screen is only an invitation. A two-sided edge requires both sides to fill at the prices used in the math.</desc>
+  <rect width="640" height="132" rx="14" fill="#171023"/>
+
+  <text x="18" y="24" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#C4FF43">A QUOTE IS NOT A FILL</text>
+  <rect x="18" y="40" width="280" height="70" rx="11" fill="#251A37" stroke="#49345F"/>
+  <text x="158" y="68" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#fff">A quote</text>
+  <text x="158" y="92" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#9DB2CE">A number on a screen</text>
+  <text x="320" y="82" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#C4FF43">≠</text>
+  <rect x="342" y="40" width="280" height="70" rx="11" fill="#1C1330" stroke="#C4FF43"/>
+  <text x="482" y="68" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#C4FF43">A fill</text>
+  <text x="482" y="92" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#C6D6EA">Both sides done at those prices</text>
+  <text x="18" y="124" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#9DB2CE">If only one side fills, you are left with an ordinary open position — not a locked edge.</text>
+</svg></div>
   <div class="warn"><strong>A one-sided fill is not an arbitrage.</strong> If only one side fills, you are left with an ordinary open position. The “locked” profit no longer applies. This is one of the main reasons a quoted gap is often just noise.</div>
   <p>Before you trust a net edge, ask:</p>
   <ul>
@@ -165,6 +253,22 @@ li{margin:0 0 5px}
     <li><strong>Same resolution source and timing.</strong> If one contract uses one official source and the other uses a different one, or they settle on different days, they can disagree.</li>
     <li><strong>Same wording.</strong> A single extra clause (“by inauguration day,” “in the 2026 regular season,” “including overtime”) can break the hedge.</li>
   </ul>
+  <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 148" role="img" aria-labelledby="t d">
+  <title id="t">The two contracts must be exact complements</title>
+  <desc id="d">A hedged pair requires the same event, rules, and resolution source. Different wording can break the hedge.</desc>
+  <rect width="640" height="148" rx="14" fill="#171023"/>
+
+  <text x="18" y="24" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#C4FF43">VERIFY THE CONTRACTS</text>
+  <rect x="18" y="38" width="292" height="92" rx="11" fill="#1C1330" stroke="#C4FF43"/>
+  <text x="164" y="62" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#C4FF43">True opposites</text>
+  <text x="164" y="86" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#C6D6EA">Same event · same rules</text>
+  <text x="164" y="106" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#C6D6EA">Same source · same wording</text>
+  <rect x="330" y="38" width="292" height="92" rx="11" fill="#251A37" stroke="#49345F"/>
+  <text x="476" y="62" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#fff">Not a hedge</text>
+  <text x="476" y="86" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#9DB2CE">Related event or extra clause</text>
+  <text x="476" y="106" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#9DB2CE">Different source or timing</text>
+  <text x="18" y="142" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#9DB2CE">If the two sides are not exact complements, a tidy price gap is just two separate bets.</text>
+</svg></div>
   <div class="callout"><strong>Political and long-dated markets are often flagged</strong> for this reason. Rules, timing, and official sources are more likely to be disputed, and the event may not resolve for months or years. If you cannot show that the two sides are true opposites, do not treat a price gap as a locked edge — no matter how tidy the math looks.</div>
   <p>When in doubt, assume they are not complements until the terms prove otherwise. Resolution risk is not a rounding error. It can turn a “sure” pair into two losing positions.</p>
   <div class="foot"><span>How to verify an edge before you trust it</span><span>Page 6 of 8</span></div>
@@ -176,14 +280,23 @@ li{margin:0 0 5px}
   <p>A simple way to compare two edges with different lock-ups is to annualize the net edge with a pro-rata illustration:</p>
   <div class="callout"><strong>Simple annualized return</strong> = net edge × 365 ÷ days until settlement. This is <em>not</em> a forecast, <em>not</em> compound interest, and <em>not</em> a promised yield. It only answers: “If this net edge took this many days of capital, what would that pace look like over a year?”</div>
   <p>Using the same illustration (1.03% net, 14 days locked):</p>
-  <table class="table">
-    <thead><tr><th>Days locked</th><th>Net edge (unchanged)</th><th>Simple annualized illustration</th></tr></thead>
-    <tbody>
-      <tr><td>14 days</td><td class="num">1.03%</td><td class="num">26.9%</td></tr>
-      <tr><td>90 days</td><td class="num">1.03%</td><td class="num">4.2%</td></tr>
-      <tr><td>365 days</td><td class="num">1.03%</td><td class="num">1.03%</td></tr>
-    </tbody>
-  </table>
+  <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" role="img" aria-labelledby="t d">
+  <title id="t">Illustration: the same net edge looks different when capital is locked longer</title>
+  <desc id="d">A 1.03 percent net edge over 14 days annualizes to about 26.9 percent. The same net edge over 365 days is 1.03 percent. This is a pro-rata illustration, not a forecast.</desc>
+  <rect width="640" height="150" rx="14" fill="#171023"/>
+
+  <text x="18" y="24" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#C4FF43">ILLUSTRATION · SAME 1.03% NET, DIFFERENT LOCK-UP</text>
+  <text x="18" y="54" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#C6D6EA">14 days locked</text>
+  <rect x="200" y="40" width="310" height="16" rx="8" fill="#C4FF43"/>
+  <text x="622" y="54" text-anchor="end" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#C4FF43">26.9%</text>
+  <text x="18" y="86" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#C6D6EA">90 days locked</text>
+  <rect x="200" y="72" width="48" height="16" rx="8" fill="#8751ED"/>
+  <text x="622" y="86" text-anchor="end" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#fff">4.2%</text>
+  <text x="18" y="118" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#C6D6EA">365 days locked</text>
+  <rect x="200" y="104" width="12" height="16" rx="6" fill="#8751ED"/>
+  <text x="622" y="118" text-anchor="end" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#fff">1.03%</text>
+  <text x="18" y="142" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#9DB2CE">Simple annualized illustration only (net edge × 365 ÷ days). Not a forecast and not a promised yield.</text>
+</svg></div>
   <p>The net edge did not change. The use of capital did. A modest edge that settles in two weeks and a modest edge that settles in a year are not the same research conclusion.</p>
   <div class="warn"><strong>Long lock-up flag.</strong> As a conservative rule of thumb, treat settlement of about six months (180 days) or more as a long lock-up, especially on political or ambiguous contracts. The annualized number can still look neat on paper while your capital sits still, and while resolution risk has more time to show up.</div>
   <p class="small">If you would not be comfortable holding the locked capital for the full period — with the possibility that a mismatched contract or a missed fill leaves you unhedged — the annualized figure is not a reason to proceed.</p>
@@ -192,6 +305,37 @@ li{margin:0 0 5px}
 
 <section class="page">
   <h2>7. Checklist, then go do the homework</h2>
+  <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 118" role="img" aria-labelledby="t d">
+  <title id="t">Five verification steps</title>
+  <desc id="d">Check both prices, include the fees, confirm both sides can fill, verify the contracts are complements, then weigh the days capital is locked.</desc>
+  <rect width="640" height="118" rx="14" fill="#171023"/>
+
+  <text x="18" y="22" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#C4FF43">WORK THROUGH THE STEPS IN ORDER</text>
+  <circle cx="70" cy="58" r="16" fill="#C4FF43"/>
+  <text x="70" y="63" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#171023">1</text>
+  <text x="70" y="90" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#fff">Prices</text>
+  <text x="70" y="106" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#9DB2CE">Add both sides</text>
+  <line x1="98" y1="58" x2="162" y2="58" stroke="#C4FF43" stroke-width="2"/>
+  <circle cx="190" cy="58" r="16" fill="#C4FF43"/>
+  <text x="190" y="63" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#171023">2</text>
+  <text x="190" y="90" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#fff">Fees</text>
+  <text x="190" y="106" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#9DB2CE">Take the net</text>
+  <line x1="218" y1="58" x2="282" y2="58" stroke="#C4FF43" stroke-width="2"/>
+  <circle cx="310" cy="58" r="16" fill="#C4FF43"/>
+  <text x="310" y="63" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#171023">3</text>
+  <text x="310" y="90" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#fff">Fills</text>
+  <text x="310" y="106" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#9DB2CE">Quotes can miss</text>
+  <line x1="338" y1="58" x2="402" y2="58" stroke="#C4FF43" stroke-width="2"/>
+  <circle cx="430" cy="58" r="16" fill="#C4FF43"/>
+  <text x="430" y="63" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#171023">4</text>
+  <text x="430" y="90" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#fff">Contracts</text>
+  <text x="430" y="106" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#9DB2CE">Exact opposites</text>
+  <line x1="458" y1="58" x2="522" y2="58" stroke="#C4FF43" stroke-width="2"/>
+  <circle cx="550" cy="58" r="16" fill="#C4FF43"/>
+  <text x="550" y="63" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#171023">5</text>
+  <text x="550" y="90" text-anchor="middle" font-family="Guide Display, Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#fff">Time</text>
+  <text x="550" y="106" text-anchor="middle" font-family="Guide Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#9DB2CE">Capital lock</text>
+</svg></div>
   <p class="muted" style="margin-bottom:10px">Work through this in order. If any line fails, you do not have a locked two-sided edge.</p>
   <ul class="check">
     <li>I added the cost of <strong>both</strong> sides, sized so the payouts match.</li>

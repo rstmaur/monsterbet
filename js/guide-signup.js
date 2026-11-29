@@ -1,3 +1,4 @@
+/* Unreferenced in this version: the guide page is a direct download with no email form. Kept for a later signup option. */
 /* Email capture for the "How to verify an edge" guide.
    No email is sent from this static site. If an endpoint is configured
    (see workers/guide-signup), the form POSTs the address there. In every

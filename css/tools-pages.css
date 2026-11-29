@@ -218,3 +218,38 @@ img{max-width:100%; display:block}
   .btn{transition:none}
   .btn:hover{transform:none}
 }
+
+
+/* Intro illustration in the calculator hero */
+.hero-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,480px);gap:28px;align-items:center}
+.hero-copy .hero-sub{max-width:560px}
+.hero-visual{margin:0}
+.hero-visual svg,.hero-visual img{width:100%;height:auto;display:block;border-radius:16px}
+.hero-visual figcaption{color:#9DB2CE;font-size:12.5px;line-height:1.45;margin-top:8px}
+
+/* Guide preview (direct download, no email form) */
+.guide-showcase{display:grid;gap:22px}
+.guide-spread{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;align-items:end}
+.guide-spread figure{margin:0}
+.guide-spread img{width:100%;height:auto;display:block;border-radius:10px;background:#171023;
+  border:1px solid #2a2238;box-shadow:var(--shadow)}
+.guide-spread figcaption{font-size:12px;color:var(--soft);margin-top:6px;text-align:center}
+.benefit-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.benefit-row li{padding:16px 16px 18px;border:1px solid #dfd5f3;border-radius:14px;
+  background:linear-gradient(150deg,#faf7ff,#fff)}
+.benefit-row h3{font-size:18px;margin-bottom:6px}
+.benefit-row p{font-size:14.5px;color:var(--mid);line-height:1.55}
+.guide-download{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+
+/* Tool cards with real previews */
+.tool-card{display:flex;flex-direction:column}
+.tool-card .tool-visual{margin:0 0 16px;border-radius:10px;overflow:hidden;background:#171023;
+  border:1px solid #dfd5f3}
+.tool-card .tool-visual img{width:100%;height:auto;display:block}
+
+@media (max-width:860px){
+  .hero-split{grid-template-columns:1fr;gap:16px}
+  .benefit-row,.guide-spread{grid-template-columns:1fr}
+  .guide-spread img{max-width:320px;margin:0 auto}
+  .guide-download .btn{width:100%}
+}

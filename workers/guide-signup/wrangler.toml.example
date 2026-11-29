@@ -1,0 +1,13 @@
+# Example only — not wired, not deployed.
+# Suggested route: a subdomain such as signup.monsterbet.ai
+# (monsterbet.ai itself is a GitHub Pages site today).
+name = "monsterbet-guide-signup"
+main = "worker.js"
+compatibility_date = "2026-11-29"
+
+# [vars]
+# ALLOWED_ORIGIN = "https://monsterbet.ai"
+
+# [[kv_namespaces]]
+# binding = "LEADS"
+# id = "replace-me"

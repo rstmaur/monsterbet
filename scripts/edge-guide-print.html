@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to verify an edge before you trust it</title>
+<style>
+@font-face{font-family:"Guide Display";src:url("guide-fonts/Archivo-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:"Guide Display";src:url("guide-fonts/Archivo-ExtraBold.ttf") format("truetype");font-weight:800;font-style:normal;font-display:block}
+@font-face{font-family:"Guide Display";src:url("guide-fonts/Archivo-Black.ttf") format("truetype");font-weight:900;font-style:normal;font-display:block}
+@font-face{font-family:"Guide Sans";src:url("guide-fonts/PublicSans-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:"Guide Sans";src:url("guide-fonts/PublicSans-SemiBold.ttf") format("truetype");font-weight:600 700;font-style:normal;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:letter;margin:0}
+html,body{background:#fff;color:#0B1B33}
+body{font-family:"Guide Sans",Arial,sans-serif;font-size:11pt;line-height:1.45;font-weight:400}
+.page{width:8.5in;height:11in;padding:0.7in 0.75in 0.65in;page-break-after:always;position:relative;overflow:hidden}
+.page:last-child{page-break-after:auto}
+.cover{background:#171023;color:#fff;padding:0.85in 0.8in 0.7in;display:flex;flex-direction:column}
+.kicker{font-family:"Guide Display",Arial,sans-serif;font-weight:700;font-size:9.5pt;letter-spacing:.14em;text-transform:uppercase;color:#C4FF43}
+h1{font-family:"Guide Display",Arial,sans-serif;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+h2{font-family:"Guide Display",Arial,sans-serif;font-weight:800;letter-spacing:-.025em;font-size:16.5pt;line-height:1.15;color:#171023;margin:0 0 10px}
+h3{font-family:"Guide Display",Arial,sans-serif;font-weight:800;font-size:12pt;margin:12px 0 4px;color:#5927bf}
+p{margin:0 0 9px}
+ul{margin:0 0 10px 1.1em;padding:0}
+li{margin:0 0 5px}
+.rule{height:6px;width:72px;background:#C4FF43;margin:18px 0 22px;border:0}
+.foot{position:absolute;left:0.75in;right:0.75in;bottom:0.42in;display:flex;justify-content:space-between;
+  font-family:"Guide Display",Arial,sans-serif;font-weight:600;font-size:8pt;letter-spacing:.04em;color:#6C7E99;border-top:1px solid #DBE3EE;padding-top:8px}
+.cover .foot{color:#9DB2CE;border-top-color:#3A3148}
+.badge{display:inline-block;font-family:"Guide Display",Arial,sans-serif;font-weight:800;font-size:8pt;letter-spacing:.08em;
+  text-transform:uppercase;border:1.5px solid #9DB2CE;color:#9DB2CE;border-radius:99px;padding:2px 8px;margin-right:6px}
+.callout{background:#f2edfd;border-left:3px solid #8751ed;padding:11px 14px;margin:12px 0 14px;font-size:10.5pt;color:#403451}
+.callout strong{font-family:"Guide Display",Arial,sans-serif;font-weight:800;color:#171023}
+.warn{background:#FEF3E4;border-left:3px solid #E07B12;padding:11px 14px;margin:12px 0 14px;font-size:10.5pt;color:#5C3B12}
+.table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:10pt}
+.table th,.table td{border:1px solid #DBE3EE;padding:7px 9px;text-align:left}
+.table th{background:#F4F7FB;font-family:"Guide Display",Arial,sans-serif;font-weight:700;font-size:8.5pt;letter-spacing:.04em;text-transform:uppercase;color:#4A5C77}
+.table td.num{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.check{list-style:none;margin:4px 0 12px;padding:0}
+.check li{margin:0 0 7px;padding:7px 0 7px 28px;position:relative;border-bottom:1px solid #EBF0F7;font-size:10.5pt}
+.check li:before{content:"";position:absolute;left:0;top:9px;width:13px;height:13px;border:1.5px solid #7041dc;border-radius:3px}
+.muted{color:#4A5C77}
+.small{font-size:9.5pt;line-height:1.45;color:#4A5C77}
+.columns{display:flex;gap:22px}
+.columns>div{flex:1}
+.cover h1{font-size:34pt;color:#fff;margin-top:18px;max-width:6.2in}
+.cover .lead{font-size:13.5pt;line-height:1.45;color:#C6D6EA;max-width:6in;margin-top:8px}
+.cover .promise{margin-top:auto;background:rgba(196,255,67,.12);border:1px solid rgba(196,255,67,.35);border-radius:10px;padding:14px 16px;color:#EAF8C4;font-size:11.5pt}
+.cover .meta{margin-top:22px;color:#9DB2CE;font-size:10.5pt;line-height:1.5}
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="kicker">Free research guide · monsterbet.ai</div>
+  <h1>How to verify an edge before you trust it</h1>
+  <div class="rule"></div>
+  <p class="lead">A practical checklist for reading a two-sided price — total cost, fees, liquidity, contract equivalence, and capital lock — before you treat a gap as an opportunity.</p>
+  <p class="meta">An independent educational guide by XenTraffic, the operator of monsterbet.ai, an affiliate site for MonsterGPT (a sports research tool from Monster.bet).<br>Written in English for a U.S. audience. 18+ (21+ in many U.S. jurisdictions).</p>
+  <div class="promise"><strong style="font-family:'Guide Display',Arial,sans-serif;color:#C4FF43">This guide sells rigor, never gains.</strong> It teaches a method. It does not promise a profit, name betting venues, or offer bonuses. A worked example is an illustration, not a market quote and not a result you should expect.</div>
+  <div class="foot"><span>XenTraffic · monsterbet.ai</span><span>Page 1 of 8</span></div>
+</section>
+
+<section class="page">
+  <h2>1. What an arbitrage edge actually is</h2>
+  <p>In everyday talk, “edge” can mean a hunch, a model, or a tip. In this guide, it means something narrower and more testable:</p>
+  <div class="callout"><strong>A two-sided (arbitrage) edge</strong> exists only when you can buy both complementary sides of the same event — so that one of them must pay if the other does not — and the <em>combined cost is still below the payout</em>, after fees, if both sides actually fill at the prices you used.</div>
+  <p>If side A pays $1 when an outcome happens, and side B pays $1 when it does not, then buying one of each should return $1 no matter which way the event goes. The question is simply: did you pay less than $1, all-in, to own that pair?</p>
+  <h3>A worked illustration — not a quote</h3>
+  <p class="muted">Suppose, for illustration only, a prediction-market contract is offered at 48¢ on side A and 50¢ on side B. One of the two is assumed to pay $1 at settlement.</p>
+  <table class="table">
+    <thead><tr><th>Item</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Cost of side A</td><td class="num">$0.48</td></tr>
+      <tr><td>Cost of side B</td><td class="num">$0.50</td></tr>
+      <tr><td>Combined cost, before fees</td><td class="num">$0.98</td></tr>
+      <tr><td>Payout (exactly one side pays)</td><td class="num">$1.00</td></tr>
+      <tr><td>Gross profit per $1 payout</td><td class="num">$0.02</td></tr>
+      <tr><td>Gross edge (profit ÷ combined cost)</td><td class="num">2.04%</td></tr>
+    </tbody>
+  </table>
+  <p>That 2.04% is the <strong>gross</strong> edge on capital, before fees, and only if both contracts fill at 48¢ and 50¢ and really are exact opposites. It is not a typical result, not an average, and not a return you are being promised.</p>
+  <div class="warn"><strong>What this is not.</strong> A single-sided “I like this pick” is not an arbitrage edge. A model that disagrees with a market is not an arbitrage edge. A screenshot of a gap is not an arbitrage edge. Those may be research inputs. They are not a locked, two-sided payoff.</div>
+  <div class="foot"><span>How to verify an edge before you trust it</span><span>Page 2 of 8</span></div>
+</section>
+
+<section class="page">
+  <h2>2. Start with total cost</h2>
+  <p>The most common mistake is staring at one attractive price and ignoring what the other side costs. The only number that matters for a two-sided edge is the sum.</p>
+  <h3>Equalizing the payouts</h3>
+  <p>On contracts quoted in cents, one share of A and one share of B already pay the same $1. On decimal or American odds, you usually <strong>size the two stakes so the payouts match</strong>, rather than putting the same dollar amount on each side.</p>
+  <p>The capital required on a side to receive $1 of payout is:</p>
+  <ul>
+    <li><strong>Cents (0–100):</strong> price ÷ 100. A 48¢ contract costs $0.48 to receive $1.</li>
+    <li><strong>Decimal odds:</strong> 1 ÷ decimal. Odds of 2.10 cost about $0.476 to receive $1.</li>
+    <li><strong>American odds:</strong> first convert to decimal. Positive odds <em>A</em> become 1 + (A ÷ 100). Negative odds <em>−A</em> become 1 + (100 ÷ A). Then take 1 ÷ decimal.</li>
+  </ul>
+  <p>Add the two costs. If the sum is $1 or more, there is no gross edge, no matter how dramatic one of the two prices looks.</p>
+  <div class="callout"><strong>A familiar no-edge case.</strong> Two sides both priced at −110 (decimal 1.909) cost 1/1.909 + 1/1.909 ≈ $1.048 to receive $1. That is a combined cost above the payout — the opposite of an edge. The “juice” is already in the price.</div>
+  <h3>Then scale to your stake</h3>
+  <p>Once you know the cost of a $1 payout package, you can scale it. If that package costs $0.98 and you want to deploy $100, you are buying 100 ÷ 0.98 packages, and the gross profit — if both sides fill — is $100 × (0.02 ÷ 0.98) ≈ $2.04, before fees.</p>
+  <p class="small">The free calculator at monsterbet.ai/edge-calculator does this sizing for you, in cents, decimal, or American odds. It uses only the numbers you type. It does not read live prices.</p>
+  <div class="foot"><span>How to verify an edge before you trust it</span><span>Page 3 of 8</span></div>
+</section>
+
+<section class="page">
+  <h2>3. Fees can erase a thin edge</h2>
+  <p>A 2% gross gap can disappear once you pay to transact on both sides. Always compute a <strong>net</strong> edge: profit after every cost, divided by the total capital you actually lock.</p>
+  <p>Return to the illustration: 48¢ and 50¢, now with a 1% fee on each side.</p>
+  <table class="table">
+    <thead><tr><th>Item</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Combined price, before fees</td><td class="num">$0.9800</td></tr>
+      <tr><td>Fee on side A (1% of $0.48)</td><td class="num">$0.0048</td></tr>
+      <tr><td>Fee on side B (1% of $0.50)</td><td class="num">$0.0050</td></tr>
+      <tr><td>Total cost</td><td class="num">$0.9898</td></tr>
+      <tr><td>Net profit per $1 payout</td><td class="num">$0.0102</td></tr>
+      <tr><td>Net edge (profit ÷ total cost)</td><td class="num">1.03%</td></tr>
+      <tr><td>Profit on a $100 stake, if both fill</td><td class="num">$1.03</td></tr>
+    </tbody>
+  </table>
+  <p>Fees cut this illustration almost in half. A slightly higher fee, or a fee you forgot on one side, would wipe it out. If the gross gap is positive and the net number is zero or negative, <strong>there is no edge</strong> — only a headline.</p>
+  <h3>Fees hide in more than one place</h3>
+  <ul>
+    <li>A commission or trading fee, as a percent or a flat amount, on each side.</li>
+    <li>Juice or spread already baked into the quoted price (as with −110 / −110).</li>
+    <li>Withdrawal, conversion, or exercise costs that hit you at settlement.</li>
+  </ul>
+  <p>If you are not sure, run the calculator twice: once with the fees you know, and once with a slightly worse fee. If the net edge cannot survive that, it was never robust.</p>
+  <div class="foot"><span>How to verify an edge before you trust it</span><span>Page 4 of 8</span></div>
+</section>
+
+<section class="page">
+  <h2>4. Liquidity: a quote is not a fill</h2>
+  <p>The profit figures in this guide — and in the calculator — assume a condition that often fails in the real world: <strong>both sides fill at the prices you entered.</strong></p>
+  <p>A number on a screen is an invitation, not a completed trade. In a thin market the size sitting at that price may be a few dollars, or it may vanish as soon as someone tries to take it. Completing the second side is usually the harder job. Prices move. The gap you spotted can close in the time it takes to work the other contract.</p>
+  <div class="warn"><strong>A one-sided fill is not an arbitrage.</strong> If only one side fills, you are left with an ordinary open position. The “locked” profit no longer applies. This is one of the main reasons a quoted gap is often just noise.</div>
+  <p>Before you trust a net edge, ask:</p>
+  <ul>
+    <li>Is there enough size on <em>both</em> sides at these exact prices for the stake I have in mind?</li>
+    <li>If I lift the first side, can I still complete the second at the price I used in the math?</li>
+    <li>What happens to my result if I have to pay one or two cents worse on either side?</li>
+  </ul>
+  <p>If the net edge is already under 1% of capital, a slightly worse fill is often enough to erase it. Treat thin net edges as fragile, not as found money.</p>
+  <div class="foot"><span>How to verify an edge before you trust it</span><span>Page 5 of 8</span></div>
+</section>
+
+<section class="page">
+  <h2>5. The two contracts must be true opposites</h2>
+  <p>The $1-in, $1-out logic only holds if the two contracts are <strong>exact complements</strong>. If they are not, you do not have a hedged pair. You have two separate bets that can both lose, or both fail to pay.</p>
+  <p>Check, in writing, on the contract terms — not from memory:</p>
+  <ul>
+    <li><strong>Same event.</strong> Not a related event, a similar player, or a nearby date.</li>
+    <li><strong>Same rules.</strong> Overtime, postponement, void conditions, and minimums should match.</li>
+    <li><strong>Same resolution source and timing.</strong> If one contract uses one official source and the other uses a different one, or they settle on different days, they can disagree.</li>
+    <li><strong>Same wording.</strong> A single extra clause (“by inauguration day,” “in the 2026 regular season,” “including overtime”) can break the hedge.</li>
+  </ul>
+  <div class="callout"><strong>Political and long-dated markets are often flagged</strong> for this reason. Rules, timing, and official sources are more likely to be disputed, and the event may not resolve for months or years. If you cannot show that the two sides are true opposites, do not treat a price gap as a locked edge — no matter how tidy the math looks.</div>
+  <p>When in doubt, assume they are not complements until the terms prove otherwise. Resolution risk is not a rounding error. It can turn a “sure” pair into two losing positions.</p>
+  <div class="foot"><span>How to verify an edge before you trust it</span><span>Page 6 of 8</span></div>
+</section>
+
+<section class="page">
+  <h2>6. Capital lock and annualization</h2>
+  <p>Even a real net edge has a clock on it. The money you use to buy both sides is tied up until settlement. That waiting time is part of the quality of the edge, not a footnote.</p>
+  <p>A simple way to compare two edges with different lock-ups is to annualize the net edge with a pro-rata illustration:</p>
+  <div class="callout"><strong>Simple annualized return</strong> = net edge × 365 ÷ days until settlement. This is <em>not</em> a forecast, <em>not</em> compound interest, and <em>not</em> a promised yield. It only answers: “If this net edge took this many days of capital, what would that pace look like over a year?”</div>
+  <p>Using the same illustration (1.03% net, 14 days locked):</p>
+  <table class="table">
+    <thead><tr><th>Days locked</th><th>Net edge (unchanged)</th><th>Simple annualized illustration</th></tr></thead>
+    <tbody>
+      <tr><td>14 days</td><td class="num">1.03%</td><td class="num">26.9%</td></tr>
+      <tr><td>90 days</td><td class="num">1.03%</td><td class="num">4.2%</td></tr>
+      <tr><td>365 days</td><td class="num">1.03%</td><td class="num">1.03%</td></tr>
+    </tbody>
+  </table>
+  <p>The net edge did not change. The use of capital did. A modest edge that settles in two weeks and a modest edge that settles in a year are not the same research conclusion.</p>
+  <div class="warn"><strong>Long lock-up flag.</strong> As a conservative rule of thumb, treat settlement of about six months (180 days) or more as a long lock-up, especially on political or ambiguous contracts. The annualized number can still look neat on paper while your capital sits still, and while resolution risk has more time to show up.</div>
+  <p class="small">If you would not be comfortable holding the locked capital for the full period — with the possibility that a mismatched contract or a missed fill leaves you unhedged — the annualized figure is not a reason to proceed.</p>
+  <div class="foot"><span>How to verify an edge before you trust it</span><span>Page 7 of 8</span></div>
+</section>
+
+<section class="page">
+  <h2>7. Checklist, then go do the homework</h2>
+  <p class="muted" style="margin-bottom:10px">Work through this in order. If any line fails, you do not have a locked two-sided edge.</p>
+  <ul class="check">
+    <li>I added the cost of <strong>both</strong> sides, sized so the payouts match.</li>
+    <li>The combined cost is <strong>below the payout</strong> after every fee I could reasonably face.</li>
+    <li>I know there is enough <strong>size on both sides</strong> at these prices for the stake I have in mind.</li>
+    <li>I have a plan for a <strong>one-sided fill</strong> — because that would leave me with open risk, not a locked edge.</li>
+    <li>I have read the terms: the two contracts are <strong>exact complements</strong> (same event, rules, source, wording, and timing).</li>
+    <li>I have looked at <strong>days until settlement</strong> and the simple annualized illustration, and I accept the capital lock.</li>
+    <li>If the market is political, long-dated, or the wording is fuzzy, I have treated equivalence and lock-up as <strong>elevated risks</strong>, not as details.</li>
+    <li>I am not confusing this math check with a guaranteed profit, a tip, or a reason to risk money I cannot afford to lose.</li>
+  </ul>
+  <p>Run the numbers in the free calculator at <strong>monsterbet.ai/edge-calculator</strong>. It is a math tool. It does not place bets and it does not pull live prices.</p>
+  <h3>Responsible use</h3>
+  <p class="small">This page does not accept or place wagers. It is not financial, legal, or betting advice. 18+ only. In many U.S. jurisdictions, including most regulated sports-betting markets, you must be 21+. Know your local laws. Risk only what you can afford to lose. A calculated edge is not a guaranteed profit. If gambling is becoming a problem, visit ncpgambling.org.</p>
+  <h3>Affiliate disclosure</h3>
+  <p class="small">This guide is published by XenTraffic on monsterbet.ai, an independent affiliate site for MonsterGPT, a sports research tool from Monster.bet. XenTraffic may earn a commission if you subscribe to MonsterGPT through a link on monsterbet.ai. This guide is separate from the Monster.bet app and from Whop checkout. No league, team, player, or betting venue is endorsed here. MonsterGPT is a research assistant; it does not guarantee outcomes.</p>
+  <p class="small" style="margin-top:10px">© 2026 XenTraffic. You may keep this PDF for personal use. Please do not present it as a Monster.bet publication or as a promise of results.</p>
+  <div class="foot"><span>How to verify an edge before you trust it · XenTraffic · monsterbet.ai</span><span>Page 8 of 8</span></div>
+</section>
+
+</body>
+</html>

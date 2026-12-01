@@ -28,6 +28,15 @@ assert(home.includes('calculator-preview.webp') && home.includes('guide-mockup.w
 assert(home.includes('no email required'), 'homepage guide card says no email required');
 assert(!/\b18\+/.test(home), 'homepage has no 18+');
 
+const cta = read('js/whop-cta.js');
+for (const [name, src] of [['homepage', home], ['tool script', cta]]) {
+  assert(/production\s*=\s*host\s*===\s*'monsterbet\.ai'\s*\|\|\s*host\s*===\s*'www\.monsterbet\.ai'/.test(src), name + ' limits GA4 to monsterbet.ai / www.monsterbet.ai');
+  assert(/enabled\s*=\s*production\s*&&/.test(src), name + ' only enables GA4 on production');
+  assert(src.includes("concat(['ad_id'])") && /linkKeys\.forEach/.test(src), name + ' appends ad_id to Whop links');
+  assert(src.includes('G-5VBBKZWLYL') && !src.includes('G-Q0M3Q5M1GZ'), name + ' uses G-5VBBKZWLYL only');
+  assert(!src.includes('qa_analytics'), name + ' has no switch that sends test traffic to real GA4');
+}
+
 const pdf = fs.readFileSync(path.join(root, 'guides/how-to-verify-an-edge.pdf'));
 assert(pdf.slice(0, 5).toString() === '%PDF-', 'PDF starts with %PDF-');
 assert(pdf.length > 50000 && pdf.length < 400000, 'PDF is present and reasonably light (' + pdf.length + ' bytes)');

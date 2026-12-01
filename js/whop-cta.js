@@ -4,8 +4,13 @@
   'use strict';
   var GA = 'G-5VBBKZWLYL'; /* Monsterbet.ai web stream, same ID as index.html */
   var query = new URLSearchParams(window.location.search);
-  var enabled = /^G-[A-Z0-9]+$/i.test(GA);
+  /* Real GA4 only on the production hosts. Local copies, previews and tests
+     never load gtag.js and never send: events go to window.mbAnalyticsDebug. */
+  var host = window.location.hostname;
+  var production = host === 'monsterbet.ai' || host === 'www.monsterbet.ai';
+  var enabled = production && /^G-[A-Z0-9]+$/i.test(GA);
   var campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var linkKeys = campaignKeys.concat(['ad_id']); /* appended to every Whop link */
   var STORE = 'mb_campaign';
 
   /* Keep the ad's UTMs for the whole visit, so a visitor who lands on the
@@ -54,8 +59,9 @@
   }
   function label(a) { return a.textContent.replace(/\s+/g, ' ').trim().slice(0, 100); }
   function send(name, params) {
-    if (!enabled || typeof gtag !== 'function') return;
-    gtag('event', name, Object.assign({}, context, params, { transport_type: 'beacon' }));
+    var payload = Object.assign({}, context, params, { transport_type: 'beacon' });
+    if (!enabled) { (window.mbAnalyticsDebug = window.mbAnalyticsDebug || []).push([name, payload]); return; }
+    if (typeof gtag === 'function') gtag('event', name, payload);
   }
 
   /* data-product is e.g. monstergpt_weekly or arbitrage_pro_weekly. */
@@ -63,7 +69,7 @@
     if (!a || a.dataset.ctaBound === '1') return a;
     a.dataset.ctaBound = '1';
     var destination = new URL(a.href);
-    campaignKeys.forEach(function (key) { if (campaign[key]) destination.searchParams.set(key, campaign[key]); });
+    linkKeys.forEach(function (key) { if (campaign[key]) destination.searchParams.set(key, campaign[key]); });
     a.href = destination.toString();
     a.addEventListener('click', function () {
       var p = String(a.dataset.product || '');

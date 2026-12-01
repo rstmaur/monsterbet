@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img" aria-labelledby="illTitle illDesc">
+  <title id="illTitle">Illustration: two complementary contracts, fees, and the net result</title>
+  <desc id="illDesc">Side A at 48 cents plus side B at 50 cents cost 98 cents before a 1 percent fee on each side. Total cost is 98.98 cents against a 1 dollar payout, a theoretical 1.03 dollars on a 100 dollar stake. Illustration only, not a market quote.</desc>
+  <rect width="520" height="300" rx="16" fill="#171023"/>
+  <text x="20" y="28" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#C4FF43">ILLUSTRATION</text>
+  <text x="500" y="28" text-anchor="end" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">48¢ + 50¢ · 1% fees · $100</text>
+
+  <rect x="20" y="46" width="150" height="86" rx="12" fill="#251a37" stroke="#49345f"/>
+  <text x="95" y="70" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">SIDE A</text>
+  <text x="95" y="102" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#fff">48¢</text>
+  <text x="95" y="118" text-anchor="middle" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">plus 0.48¢ fee</text>
+
+  <text x="188" y="96" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#C4FF43">+</text>
+
+  <rect x="206" y="46" width="150" height="86" rx="12" fill="#251a37" stroke="#49345f"/>
+  <text x="281" y="70" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">SIDE B</text>
+  <text x="281" y="102" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#fff">50¢</text>
+  <text x="281" y="118" text-anchor="middle" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">plus 0.50¢ fee</text>
+
+  <text x="374" y="96" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#C4FF43">=</text>
+
+  <rect x="394" y="46" width="106" height="86" rx="12" fill="#1c1330" stroke="#C4FF43"/>
+  <text x="447" y="70" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.8" fill="#C4FF43">TOTAL COST</text>
+  <text x="447" y="100" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#fff">$0.9898</text>
+  <text x="447" y="118" text-anchor="middle" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#9DB2CE">per $1 payout</text>
+
+  <!-- waterfall -->
+  <text x="20" y="160" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">HOW FEES CHANGE THE GAP</text>
+  <rect x="20" y="174" width="480" height="14" rx="7" fill="#251a37"/>
+  <rect x="20" y="174" width="204" height="14" rx="7" fill="#8751ed"/>
+  <text x="20" y="204" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#C6D6EA">Combined prices $0.98 · gross edge 2.04%</text>
+
+  <rect x="20" y="216" width="480" height="14" rx="7" fill="#251a37"/>
+  <rect x="20" y="216" width="103" height="14" rx="7" fill="#C4FF43"/>
+  <text x="20" y="246" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#C6D6EA">After 1% fees each side ($0.0098) · net edge 1.03%</text>
+
+  <rect x="20" y="258" width="480" height="28" rx="8" fill="#1c1330"/>
+  <text x="32" y="277" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#C4FF43">Theoretical result after fees: $1.03 on a $100 stake</text>
+  <text x="500" y="277" text-anchor="end" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">Not a quote</text>
+</svg>

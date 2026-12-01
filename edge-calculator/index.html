@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real-edge calculator — Research Before You Bet | Monsterbet.ai</title>
+<meta name="description" content="Check whether two prices still leave a net edge after fees, fills and capital lock. A math tool from XenTraffic — not a tip, not a promised return.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#171023">
+<link rel="canonical" href="https://monsterbet.ai/edge-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Monsterbet.ai">
+<meta property="og:url" content="https://monsterbet.ai/edge-calculator/">
+<meta property="og:title" content="Real-edge calculator — Research Before You Bet">
+<meta property="og:description" content="Check total cost, the theoretical result after fees, and the assumptions it depends on. No promised profits.">
+<meta property="og:image" content="https://monsterbet.ai/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/tools-pages.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<a class="brand" href="/" aria-label="MonsterGPT home"><span class="wm">Monster<b>GPT</b></span></a>
+<nav class="tool-nav" aria-label="Research tools">
+<a href="/edge-calculator/" aria-current="page">Edge calculator</a>
+<a href="/verify-an-edge/">Free guide</a>
+</nav>
+<div class="nav-buy">
+<a class="btn btn-primary" href="https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic" target="_blank" rel="noopener" data-product="arbitrage_pro_weekly">Get Arbitrage Pro</a>
+<span class="nav-fee">Plans &amp; fees at checkout</span>
+</div>
+</div></header>
+
+<main>
+<section class="hero" id="hero">
+<div class="hero-scrim"></div>
+<div class="wrap hero-split">
+<div class="hero-copy">
+<span class="eyebrow">Research before you bet <i class="pill">Our tool</i></span>
+<h1>Is this a <em>real edge</em>?</h1>
+<p class="hero-sub">A quoted gap is not a locked profit. The illustration uses the same starting numbers as the form: 48¢ and 50¢, 1% fees, a $100 stake.</p>
+<div class="hero-cta">
+<a class="btn btn-primary" href="#edge-calculator">Skip to the calculator</a>
+<a class="hero-secondary" href="/verify-an-edge/">Get the free checklist (PDF)</a>
+</div>
+<p class="affiliate-note">Independent affiliate guide by XenTraffic. We may earn a commission if you subscribe to MonsterGPT. This calculator uses only the numbers you type — it does not read live market data.</p>
+</div>
+<figure class="hero-visual">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img" aria-labelledby="illTitle illDesc">
+  <title id="illTitle">Illustration: two complementary contracts, fees, and the net result</title>
+  <desc id="illDesc">Side A at 48 cents plus side B at 50 cents cost 98 cents before a 1 percent fee on each side. Total cost is 98.98 cents against a 1 dollar payout, a theoretical 1.03 dollars on a 100 dollar stake. Illustration only, not a market quote.</desc>
+  <rect width="520" height="300" rx="16" fill="#171023"/>
+  <text x="20" y="28" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#C4FF43">ILLUSTRATION</text>
+  <text x="500" y="28" text-anchor="end" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">48¢ + 50¢ · 1% fees · $100</text>
+
+  <rect x="20" y="46" width="150" height="86" rx="12" fill="#251a37" stroke="#49345f"/>
+  <text x="95" y="70" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">SIDE A</text>
+  <text x="95" y="102" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#fff">48¢</text>
+  <text x="95" y="118" text-anchor="middle" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">plus 0.48¢ fee</text>
+
+  <text x="188" y="96" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#C4FF43">+</text>
+
+  <rect x="206" y="46" width="150" height="86" rx="12" fill="#251a37" stroke="#49345f"/>
+  <text x="281" y="70" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">SIDE B</text>
+  <text x="281" y="102" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#fff">50¢</text>
+  <text x="281" y="118" text-anchor="middle" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">plus 0.50¢ fee</text>
+
+  <text x="374" y="96" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#C4FF43">=</text>
+
+  <rect x="394" y="46" width="106" height="86" rx="12" fill="#1c1330" stroke="#C4FF43"/>
+  <text x="447" y="70" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.8" fill="#C4FF43">TOTAL COST</text>
+  <text x="447" y="100" text-anchor="middle" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#fff">$0.9898</text>
+  <text x="447" y="118" text-anchor="middle" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#9DB2CE">per $1 payout</text>
+
+  <!-- waterfall -->
+  <text x="20" y="160" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#CFC3FF">HOW FEES CHANGE THE GAP</text>
+  <rect x="20" y="174" width="480" height="14" rx="7" fill="#251a37"/>
+  <rect x="20" y="174" width="204" height="14" rx="7" fill="#8751ed"/>
+  <text x="20" y="204" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#C6D6EA">Combined prices $0.98 · gross edge 2.04%</text>
+
+  <rect x="20" y="216" width="480" height="14" rx="7" fill="#251a37"/>
+  <rect x="20" y="216" width="103" height="14" rx="7" fill="#C4FF43"/>
+  <text x="20" y="246" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#C6D6EA">After 1% fees each side ($0.0098) · net edge 1.03%</text>
+
+  <rect x="20" y="258" width="480" height="28" rx="8" fill="#1c1330"/>
+  <text x="32" y="277" font-family="Archivo, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#C4FF43">Theoretical result after fees: $1.03 on a $100 stake</text>
+  <text x="500" y="277" text-anchor="end" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#9DB2CE">Not a quote</text>
+</svg>
+<figcaption>Illustration only — not a market quote. Total cost $0.9898 per $1 payout; theoretical result after fees $1.03 on $100.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="sec" id="edge-calculator"><div class="wrap">
+<div class="calc-layout">
+<form class="card" id="edgeForm" novalidate>
+  <h2>Enter the two sides</h2>
+  <p class="hint" style="margin-top:8px">The starting numbers are an illustration (48¢ and 50¢, 1% fees, $100, 14 days), not a market quote. Replace them with the prices in front of you.</p>
+
+  <p class="hint" style="margin-top:16px"><strong>Price format</strong></p>
+  <input type="hidden" name="format" value="cents">
+  <div class="seg" role="group" aria-label="Price format">
+    <button type="button" data-format="cents" aria-pressed="true">Cents (0–100¢)</button>
+    <button type="button" data-format="decimal" aria-pressed="false">Decimal odds</button>
+    <button type="button" data-format="american" aria-pressed="false">American odds</button>
+  </div>
+  <p class="hint" id="priceHint" style="margin-top:8px"></p>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="priceA">Side A · Price in cents (0–100)</label>
+      <input id="priceA" name="priceA" type="number" inputmode="decimal" value="48" min="0" step="0.01" required>
+    </div>
+    <div class="field">
+      <label for="priceB">Side B · Price in cents (0–100)</label>
+      <input id="priceB" name="priceB" type="number" inputmode="decimal" value="50" min="0" step="0.01" required>
+    </div>
+  </div>
+
+  <p class="hint" style="margin-top:16px"><strong>Fees per side</strong></p>
+  <input type="hidden" name="feeType" value="percent">
+  <div class="seg" role="group" aria-label="Fee type">
+    <button type="button" data-fee-type="percent" aria-pressed="true">Percent</button>
+    <button type="button" data-fee-type="flat" aria-pressed="false">Flat $</button>
+  </div>
+  <p class="hint" id="feeHint" style="margin-top:8px"></p>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="feeA">Side A · Fee (%)</label>
+      <input id="feeA" name="feeA" type="number" inputmode="decimal" value="1" min="0" step="0.01">
+    </div>
+    <div class="field">
+      <label for="feeB">Side B · Fee (%)</label>
+      <input id="feeB" name="feeB" type="number" inputmode="decimal" value="1" min="0" step="0.01">
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="stake">Stake ($)</label>
+      <input id="stake" name="stake" type="number" inputmode="decimal" value="100" min="0" step="1" required>
+      <span class="hint">Total capital to deploy across both sides.</span>
+    </div>
+    <div class="field">
+      <label for="days">Days until settlement</label>
+      <input id="days" name="days" type="number" inputmode="decimal" value="14" min="0" step="1" required>
+      <span class="hint">How long this capital would be locked.</span>
+    </div>
+  </div>
+
+  <label class="check">
+    <input type="checkbox" id="political" name="political">
+    <span>This is a political market, or I am not sure the two contracts are exact opposites.</span>
+  </label>
+
+  <div class="calc-actions">
+    <button class="btn btn-primary" type="submit">Check the edge</button>
+  </div>
+  <p class="form-error" id="formError" hidden></p>
+</form>
+
+<div class="card" id="resultsCard">
+  <h2>The math</h2>
+  <div id="edgeResults" style="margin-top:14px"></div>
+</div>
+</div>
+
+<div class="offer-note"><strong>What this tool does not do.</strong> It does not place wagers, compare live books, or pull prices from Monster.bet. A positive net edge is a check on the numbers you typed, if both sides fill at those prices. It is not a tip and not a promised return.</div>
+</div></section>
+
+<section class="sec grey" id="warnings-explained"><div class="wrap">
+<div class="sec-head">
+<span class="kicker">Read the warnings</span>
+<h2>Why a gap on a screen is often just noise.</h2>
+<p>These are the same checks a careful researcher runs before trusting an “arbitrage” number. The calculator flags them when your inputs raise the issue; the explanations below are always worth reading.</p>
+</div>
+<div class="warnings">
+<article class="warning always"><h3>Thin liquidity — a quote is not a fill</h3><p>The size behind a price can be tiny. If you cannot complete both sides at the prices you entered, you do not have a locked edge. You have an open position.</p></article>
+<article class="warning always"><h3>Contract equivalence and resolution risk</h3><p>The two sides must be true opposites: same event, same rules, same official source. If the wording, the end date, or the resolution source differs, you can lose on both — or win on neither. Political markets are often flagged for this reason.</p></article>
+<article class="warning always"><h3>Fees</h3><p>Commission, juice already sitting in the price, withdrawal fees and exercise costs all come out of a thin edge. Always run the net number, not the headline gap.</p></article>
+<article class="warning always"><h3>Capital lock and annualization</h3><p>Money tied up until settlement cannot be used elsewhere. A 2% net edge that settles in a week is a different proposition from 2% that settles in a year. Long lock-ups (about six months or more) are flagged. The annualized figure is a simple pro-rata illustration, not a forecast.</p></article>
+</div>
+<p><a class="text-link" href="/verify-an-edge/">Get the free 8-page checklist — How to verify an edge before you trust it</a></p>
+</div></section>
+
+<section class="final" id="tools-cta">
+<div class="wrap">
+<h2>Do the homework <em>before</em> you bet.</h2>
+<p>Arbitrage Pro includes MonsterGPT plus prediction-market arbitrage. Review the current plan, fees and taxes at checkout. It does not guarantee outcomes.</p>
+<div class="hero-cta">
+<a class="btn btn-primary btn-lg" href="https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic" target="_blank" rel="noopener" data-product="arbitrage_pro_weekly">Explore Arbitrage Pro — $34/week</a>
+</div>
+<p class="affiliate-note" style="margin-left:auto;margin-right:auto">Independent affiliate guide by XenTraffic. We may earn a commission if you subscribe. Plans, fees and taxes are shown at checkout.</p>
+</div>
+</section>
+
+<footer class="disclaimer"><div class="wrap">
+<p><strong>MonsterGPT · by Monster.bet</strong> <span class="age">21+</span></p>
+<p><strong>This calculator</strong> is a free educational tool operated by XenTraffic on monsterbet.ai. It uses only the numbers you enter. It does not accept or place wagers and it is not financial, legal or betting advice.</p>
+<p><strong>Affiliate disclosure:</strong> XenTraffic may earn a commission if you subscribe to MonsterGPT through a link on this page.</p>
+<p><strong>Independent guide:</strong> This independent product guide is operated by XenTraffic and is separate from the Monster.bet app and Whop checkout. No sportsbook, team, league or player is endorsed or named as a betting venue on this page.</p>
+<p><strong>Responsible use:</strong> 21+ only. Know your local laws. Risk only what you can afford to lose. A calculated edge is not a guaranteed profit. If gambling is becoming a problem, visit <a class="text-link" href="https://www.ncpgambling.org" style="margin-top:0" rel="noopener" target="_blank">ncpgambling.org</a>.</p>
+</div></footer>
+</main>
+
+<div class="sticky-cta" id="stickyCta">
+<span>Arbitrage Pro<small>$34 USD/week · fees at checkout</small></span>
+<a class="btn btn-primary" href="https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic" target="_blank" rel="noopener" data-product="arbitrage_pro_weekly">View weekly plan</a>
+</div>
+<script src="/js/edge-calculator.js"></script>
+<script src="/js/edge-calculator-ui.js"></script>
+<script src="/js/sticky-cta.js"></script>
+<script src="/js/whop-cta.js"></script>
+</body>
+</html>

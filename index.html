@@ -746,9 +746,15 @@ html{scroll-padding-top:85px}
   'use strict';
   var GA='G-5VBBKZWLYL', enabled=/^G-[A-Z0-9]+$/i.test(GA), query=new URLSearchParams(location.search), ref='(direct)';
   try{if(document.referrer)ref=new URL(document.referrer).origin}catch(e){}
-  var context={page_path:location.pathname,utm_source:query.get('utm_source')||'(direct)',utm_medium:query.get('utm_medium')||'(none)',utm_campaign:query.get('utm_campaign')||'(not set)',utm_content:query.get('utm_content')||'(not set)',referrer:ref};
+  var campaignKeys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'], STORE='mb_campaign', campaign={}, fromUrl={};
+  /* Keep the ad's UTMs for the visit, so tool pages opened from here still pass them to Whop (js/whop-cta.js reads the same key). */
+  try{campaign=JSON.parse(sessionStorage.getItem(STORE)||'{}')||{}}catch(e){campaign={}}
+  campaignKeys.concat(['ad_id']).forEach(function(k){var v=query.get(k);if(v)fromUrl[k]=v.slice(0,100)});
+  if(Object.keys(fromUrl).length){campaign=fromUrl;try{sessionStorage.setItem(STORE,JSON.stringify(campaign))}catch(e){}}
+  var context={page_path:location.pathname,utm_source:campaign.utm_source||'(direct)',utm_medium:campaign.utm_medium||'(none)',utm_campaign:campaign.utm_campaign||'(not set)',utm_content:campaign.utm_content||'(not set)',utm_term:campaign.utm_term||'(not set)',ad_id:campaign.ad_id||'(not set)',referrer:ref};
   if(enabled){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA);var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA);document.head.appendChild(s)}
-  var campaignKeys=['utm_source','utm_medium','utm_campaign','utm_content'];
+  function send(name,params){if(!enabled||typeof gtag!=='function')return;gtag('event',name,Object.assign({},context,params,{transport_type:'beacon'}))}
+  function label(a){return a.textContent.replace(/\s+/g,' ').trim().slice(0,100)}
   /* Every CTA on the page resolves to a real section; the fallback exists
      only so a future CTA cannot report an empty location. */
   function ctaLocation(a){return a.closest('header')?'header':a.closest('.sticky-cta')?'mobile_sticky':a.closest('#pricing')?'pricing':a.closest('.hero')?'hero':a.closest('#demo')?'product_demo':a.closest('#tools')?'tools':a.closest('.final')?'final_cta':'other'}
@@ -756,16 +762,14 @@ html{scroll-padding-top:85px}
     if(!a||a.dataset.ctaBound==='1')return a;
     a.dataset.ctaBound='1';
     var destination=new URL(a.href);
-    campaignKeys.forEach(function(key){
-      if(query.has(key) && query.get(key)){
-        destination.searchParams.set(key, query.get(key));
-      }
-    });
+    campaignKeys.forEach(function(key){if(campaign[key])destination.searchParams.set(key,campaign[key])});
     a.href=destination.toString();
-    a.addEventListener('click',function(){if(!enabled||typeof gtag!=='function')return;var p=a.dataset.product;gtag('event','whop_cta_click',Object.assign({},context,{product:p,billing_period:p.replace('monstergpt_',''),cta_label:a.textContent.replace(/\s+/g,' ').trim(),cta_location:ctaLocation(a),destination_path:new URL(a.href).pathname,transport_type:'beacon'}))});
+    a.addEventListener('click',function(){var p=String(a.dataset.product||''),cut=p.lastIndexOf('_');send('whop_cta_click',{product:p,product_family:cut>0?p.slice(0,cut):p,billing_period:cut>0?p.slice(cut+1):'(not set)',cta_label:label(a),cta_location:ctaLocation(a),destination_path:new URL(a.href).pathname})});
     return a}
   function decorateAllCtas(root){(root||document).querySelectorAll('a[data-product]').forEach(decorateCta)}
   decorateAllCtas(document);
+  /* Clicks from the homepage to the free tools (calculator, PDF guide page). */
+  document.querySelectorAll('a[href^="/edge-calculator/"],a[href^="/verify-an-edge/"]').forEach(function(a){a.addEventListener('click',function(){send('tool_link_click',{tool:a.getAttribute('href').indexOf('/edge-calculator/')===0?'edge_calculator':'verify_an_edge_guide',cta_label:label(a),cta_location:ctaLocation(a)})})});
 })();
 </script></body>
 </html>

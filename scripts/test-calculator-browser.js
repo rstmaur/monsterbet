@@ -141,6 +141,94 @@ function serve() {
     assert('round-trip back to 48 and 50', back.a === '48' && back.b === '50');
     assert('cents result is still $1.03', back.result.indexOf('$1.03') !== -1);
 
+    console.log('format-switch regressions');
+    async function formatState() {
+      return page.evaluate(function () {
+        var pressed = {};
+        document.querySelectorAll('[data-format]').forEach(function (b) {
+          pressed[b.getAttribute('data-format')] = b.getAttribute('aria-pressed');
+        });
+        var on = Object.keys(pressed).filter(function (k) { return pressed[k] === 'true'; });
+        return {
+          format: document.querySelector('input[name="format"]').value,
+          pressed: pressed,
+          pressedOnly: on,
+          a: document.getElementById('priceA').value,
+          b: document.getElementById('priceB').value,
+          result: document.getElementById('edgeResults').innerText
+        };
+      });
+    }
+    async function typePrice(id, value) {
+      await page.evaluate(function (fieldId, next) {
+        var el = document.getElementById(fieldId);
+        el.value = next;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }, id, value);
+    }
+    function stillOn(name, state, format, target) {
+      assert(name,
+        state.format === format &&
+        state.pressedOnly.length === 1 &&
+        state.pressedOnly[0] === format &&
+        state.pressed[target] === 'false',
+        JSON.stringify(state));
+    }
+
+    await page.goto('http://127.0.0.1:' + port + '/edge-calculator/', { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForFunction(function () {
+      return document.getElementById('edgeResults').innerText.indexOf('$1.03') !== -1;
+    });
+    var centsResult = await formatState();
+    console.log('  cents result has $1.03: ' + (centsResult.result.indexOf('$1.03') !== -1) + ' format=' + centsResult.format);
+    await page.click('[data-format="decimal"]');
+    await page.waitForFunction(function () { return document.getElementById('priceA').value === '2.083333333'; });
+    var decimalResult = await formatState();
+    console.log('  decimal fields ' + decimalResult.a + ' / ' + decimalResult.b);
+    await page.click('[data-format="american"]');
+    await page.waitForFunction(function () { return document.getElementById('priceA').value === '+108.333333333'; });
+    var americanResult = await formatState();
+    console.log('  american fields ' + americanResult.a + ' / ' + americanResult.b);
+    assert('48¢ / 50¢ → +$1.03 result preserved across all three formats',
+      centsResult.result.indexOf('$1.03') !== -1 && centsResult.format === 'cents' &&
+      decimalResult.result.indexOf('$1.03') !== -1 && decimalResult.format === 'decimal' && decimalResult.pressedOnly[0] === 'decimal' &&
+      americanResult.result.indexOf('$1.03') !== -1 && americanResult.format === 'american' && americanResult.pressedOnly[0] === 'american');
+
+    await page.goto('http://127.0.0.1:' + port + '/edge-calculator/', { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForFunction(function () { return document.getElementById('priceA').value === '48'; });
+    await typePrice('priceA', '100');
+    var beforeCents = await formatState();
+    await page.click('[data-format="decimal"]');
+    var blockedCents = await formatState();
+    console.log('  100¢ click decimal → format ' + blockedCents.format + ' pressed ' + blockedCents.pressedOnly.join(',') + ' field ' + blockedCents.a);
+    stillOn('100¢ invalid → decimal: format switch is blocked', blockedCents, 'cents', 'decimal');
+    assert('100¢ field is left unchanged', blockedCents.a === '100' && blockedCents.b === '50');
+    assert('100¢ selector stays synced with the hidden format', blockedCents.format === beforeCents.format && blockedCents.pressed.cents === 'true');
+
+    await page.goto('http://127.0.0.1:' + port + '/edge-calculator/', { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForFunction(function () { return document.getElementById('priceA').value === '48'; });
+    await page.click('[data-format="american"]');
+    await page.waitForFunction(function () { return document.querySelector('input[name="format"]').value === 'american'; });
+    await typePrice('priceA', '+48');
+    await page.click('[data-format="cents"]');
+    var blockedAmerican = await formatState();
+    console.log('  +48 click cents → format ' + blockedAmerican.format + ' pressed ' + blockedAmerican.pressedOnly.join(',') + ' field ' + blockedAmerican.a);
+    stillOn('+48 American invalid → cents: format switch is blocked', blockedAmerican, 'american', 'cents');
+    assert('+48 field is left unchanged', blockedAmerican.a === '+48');
+
+    await page.goto('http://127.0.0.1:' + port + '/edge-calculator/', { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForFunction(function () { return document.getElementById('priceA').value === '48'; });
+    await typePrice('priceA', '');
+    await page.click('[data-format="decimal"]');
+    var blockedEmpty = await formatState();
+    console.log('  empty click decimal → format ' + blockedEmpty.format + ' pressed ' + blockedEmpty.pressedOnly.join(',') + ' field "' + blockedEmpty.a + '"');
+    stillOn('Empty field → format switch is blocked', blockedEmpty, 'cents', 'decimal');
+    assert('empty field is left empty', blockedEmpty.a === '');
+
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto('http://127.0.0.1:' + port + '/edge-calculator/', { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForFunction(function () { return document.getElementById('priceA').value === '48'; });
+    await page.click('[data-format="cents"]');
     await page.setViewport({ width: 390, height: 844 });
     await shot('calculator-cents-mobile');
     await page.click('[data-format="decimal"]');

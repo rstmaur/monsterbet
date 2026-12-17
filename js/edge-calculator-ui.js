@@ -119,6 +119,10 @@
       if (next === currentFormat()) return;
       var dA = exactDecimal(priceA);
       var dB = exactDecimal(priceB);
+      if (dA === null || dB === null) {
+        run();
+        return;
+      }
       formatInput.value = next;
       writeField(priceA, dA);
       writeField(priceB, dB);

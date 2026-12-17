@@ -87,13 +87,28 @@
   }
   document.querySelectorAll('a[data-product]').forEach(decorateCta);
 
-  /* PDF guide download. */
+  /* One listener per link, so a second pass of this script cannot double-count a click. */
   document.querySelectorAll('a[href$=".pdf"]').forEach(function (a) {
+    if (a.dataset.pdfBound === '1') return;
+    a.dataset.pdfBound = '1';
     a.addEventListener('click', function () {
       var url = new URL(a.href, window.location.href);
       send('guide_pdf_download', {
         file_name: url.pathname.split('/').pop(),
         link_url: url.pathname,
+        cta_label: label(a),
+        cta_location: ctaLocation(a)
+      });
+    });
+  });
+
+  document.querySelectorAll('a[href^="/edge-calculator/"],a[href^="/verify-an-edge/"]').forEach(function (a) {
+    if (a.dataset.toolBound === '1') return;
+    a.dataset.toolBound = '1';
+    a.addEventListener('click', function () {
+      var href = a.getAttribute('href') || '';
+      send('tool_link_click', {
+        tool: href.indexOf('/edge-calculator/') === 0 ? 'edge_calculator' : 'verify_an_edge_guide',
         cta_label: label(a),
         cta_location: ctaLocation(a)
       });

@@ -769,8 +769,12 @@ html{scroll-padding-top:85px}
     return a}
   function decorateAllCtas(root){(root||document).querySelectorAll('a[data-product]').forEach(decorateCta)}
   decorateAllCtas(document);
-  /* Clicks from the homepage to the free tools (calculator, PDF guide page). */
-  document.querySelectorAll('a[href^="/edge-calculator/"],a[href^="/verify-an-edge/"]').forEach(function(a){a.addEventListener('click',function(){send('tool_link_click',{tool:a.getAttribute('href').indexOf('/edge-calculator/')===0?'edge_calculator':'verify_an_edge_guide',cta_label:label(a),cta_location:ctaLocation(a)})})});
+  /* Clicks to the free tools. One listener per link. */
+  document.querySelectorAll('a[href^="/edge-calculator/"],a[href^="/verify-an-edge/"]').forEach(function(a){
+    if(a.dataset.toolBound==='1')return;
+    a.dataset.toolBound='1';
+    a.addEventListener('click',function(){send('tool_link_click',{tool:a.getAttribute('href').indexOf('/edge-calculator/')===0?'edge_calculator':'verify_an_edge_guide',cta_label:label(a),cta_location:ctaLocation(a)})});
+  });
 })();
 </script></body>
 </html>

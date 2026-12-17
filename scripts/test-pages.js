@@ -33,9 +33,20 @@ for (const [name, src] of [['homepage', home], ['tool script', cta]]) {
   assert(/production\s*=\s*host\s*===\s*'monsterbet\.ai'\s*\|\|\s*host\s*===\s*'www\.monsterbet\.ai'/.test(src), name + ' limits GA4 to monsterbet.ai / www.monsterbet.ai');
   assert(/enabled\s*=\s*production\s*&&/.test(src), name + ' only enables GA4 on production');
   assert(src.includes("concat(['ad_id'])") && /linkKeys\.forEach/.test(src), name + ' appends ad_id to Whop links');
+  assert(src.includes("'utm_source'") && src.includes("'utm_medium'") && src.includes("'utm_campaign'") && src.includes("'utm_content'") && src.includes("'utm_term'"), name + ' carries the five UTM params');
   assert(src.includes('G-5VBBKZWLYL') && !src.includes('G-Q0M3Q5M1GZ'), name + ' uses G-5VBBKZWLYL only');
   assert(!src.includes('qa_analytics'), name + ' has no switch that sends test traffic to real GA4');
+  assert(src.includes('whop_cta_click') && src.includes("dataset.ctaBound"), name + ' fires whop_cta_click once per link');
+  assert(src.includes('tool_link_click') && src.includes('dataset.toolBound'), name + ' fires tool_link_click once per link');
 }
+assert(cta.includes('guide_pdf_download') && cta.includes('dataset.pdfBound'), 'tool script fires guide_pdf_download once per link');
+for (const file of ['index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html']) {
+  const html = read(file);
+  assert(html.includes('a=xentraffic'), file + ' keeps a=xentraffic on Whop links');
+  assert(!html.includes('G-Q0M3Q5M1GZ'), file + ' has no stray measurement ID');
+}
+assert(!cta.includes('G-Q0M3Q5M1GZ'), 'tool script has no stray measurement ID');
+assert(home.includes('a=xentraffic') && calc.includes('a=xentraffic') && guide.includes('a=xentraffic'), 'Whop links keep a=xentraffic');
 
 const pdf = fs.readFileSync(path.join(root, 'guides/how-to-verify-an-edge.pdf'));
 assert(pdf.slice(0, 5).toString() === '%PDF-', 'PDF starts with %PDF-');

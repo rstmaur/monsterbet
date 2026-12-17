@@ -110,14 +110,15 @@
 
   <div class="field-row">
     <div class="field">
-      <label for="priceA">Side A · Price in cents (0–100)</label>
-      <input id="priceA" name="priceA" type="number" inputmode="decimal" value="48" min="0" step="0.01" required>
+      <label for="priceA">Side A · Price in cents</label>
+      <input id="priceA" name="priceA" type="text" inputmode="decimal" autocomplete="off" value="48" required>
     </div>
     <div class="field">
-      <label for="priceB">Side B · Price in cents (0–100)</label>
-      <input id="priceB" name="priceB" type="number" inputmode="decimal" value="50" min="0" step="0.01" required>
+      <label for="priceB">Side B · Price in cents</label>
+      <input id="priceB" name="priceB" type="text" inputmode="decimal" autocomplete="off" value="50" required>
     </div>
   </div>
+  <p class="hint" id="equivReadout" style="margin-top:8px"></p>
 
   <p class="hint" style="margin-top:16px"><strong>Fees per side</strong></p>
   <input type="hidden" name="feeType" value="percent">
@@ -175,14 +176,15 @@
 <div class="sec-head">
 <span class="kicker">Read the warnings</span>
 <h2>Why a gap on a screen is often just noise.</h2>
-<p>These are the same checks a careful researcher runs before trusting an “arbitrage” number. The calculator flags them when your inputs raise the issue; the explanations below are always worth reading.</p>
+<p>One note, four checks. The result repeats a warning only when your numbers raise it.</p>
 </div>
-<div class="warnings">
-<article class="warning always"><h3>Thin liquidity — a quote is not a fill</h3><p>The size behind a price can be tiny. If you cannot complete both sides at the prices you entered, you do not have a locked edge. You have an open position.</p></article>
-<article class="warning always"><h3>Contract equivalence and resolution risk</h3><p>The two sides must be true opposites: same event, same rules, same official source. If the wording, the end date, or the resolution source differs, you can lose on both — or win on neither. Political markets are often flagged for this reason.</p></article>
-<article class="warning always"><h3>Fees</h3><p>Commission, juice already sitting in the price, withdrawal fees and exercise costs all come out of a thin edge. Always run the net number, not the headline gap.</p></article>
-<article class="warning always"><h3>Capital lock and annualization</h3><p>Money tied up until settlement cannot be used elsewhere. A 2% net edge that settles in a week is a different proposition from 2% that settles in a year. Long lock-ups (about six months or more) are flagged. The annualized figure is a simple pro-rata illustration, not a forecast.</p></article>
-</div>
+<article class="warning always">
+<h3>Before you treat a gap as an edge</h3>
+<p><strong>Liquidity.</strong> A quote is not a fill. If both sides do not fill at the prices you entered, you have an open position.</p>
+<p><strong>Equivalence.</strong> The sides must be true opposites: same event, rules, and resolution source. Political markets are often flagged.</p>
+<p><strong>Fees.</strong> Commission and other costs can erase a thin gap. Use the net number.</p>
+<p><strong>Capital lock.</strong> Money is tied up until settlement. The annualized figure is a pro-rata illustration, not a forecast. About six months or more is flagged.</p>
+</article>
 <p><a class="text-link" href="/verify-an-edge/">Get the free 8-page checklist — How to verify an edge before you trust it</a></p>
 </div></section>
 

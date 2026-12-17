@@ -2,6 +2,12 @@
    Client-side only. No live market data. Not financial advice.
    A positive result is a math check on the prices you typed, not a
    predicted or promised return.
+
+   Prices are one economic value in three notations. Internally every
+   price is a decimal odd (payout per 1 unit of stake). Cents are a
+   prediction-market price: cost = cents/100, decimal = 100/cents.
+   American odds convert through the same decimal. Nothing is rounded
+   until formatPrice / formatUsd / formatPct.
 */
 (function (root) {
   'use strict';
@@ -9,6 +15,8 @@
   var LONG_LOCK_DAYS = 180;
   var ELEVATED_LOCK_DAYS = 90;
   var THIN_EDGE = 0.01; /* 1% net of capital */
+  var CENTS_DISPLAY_DIGITS = 6;
+  var ODDS_DISPLAY_DIGITS = 9;
 
   function isFiniteNumber(n) {
     return typeof n === 'number' && isFinite(n);
@@ -20,37 +28,121 @@
     return Math.round(n * f) / f;
   }
 
+  function trimFixed(n, digits) {
+    var s = Math.abs(n).toFixed(digits);
+    if (s.indexOf('.') !== -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+
+  /* Accept a number or a plain decimal string. '+' is allowed.
+     Reject empty, blank, and anything that is not a single signed number. */
+  function parseNumericText(text) {
+    if (typeof text === 'number') {
+      if (!isFiniteNumber(text)) return { error: 'Enter a numeric price.', nonNumeric: true };
+      return { value: text };
+    }
+    var s = String(text == null ? '' : text).trim().replace(/\u2212/g, '-');
+    if (s === '') return { error: 'Enter a price.', empty: true };
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)) return { error: 'Enter a numeric price.', nonNumeric: true };
+    var n = Number(s);
+    if (!isFiniteNumber(n)) return { error: 'Enter a numeric price.', nonNumeric: true };
+    return { value: n };
+  }
+
   function americanToDecimal(american) {
-    if (!isFiniteNumber(american) || american === 0) {
-      return { error: 'American odds cannot be zero.' };
+    if (!isFiniteNumber(american)) return { error: 'Enter a numeric American price.' };
+    if (american === 0) return { error: 'American odds cannot be zero.' };
+    if (american > -100 && american < 100) {
+      return { error: 'American odds between -100 and +100 are not valid.' };
     }
     if (american > 0) return { decimal: (american / 100) + 1 };
     return { decimal: (100 / Math.abs(american)) + 1 };
   }
 
-  /* Capital required on one side to receive $1 of payout at settlement. */
-  function costForOneDollarPayout(price, format) {
-    if (!isFiniteNumber(price)) return { error: 'Enter a valid price for both sides.' };
+  function decimalToAmerican(decimal) {
+    if (!isFiniteNumber(decimal) || decimal <= 1) return { error: 'Decimal odds must be greater than 1.' };
+    if (decimal >= 2) return { american: (decimal - 1) * 100 };
+    return { american: -100 / (decimal - 1) };
+  }
+
+  function centsToDecimal(cents) {
+    if (!isFiniteNumber(cents) || cents <= 0 || cents >= 100) {
+      return { error: 'Contract prices in cents must be between 0 and 100, exclusive.' };
+    }
+    return { decimal: 100 / cents };
+  }
+
+  function decimalToCents(decimal) {
+    if (!isFiniteNumber(decimal) || decimal <= 1) return { error: 'Decimal odds must be greater than 1.' };
+    var cents = 100 / decimal;
+    if (cents <= 0 || cents >= 100) {
+      return { error: 'Contract prices in cents must be between 0 and 100, exclusive.' };
+    }
+    return { cents: cents };
+  }
+
+  /* Full-precision decimal odds for a price typed in any of the three formats. */
+  function priceToDecimal(raw, format) {
+    var parsed = parseNumericText(raw);
+    if (parsed.error) return parsed;
+    var n = parsed.value;
     if (format === 'cents') {
-      if (price <= 0 || price >= 100) {
-        return { error: 'Contract prices in cents must be between 0 and 100, exclusive.' };
-      }
-      return { cost: price / 100 };
+      var c = centsToDecimal(n);
+      if (c.error) return c;
+      return { decimal: c.decimal, value: n };
     }
     if (format === 'decimal') {
-      if (price <= 1) return { error: 'Decimal odds must be greater than 1.' };
-      return { cost: 1 / price };
+      if (n <= 1) return { error: 'Decimal odds must be greater than 1.' };
+      return { decimal: n, value: n };
     }
     if (format === 'american') {
-      var conv = americanToDecimal(price);
+      var conv = americanToDecimal(n);
       if (conv.error) return conv;
-      return { cost: 1 / conv.decimal, decimal: conv.decimal };
+      return { decimal: conv.decimal, value: n };
     }
     return { error: 'Choose a price format.' };
   }
 
+  function decimalToFormat(decimal, format) {
+    if (format === 'decimal') {
+      if (!isFiniteNumber(decimal) || decimal <= 1) return { error: 'Decimal odds must be greater than 1.' };
+      return { value: decimal };
+    }
+    if (format === 'cents') {
+      var c = decimalToCents(decimal);
+      return c.error ? c : { value: c.cents };
+    }
+    if (format === 'american') {
+      var a = decimalToAmerican(decimal);
+      return a.error ? a : { value: a.american };
+    }
+    return { error: 'Choose a price format.' };
+  }
+
+  /* Display only. Cents keep 6 fractional digits; decimal and American keep 9,
+     which is the reference rendering of 48¢ (2.083333333 and +108.333333333).
+     Trailing zeros are dropped so 2 and +100 stay exact. */
+  function formatPrice(value, format) {
+    if (!isFiniteNumber(value)) return '';
+    var digits = format === 'cents' ? CENTS_DISPLAY_DIGITS : ODDS_DISPLAY_DIGITS;
+    var body = trimFixed(value, digits);
+    if (format === 'american') return (value < 0 ? '-' : '+') + body;
+    return value < 0 ? '-' + body : body;
+  }
+
+  /* Capital required on one side to receive $1 of payout at settlement. */
+  function costForOneDollarPayout(price, format) {
+    var parsed = priceToDecimal(price, format);
+    if (parsed.error) return parsed;
+    if (format === 'cents') return { cost: parsed.value / 100, decimal: parsed.decimal };
+    return { cost: 1 / parsed.decimal, decimal: parsed.decimal };
+  }
+
   function feeOnCost(cost, feeType, feeValue) {
     var fee = feeValue == null || feeValue === '' ? 0 : Number(feeValue);
+    if (typeof feeValue === 'string' && feeValue.trim() !== '' && !/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(feeValue.trim())) {
+      return { error: 'Enter a numeric fee.' };
+    }
     if (!isFiniteNumber(fee) || fee < 0) return { error: 'Fees cannot be negative.' };
     if (feeType === 'flat') return { fee: fee };
     if (feeType === 'percent') return { fee: cost * (fee / 100) };
@@ -60,8 +152,8 @@
   /**
    * @param {object} input
    * @param {'cents'|'decimal'|'american'} input.format
-   * @param {number} input.priceA
-   * @param {number} input.priceB
+   * @param {number|string} input.priceA
+   * @param {number|string} input.priceB
    * @param {'percent'|'flat'} input.feeType
    * @param {number} [input.feeA]
    * @param {number} [input.feeB]
@@ -73,8 +165,8 @@
     input = input || {};
     var errors = [];
     var format = input.format;
-    var a = costForOneDollarPayout(Number(input.priceA), format);
-    var b = costForOneDollarPayout(Number(input.priceB), format);
+    var a = costForOneDollarPayout(input.priceA, format);
+    var b = costForOneDollarPayout(input.priceB, format);
     if (a.error) errors.push(a.error);
     if (b.error) errors.push(b.error);
 
@@ -115,6 +207,8 @@
       ok: true,
       errors: [],
       format: format,
+      decimalA: a.decimal,
+      decimalB: b.decimal,
       /* Per $1 of combined payout (one complementary pair). */
       costA: a.cost,
       costB: b.cost,
@@ -146,6 +240,22 @@
     var out = [];
     arr.forEach(function (x) { if (out.indexOf(x) === -1) out.push(x); });
     return out;
+  }
+
+  function warningsForDisplay(warnings) {
+    var cards = [];
+    var standing = [];
+    (warnings || []).forEach(function (w) {
+      if (w.level === 'always') standing.push(w);
+      else cards.push(w);
+    });
+    return { cards: cards, standing: standing };
+  }
+
+  function standingNote(warnings) {
+    var titles = warningsForDisplay(warnings).standing.map(function (w) { return w.title; });
+    if (!titles.length) return '';
+    return 'On every result: ' + titles.join(' · ') + '. Details are in the note under the form. A positive number is a math check, not a promised profit.';
   }
 
   function buildWarnings(p) {
@@ -250,9 +360,20 @@
     LONG_LOCK_DAYS: LONG_LOCK_DAYS,
     ELEVATED_LOCK_DAYS: ELEVATED_LOCK_DAYS,
     THIN_EDGE: THIN_EDGE,
+    CENTS_DISPLAY_DIGITS: CENTS_DISPLAY_DIGITS,
+    ODDS_DISPLAY_DIGITS: ODDS_DISPLAY_DIGITS,
     americanToDecimal: americanToDecimal,
+    decimalToAmerican: decimalToAmerican,
+    centsToDecimal: centsToDecimal,
+    decimalToCents: decimalToCents,
+    priceToDecimal: priceToDecimal,
+    decimalToFormat: decimalToFormat,
+    formatPrice: formatPrice,
+    parseNumericText: parseNumericText,
     costForOneDollarPayout: costForOneDollarPayout,
     calculate: calculate,
+    warningsForDisplay: warningsForDisplay,
+    standingNote: standingNote,
     formatPct: formatPct,
     formatUsd: formatUsd,
     round: round

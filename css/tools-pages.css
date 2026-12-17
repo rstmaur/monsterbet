@@ -121,6 +121,7 @@ img{max-width:100%; display:block}
 .warning{border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:#fff}
 .warning h3{font-size:15px; margin-bottom:6px}
 .warning p{font-size:14px; color:var(--mid); line-height:1.55}
+.warning p + p{margin-top:8px}
 .warning.always{border-color:var(--line)}
 .warning.caution{border-color:#E8C48A; background:var(--amber-lt)}
 .warning.block{border-color:#E8A0AE; background:var(--danger-lt)}

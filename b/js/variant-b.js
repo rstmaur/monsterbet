@@ -1,0 +1,324 @@
+/* MonsterBet Variant B (v2 Catalog) — Enriched GA4 Tracking + Interactive 2-Tier Comparator + Mini Edge Check */
+(function () {
+  'use strict';
+
+  /* ── 1. GA4 + UTM + ad_id + Whop CTA tracking ── */
+  var GA = 'G-5VBBKZWLYL';
+  var LANDING_VARIANT = 'variant_b';
+  var host = location.hostname;
+  var production = host === 'monsterbet.ai' || host === 'www.monsterbet.ai';
+  var enabled = production && /^G-[A-Z0-9]+$/i.test(GA);
+  var query = new URLSearchParams(location.search);
+  var ref = '(direct)';
+  try { if (document.referrer) ref = new URL(document.referrer).origin; } catch (e) {}
+
+  var campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var linkKeys = campaignKeys.concat(['ad_id']);
+  var STORE = 'mb_campaign';
+  var campaign = {};
+  var fromUrl = {};
+  try { campaign = JSON.parse(sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { campaign = {}; }
+  linkKeys.forEach(function (k) {
+    var v = query.get(k);
+    if (v) fromUrl[k] = v.slice(0, 100);
+  });
+  if (Object.keys(fromUrl).length) {
+    campaign = fromUrl;
+    try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
+  }
+
+  var context = {
+    page_path: location.pathname,
+    landing_variant: LANDING_VARIANT,
+    utm_source: campaign.utm_source || '(direct)',
+    utm_medium: campaign.utm_medium || '(none)',
+    utm_campaign: campaign.utm_campaign || '(not set)',
+    utm_content: campaign.utm_content || '(not set)',
+    utm_term: campaign.utm_term || '(not set)',
+    ad_id: campaign.ad_id || '(not set)',
+    referrer: ref
+  };
+
+  if (enabled) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', GA);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA);
+    document.head.appendChild(s);
+  }
+
+  function send(name, params) {
+    var payload = Object.assign({}, context, params, { transport_type: 'beacon' });
+    if (!enabled) {
+      (window.mbAnalyticsDebug = window.mbAnalyticsDebug || []).push([name, payload]);
+      return;
+    }
+    if (typeof gtag === 'function') gtag('event', name, payload);
+  }
+
+  function label(a) {
+    return (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  }
+
+  function ctaLocation(a) {
+    if (a.dataset.ctaLocation) return a.dataset.ctaLocation;
+    return a.closest('header') ? 'header'
+      : a.closest('.sticky-cta') ? 'mobile_sticky'
+      : a.closest('#pricing') ? 'pricing'
+      : a.closest('.hero') ? 'hero'
+      : a.closest('#workflow') ? 'product_demo'
+      : a.closest('#proof') ? 'edge_calculator'
+      : a.closest('#tools') ? 'tools'
+      : a.closest('.final') ? 'final_cta'
+      : 'other';
+  }
+
+  function decorateUrl(href) {
+    var destination = new URL(href, location.href);
+    /* Always ensure affiliate attribution is intact */
+    if (!destination.searchParams.get('a')) destination.searchParams.set('a', 'xentraffic');
+    linkKeys.forEach(function (key) {
+      if (campaign[key]) destination.searchParams.set(key, campaign[key]);
+    });
+    return destination.toString();
+  }
+
+  function decorateCta(a) {
+    if (!a || a.dataset.ctaBound === '1') return a;
+    a.dataset.ctaBound = '1';
+    a.href = decorateUrl(a.href);
+    a.addEventListener('click', function () {
+      var priceNum = parseFloat(a.dataset.price || '0');
+      send('whop_cta_click', {
+        product: String(a.dataset.product || '(not set)'),
+        plan_id: String(a.dataset.planId || '(not set)'),
+        billing_period: String(a.dataset.billingPeriod || '(not set)'),
+        price: isNaN(priceNum) ? 0 : priceNum,
+        currency: String(a.dataset.currency || 'USD'),
+        cta_label: label(a),
+        cta_location: ctaLocation(a),
+        landing_variant: LANDING_VARIANT,
+        destination_path: new URL(a.href).pathname
+      });
+    });
+    return a;
+  }
+
+  document.querySelectorAll('a[data-plan-id]').forEach(decorateCta);
+
+  document.querySelectorAll('a[href$=".pdf"]').forEach(function (a) {
+    if (a.dataset.pdfBound === '1') return;
+    a.dataset.pdfBound = '1';
+    a.addEventListener('click', function () {
+      var url = new URL(a.href, location.href);
+      send('guide_pdf_download', {
+        file_name: url.pathname.split('/').pop(),
+        link_url: url.pathname,
+        cta_label: label(a),
+        cta_location: ctaLocation(a),
+        landing_variant: LANDING_VARIANT
+      });
+    });
+  });
+
+  document.querySelectorAll('a[href^="/edge-calculator/"],a[href^="/verify-an-edge/"]').forEach(function (a) {
+    if (a.dataset.toolBound === '1') return;
+    a.dataset.toolBound = '1';
+    a.addEventListener('click', function () {
+      var href = a.getAttribute('href') || '';
+      send('tool_link_click', {
+        tool: href.indexOf('/edge-calculator/') === 0 ? 'edge_calculator' : 'verify_an_edge_guide',
+        cta_label: label(a),
+        cta_location: ctaLocation(a),
+        landing_variant: LANDING_VARIANT
+      });
+    });
+  });
+
+  /* ── 2. Interactive 2-Tier Comparator (MonsterGPT vs Monster Pro across Weekly / Monthly / Yearly) ── */
+  var catalog = {
+    weekly: {
+      mgpt: {
+        planId: 'plan_zRyg7Gq4PH7X6',
+        price: 27,
+        priceText: '$27',
+        unit: '/ week',
+        strike: '',
+        savings: 'Lowest upfront commitment',
+        credits: '100 credits / week',
+        equiv: 'Billed $27 USD weekly · resets every renewal',
+        cta: 'Continue to Whop — $27/wk',
+        href: 'https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic'
+      },
+      mpro: {
+        planId: 'plan_quUMZmvJYh8Zu',
+        price: 90,
+        priceText: '$90',
+        unit: '/ week',
+        strike: '',
+        savings: '5× credits + Prop Firm access',
+        credits: '500 credits / week',
+        equiv: 'Billed $90 USD weekly · resets every renewal',
+        cta: 'Continue to Whop — $90/wk',
+        href: 'https://whop.com/checkout/plan_quUMZmvJYh8Zu/?a=xentraffic'
+      }
+    },
+    monthly: {
+      mgpt: {
+        planId: 'plan_chjd7TzIFvcQA',
+        price: 77,
+        priceText: '$77',
+        unit: '/ month',
+        strike: '$116',
+        savings: 'Save 34% vs. weekly (~$17.77/wk)',
+        credits: '400 credits / month',
+        equiv: 'Billed $77 USD monthly · resets every renewal',
+        cta: 'Continue to Whop — $77/mo',
+        href: 'https://whop.com/checkout/plan_chjd7TzIFvcQA/?a=xentraffic'
+      },
+      mpro: {
+        planId: 'plan_kzlFQg0cGQdWn',
+        price: 300,
+        priceText: '$300',
+        unit: '/ month',
+        strike: '$386',
+        savings: 'Save 22% vs. weekly (~$69.23/wk)',
+        credits: '2,000 credits / month',
+        equiv: 'Billed $300 USD monthly · resets every renewal',
+        cta: 'Continue to Whop — $300/mo',
+        href: 'https://whop.com/checkout/plan_kzlFQg0cGQdWn/?a=xentraffic'
+      }
+    },
+    yearly: {
+      mgpt: {
+        planId: 'plan_8eY2DlEFfTFnW',
+        price: 770,
+        priceText: '$770',
+        unit: '/ year',
+        strike: '$1,408',
+        savings: 'Save 45% vs. weekly (~$14.81/wk)',
+        credits: '4,800 credits / year',
+        equiv: 'Billed $770 USD yearly · $154 less than 12× monthly',
+        cta: 'Continue to Whop — $770/yr',
+        href: 'https://whop.com/checkout/plan_8eY2DlEFfTFnW/?a=xentraffic'
+      },
+      mpro: {
+        planId: 'plan_1q8i0KM5ieJQ1',
+        price: 3000,
+        priceText: '$3,000',
+        unit: '/ year',
+        strike: '$4,693',
+        savings: 'Save 36% vs. weekly (~$57.69/wk)',
+        credits: '24,000 credits / year',
+        equiv: 'Billed $3,000 USD yearly · $600 less than 12× monthly',
+        cta: 'Continue to Whop — $3,000/yr',
+        href: 'https://whop.com/checkout/plan_1q8i0KM5ieJQ1/?a=xentraffic'
+      }
+    }
+  };
+
+  var tabs = document.querySelectorAll('.bill-tab');
+  function applyPeriod(period) {
+    var row = catalog[period];
+    if (!row) return;
+    tabs.forEach(function (t) {
+      var active = t.dataset.period === period;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    ['mgpt', 'mpro'].forEach(function (tier) {
+      var d = row[tier];
+      var elPrice = document.getElementById(tier + 'Price');
+      var elUnit = document.getElementById(tier + 'Unit');
+      var elStrike = document.getElementById(tier + 'Strike');
+      var elSave = document.getElementById(tier + 'Save');
+      var elCredits = document.getElementById(tier + 'Credits');
+      var elEquiv = document.getElementById(tier + 'Equiv');
+      var elCta = document.getElementById(tier + 'Cta');
+      if (!elCta) return;
+      elPrice.textContent = d.priceText;
+      elUnit.textContent = d.unit;
+      elStrike.textContent = d.strike;
+      elStrike.style.display = d.strike ? 'inline' : 'none';
+      elSave.textContent = d.savings;
+      elCredits.textContent = d.credits;
+      elEquiv.textContent = d.equiv;
+      elCta.textContent = d.cta;
+      elCta.dataset.planId = d.planId;
+      elCta.dataset.billingPeriod = period;
+      elCta.dataset.price = String(d.price);
+      elCta.href = decorateUrl(d.href);
+    });
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      applyPeriod(t.dataset.period);
+    });
+  });
+
+  /* ── 3. Interactive 15-Second Mini Edge Check (exact formula from js/edge-calculator.js) ── */
+  var inA = document.getElementById('mcSideA');
+  var inB = document.getElementById('mcSideB');
+  var inFee = document.getElementById('mcFee');
+  var outCost = document.getElementById('mcCost');
+  var outGross = document.getElementById('mcGross');
+  var outNet = document.getElementById('mcNet');
+  var outProfit = document.getElementById('mcProfit');
+  var outStatus = document.getElementById('mcStatus');
+
+  function updateMiniCalc() {
+    if (!inA || !inB || !inFee) return;
+    var a = parseFloat(inA.value);
+    var b = parseFloat(inB.value);
+    var feePct = parseFloat(inFee.value);
+    if (!(a > 0 && a < 100 && b > 0 && b < 100 && feePct >= 0 && feePct < 50)) {
+      outCost.textContent = '—';
+      outGross.textContent = '—';
+      outNet.textContent = '—';
+      outProfit.textContent = '—';
+      outStatus.textContent = 'Enter prices between 1¢ and 99¢ and a valid fee %.';
+      outStatus.className = 'mc-status warn';
+      return;
+    }
+    var pA = a / 100, pB = b / 100, f = feePct / 100;
+    var grossCost = pA + pB;
+    var netCost = pA * (1 + f) + pB * (1 + f);
+    var grossEdge = ((1 - grossCost) / grossCost) * 100;
+    var netEdge = ((1 - netCost) / netCost) * 100;
+    var profitOn100 = 100 * (netEdge / 100);
+
+    outCost.textContent = '$' + netCost.toFixed(4);
+    outGross.textContent = (grossEdge >= 0 ? '+' : '') + grossEdge.toFixed(2) + '%';
+    outNet.textContent = (netEdge >= 0 ? '+' : '') + netEdge.toFixed(2) + '%';
+    outProfit.textContent = (profitOn100 >= 0 ? '+$' : '-$') + Math.abs(profitOn100).toFixed(2);
+
+    if (netEdge > 0) {
+      outStatus.textContent = 'Theoretical net edge after fees — only if both sides fill at these exact prices.';
+      outStatus.className = 'mc-status good';
+    } else {
+      outStatus.textContent = 'No net edge after fees. Fees or combined price erase the quoted gap.';
+      outStatus.className = 'mc-status warn';
+    }
+  }
+  [inA, inB, inFee].forEach(function (el) { if (el) el.addEventListener('input', updateMiniCalc); });
+  updateMiniCalc();
+
+  /* ── 4. Smart Mobile Sticky Bar: hide over Hero AND over Pricing ── */
+  var bar = document.getElementById('stickyCta');
+  var hero = document.getElementById('hero');
+  var pricing = document.getElementById('pricing');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    var heroVisible = true;
+    var pricingVisible = false;
+    function syncBar() { bar.classList.toggle('show', !heroVisible && !pricingVisible); }
+    new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; syncBar(); }, { rootMargin: '-56px 0px 0px 0px' }).observe(hero);
+    if (pricing) {
+      new IntersectionObserver(function (es) { pricingVisible = es[0].isIntersecting; syncBar(); }, { threshold: 0.12 }).observe(pricing);
+    }
+  }
+})();

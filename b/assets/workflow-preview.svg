@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none" role="img" aria-label="Illustrative MonsterGPT and Data Lab research and prediction-market workflow">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="520" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17142B"/>
+      <stop offset="100%" stop-color="#0B0A14"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#D946EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="320" rx="18" fill="url(#bg)" stroke="#2D2650" stroke-width="1.5"/>
+  <!-- Top chrome -->
+  <rect x="0" y="0" width="520" height="38" rx="18" fill="#1D1936"/>
+  <rect x="0" y="20" width="520" height="18" fill="#1D1936"/>
+  <circle cx="18" cy="19" r="4" fill="#463E70"/>
+  <circle cx="32" cy="19" r="4" fill="#463E70"/>
+  <circle cx="46" cy="19" r="4" fill="#463E70"/>
+  <text x="64" y="23" fill="#C4B9E8" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600">MonsterGPT · Research, Data Lab &amp; Trading</text>
+  <rect x="412" y="10" width="92" height="18" rx="9" fill="#2B2250" stroke="#7C3AED" stroke-opacity="0.5"/>
+  <text x="458" y="22.5" text-anchor="middle" fill="#D8B4FE" font-family="system-ui,-apple-system,sans-serif" font-size="9.5" font-weight="700">ILLUSTRATION</text>
+
+  <!-- Step 1 -->
+  <rect x="18" y="50" width="484" height="62" rx="12" fill="#151226" stroke="#312958"/>
+  <rect x="30" y="60" width="98" height="17" rx="8.5" fill="#8B5CF6" fill-opacity="0.22"/>
+  <text x="79" y="72" text-anchor="middle" fill="#DDD6FE" font-family="system-ui,-apple-system,sans-serif" font-size="9.5" font-weight="700">1. ASK MONSTERGPT</text>
+  <text x="30" y="96" fill="#F8FAFC" font-family="system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="600">“Compare sim probability vs. market price &amp; show the case against it.”</text>
+
+  <path d="M260 112 V126" stroke="url(#purpleGrad)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M255 121 L260 127 L265 121" stroke="#D946EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 2 -->
+  <rect x="18" y="130" width="484" height="86" rx="12" fill="#151226" stroke="#312958"/>
+  <rect x="30" y="140" width="142" height="17" rx="8.5" fill="#A855F7" fill-opacity="0.22"/>
+  <text x="101" y="152" text-anchor="middle" fill="#E9D5FF" font-family="system-ui,-apple-system,sans-serif" font-size="9.5" font-weight="700">2. DATA LAB &amp; SIMULATOR</text>
+
+  <rect x="30" y="164" width="146" height="20" rx="6" fill="#211C3B"/>
+  <circle cx="40" cy="174" r="3" fill="#A855F7"/>
+  <text x="49" y="178" fill="#EEF2FF" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="600">3D &amp; Custom Sims</text>
+
+  <rect x="186" y="164" width="150" height="20" rx="6" fill="#211C3B"/>
+  <circle cx="196" cy="174" r="3" fill="#A855F7"/>
+  <text x="205" y="178" fill="#EEF2FF" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="600">Props &amp; Hit Rates</text>
+
+  <rect x="346" y="164" width="144" height="20" rx="6" fill="#211C3B"/>
+  <circle cx="356" cy="174" r="3" fill="#D946EF"/>
+  <text x="365" y="178" fill="#EEF2FF" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="600">Player Forecasts</text>
+
+  <rect x="30" y="189" width="224" height="20" rx="6" fill="#211C3B"/>
+  <circle cx="40" cy="199" r="3" fill="#34D399"/>
+  <text x="49" y="203" fill="#EEF2FF" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="600">Kalshi &amp; Polymarket US Markets</text>
+
+  <rect x="264" y="189" width="226" height="20" rx="6" fill="#211C3B"/>
+  <circle cx="274" cy="199" r="3" fill="#38BDF8"/>
+  <text x="283" y="203" fill="#EEF2FF" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="600">MCP Connector &amp; Portfolio</text>
+
+  <path d="M260 216 V230" stroke="url(#purpleGrad)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M255 225 L260 231 L265 225" stroke="#D946EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 3 -->
+  <rect x="18" y="234" width="484" height="54" rx="12" fill="#18142E" stroke="#4C3A85"/>
+  <rect x="30" y="243" width="166" height="17" rx="8.5" fill="#34D399" fill-opacity="0.16"/>
+  <text x="113" y="255" text-anchor="middle" fill="#6EE7B7" font-family="system-ui,-apple-system,sans-serif" font-size="9.5" font-weight="700">3. VERIFY &amp; EXECUTE (OPTIONAL)</text>
+  <text x="30" y="276" fill="#E2E8F0" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="500">Review assumptions, check edge math, or trade connected accounts (Pro adds prop access).</text>
+
+  <text x="260" y="307" text-anchor="middle" fill="#8B83AD" font-family="system-ui,-apple-system,sans-serif" font-size="9.5">Illustrative workflow only · No simulated picks, guaranteed profits, or guaranteed trading capital</text>
+</svg>

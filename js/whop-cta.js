@@ -43,8 +43,14 @@
   if (Object.keys(campaign).length) {
     try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
     if (hasUrl) {
-      var ts = nouveauContact ? Date.now() : (handoffTs || Date.now());
-      try { localStorage.setItem(HANDOFF, JSON.stringify({ t: ts, c: campaign })); } catch (e) {}
+      /* Un nouveau contact de campagne ouvre une nouvelle fenetre de 30 min.
+         Une cle annexe (ad_id seul) ne met a jour le relais que s il est encore actif,
+         en gardant son horodatage initial ; elle ne ressuscite jamais un relais expire. */
+      if (nouveauContact) {
+        try { localStorage.setItem(HANDOFF, JSON.stringify({ t: Date.now(), c: campaign })); } catch (e) {}
+      } else if (handoffTs) {
+        try { localStorage.setItem(HANDOFF, JSON.stringify({ t: handoffTs, c: campaign })); } catch (e) {}
+      }
     }
   }
 

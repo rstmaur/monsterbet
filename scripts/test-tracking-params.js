@@ -326,6 +326,100 @@ function checkFile(file, assert) {
   assert('after ad_id at +29 min, new session at +55 min is still expired',
     new URL(a14_55.href).searchParams.get('utm_id') === null, a14_55.href);
 
+  /* 16. Regression reported by Remi:
+         T+0 arrival with utm_id=OLD&utm_source=facebook,
+         T+31 same session navigates with ad_id=999 only,
+         T+55 new direct session.
+         The current session at T+31 must keep OLD + facebook + ad_id=999,
+         but ad_id alone must not resurrect the expired localStorage handoff. */
+  var loc16 = store();
+  var sess16 = store();
+  fresh({
+    url: BASE + '?utm_id=OLD&utm_source=facebook',
+    session: sess16, local: loc16, links: [link(CHECKOUT)], now: T0
+  });
+  var a16_31 = link(CHECKOUT);
+  fresh({
+    url: BASE + 'edge-calculator/?ad_id=999',
+    session: sess16, local: loc16, links: [a16_31], now: T0 + 31 * MIN
+  });
+  var q16_31 = new URL(a16_31.href).searchParams;
+  assert('T+31 same session with ad_id only keeps current-session attribution',
+    q16_31.get('utm_id') === 'OLD' && q16_31.get('utm_source') === 'facebook' && q16_31.get('ad_id') === '999',
+    a16_31.href);
+  assert('T+31 same session with ad_id only keeps a=xentraffic',
+    q16_31.get('a') === 'xentraffic', a16_31.href);
+  var sessKept16 = JSON.parse(sess16.getItem('mb_campaign') || '{}');
+  assert('T+31 sessionStorage keeps OLD, facebook and ad_id=999',
+    sessKept16.utm_id === 'OLD' && sessKept16.utm_source === 'facebook' && sessKept16.ad_id === '999',
+    JSON.stringify(sessKept16));
+  assert('T+31 ad_id alone does not resurrect the expired handoff',
+    loc16.getItem('mb_campaign_handoff') === null, String(loc16.getItem('mb_campaign_handoff')));
+
+  var a16_55 = link(CHECKOUT);
+  var r16_55 = fresh({
+    url: BASE,
+    session: store(), local: loc16, links: [a16_55], now: T0 + 55 * MIN
+  });
+  var q16_55 = new URL(a16_55.href).searchParams;
+  assert('T+55 new direct session does not receive the expired campaign',
+    q16_55.get('utm_id') === null && q16_55.get('utm_source') === null && q16_55.get('ad_id') === null,
+    a16_55.href);
+  assert('T+55 new direct session still keeps a=xentraffic',
+    q16_55.get('a') === 'xentraffic', a16_55.href);
+  a16_55.click();
+  var e16_55 = (r16_55.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+  assert('T+55 GA4 payload reports (not set) / (direct)',
+    !!e16_55 && e16_55[1].utm_id === '(not set)' && e16_55[1].utm_source === '(direct)',
+    e16_55 && e16_55[1].utm_id + ' / ' + e16_55[1].utm_source);
+
+  /* 17. A fresh campaign touch at T+31 in the same session starts a new 30-min window. */
+  var loc17 = store();
+  var sess17 = store();
+  fresh({
+    url: BASE + '?utm_id=OLD&utm_source=facebook',
+    session: sess17, local: loc17, links: [link(CHECKOUT)], now: T0
+  });
+  var a17_31 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?utm_id=NEW&utm_source=google',
+    session: sess17, local: loc17, links: [a17_31], now: T0 + 31 * MIN
+  });
+  var h17 = JSON.parse(loc17.getItem('mb_campaign_handoff') || 'null');
+  assert('fresh campaign at T+31 replaces the session and starts a new handoff',
+    new URL(a17_31.href).searchParams.get('utm_id') === 'NEW'
+    && new URL(a17_31.href).searchParams.get('utm_source') === 'google'
+    && !!h17 && h17.t === T0 + 31 * MIN && h17.c.utm_id === 'NEW',
+    JSON.stringify(h17));
+  var a17_55 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc17, links: [a17_55], now: T0 + 55 * MIN
+  });
+  assert('new session at T+55 inherits the fresh T+31 campaign, not OLD',
+    new URL(a17_55.href).searchParams.get('utm_id') === 'NEW'
+    && new URL(a17_55.href).searchParams.get('utm_source') === 'google',
+    a17_55.href);
+
+  /* 18. Direct arrival with ad_id only and no prior campaign must not revive an expired handoff. */
+  var loc18 = store();
+  loc18.setItem('mb_campaign_handoff', JSON.stringify({
+    t: T0,
+    c: { utm_id: 'OLD', utm_source: 'facebook' }
+  }));
+  var a18 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?ad_id=999',
+    session: store(), local: loc18, links: [a18], now: T0 + 31 * MIN
+  });
+  var q18 = new URL(a18.href).searchParams;
+  assert('ad_id-only arrival after expiry does not revive OLD',
+    q18.get('utm_id') === null && q18.get('utm_source') === null && q18.get('ad_id') === '999',
+    a18.href);
+  assert('ad_id-only arrival after expiry does not rewrite the handoff',
+    loc18.getItem('mb_campaign_handoff') === null, String(loc18.getItem('mb_campaign_handoff')));
+  assert('ad_id-only arrival keeps a=xentraffic', q18.get('a') === 'xentraffic', a18.href);
+
   /* 15. Tool-page and Variant B Whop events carry plan_id, landing_variant and price. */
   if (file === 'js/whop-cta.js' || file === 'b/js/variant-b.js') {
     var a15 = link('https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic');

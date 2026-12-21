@@ -19,25 +19,35 @@
   var HANDOFF_MAX_AGE = 1800000; /* 30 min */
   var campaign = {};
   var fromUrl = {};
+  var handoffTs = null;
   try { campaign = JSON.parse(sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { campaign = {}; }
   linkKeys.forEach(function (k) {
     var v = query.get(k);
     if (v) fromUrl[k] = v.slice(0, 100);
   });
-  /* Relais de 30 min : sessionStorage ne survit pas au saut navigateur in-app -> navigateur systeme. */
-  if (!Object.keys(campaign).length) {
-    try {
-      var h = JSON.parse(localStorage.getItem(HANDOFF) || 'null');
-      if (h && h.t && (Date.now() - h.t) < HANDOFF_MAX_AGE && h.c) campaign = h.c;
-    } catch (e) {}
-  }
-  if (Object.keys(fromUrl).length) {
-    var nouveauContact = ('utm_id' in fromUrl) || ('utm_campaign' in fromUrl) || ('utm_source' in fromUrl);
-    campaign = nouveauContact ? fromUrl : Object.assign(campaign, fromUrl);
+  /* Relais de 30 min : sessionStorage ne survit pas au saut navigateur in-app -> navigateur systeme.
+     Horodatage fixe a la capture initiale : une visite directe ne prolonge jamais la fenetre. */
+  try {
+    var h = JSON.parse(localStorage.getItem(HANDOFF) || 'null');
+    if (h && h.t && (Date.now() - h.t) < HANDOFF_MAX_AGE && h.c) {
+      handoffTs = h.t;
+      if (!Object.keys(campaign).length) campaign = Object.assign({}, h.c);
+    } else if (h) {
+      localStorage.removeItem(HANDOFF);
+    }
+  } catch (e) {}
+  var hasUrl = Object.keys(fromUrl).length > 0;
+  var nouveauContact = false;
+  if (hasUrl) {
+    nouveauContact = ('utm_id' in fromUrl) || ('utm_campaign' in fromUrl) || ('utm_source' in fromUrl);
+    campaign = nouveauContact ? fromUrl : Object.assign({}, campaign, fromUrl);
   }
   if (Object.keys(campaign).length) {
     try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
-    try { localStorage.setItem(HANDOFF, JSON.stringify({ t: Date.now(), c: campaign })); } catch (e) {}
+    if (hasUrl) {
+      var ts = nouveauContact ? Date.now() : (handoffTs || Date.now());
+      try { localStorage.setItem(HANDOFF, JSON.stringify({ t: ts, c: campaign })); } catch (e) {}
+    }
   }
 
   var context = {

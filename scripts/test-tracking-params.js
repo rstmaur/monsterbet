@@ -86,8 +86,9 @@ function run(opts) {
     'URL', 'URLSearchParams', 'Date',
     opts.source
   );
+  var Clock = opts.now !== undefined ? { now: function () { return opts.now; } } : Date;
   fn(win, doc, win.location, opts.session || store(), opts.local || store(),
-     URL, URLSearchParams, Date);
+     URL, URLSearchParams, Clock);
   return { window: win, session: opts.session, local: opts.local, links: links };
 }
 
@@ -261,6 +262,99 @@ function checkFile(file, assert) {
   assert('whop_cta_click carries five UTMs, utm_id and ad_id', wrong.length === 0, wrong.join(', '));
   assert('whop_cta_click carries billing_period',
     !!e12 && e12[1].billing_period === 'weekly', e12 && e12[1].billing_period);
+
+  /* 13. Regression: fixed 30-min handoff TTL. A direct visit at +29 min in a new
+         session may still inherit the initial campaign, but MUST NOT reset the
+         localStorage timestamp so that a later new-session direct visit at +55 min
+         inherits it. */
+  var T0 = 1797868800000; /* 2026-12-21T16:00:00Z */
+  var MIN = 60 * 1000;
+  var loc13 = store();
+  var a13_0 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?utm_id=MBPO-US-S1&utm_source=facebook&utm_medium=paid_social'
+       + '&utm_campaign=mb_playoffs_us&utm_content=s1_tabs&utm_term=nfl&ad_id=120777',
+    session: store(), local: loc13, links: [a13_0], now: T0
+  });
+  var a13_29 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc13, links: [a13_29], now: T0 + 29 * MIN
+  });
+  var h29 = JSON.parse(loc13.getItem('mb_campaign_handoff') || 'null');
+  assert('direct visit at +29 min still inherits initial campaign',
+    new URL(a13_29.href).searchParams.get('utm_id') === 'MBPO-US-S1', a13_29.href);
+  assert('direct visit at +29 min does not refresh handoff timestamp',
+    !!h29 && h29.t === T0, h29 && String(h29.t - T0));
+
+  var a13_55 = link(CHECKOUT);
+  var r13_55 = fresh({
+    url: BASE,
+    session: store(), local: loc13, links: [a13_55], now: T0 + 55 * MIN
+  });
+  assert('new session direct visit at +55 min does not inherit expired campaign',
+    new URL(a13_55.href).searchParams.get('utm_id') === null
+    && new URL(a13_55.href).searchParams.get('utm_source') === null, a13_55.href);
+  assert('a=xentraffic still preserved after handoff expires at +55 min',
+    new URL(a13_55.href).searchParams.get('a') === 'xentraffic', a13_55.href);
+  a13_55.click();
+  var e13_55 = (r13_55.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+  assert('GA4 payload at +55 min reports (not set) / (direct)',
+    !!e13_55 && e13_55[1].utm_id === '(not set)' && e13_55[1].utm_source === '(direct)',
+    e13_55 && e13_55[1].utm_id + ' / ' + e13_55[1].utm_source);
+
+  /* 14. Regression: ad_id alone at +29 min must not extend the handoff TTL either. */
+  var loc14 = store();
+  fresh({
+    url: BASE + '?utm_id=MBPO-US-S1&utm_source=facebook&utm_campaign=mb_playoffs_us',
+    session: store(), local: loc14, links: [link(CHECKOUT)], now: T0
+  });
+  var a14_29 = link(CHECKOUT);
+  fresh({
+    url: BASE + 'edge-calculator/?ad_id=999',
+    session: store(), local: loc14, links: [a14_29], now: T0 + 29 * MIN
+  });
+  var h14_29 = JSON.parse(loc14.getItem('mb_campaign_handoff') || 'null');
+  assert('ad_id alone at +29 min keeps UTMs and does not refresh handoff timestamp',
+    !!h14_29 && h14_29.t === T0 && h14_29.c.utm_id === 'MBPO-US-S1' && h14_29.c.ad_id === '999',
+    JSON.stringify(h14_29));
+  var a14_55 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc14, links: [a14_55], now: T0 + 55 * MIN
+  });
+  assert('after ad_id at +29 min, new session at +55 min is still expired',
+    new URL(a14_55.href).searchParams.get('utm_id') === null, a14_55.href);
+
+  /* 15. Tool-page and Variant B Whop events carry plan_id, landing_variant and price. */
+  if (file === 'js/whop-cta.js' || file === 'b/js/variant-b.js') {
+    var a15 = link('https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic');
+    a15.dataset = { product: 'arbitrage_pro_weekly', planId: 'plan_doi8pWTmGnEFr', billingPeriod: 'weekly', price: '34', currency: 'USD' };
+    var r15 = fresh({
+      url: BASE + 'edge-calculator/?utm_id=MBPO-US-01&utm_source=facebook&utm_campaign=mb_playoffs_us&ad_id=555',
+      links: [a15]
+    });
+    a15.click();
+    var e15 = (r15.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+    assert('whop_cta_click carries plan_id', !!e15 && e15[1].plan_id === 'plan_doi8pWTmGnEFr', e15 && e15[1].plan_id);
+    assert('whop_cta_click carries numeric price', !!e15 && e15[1].price === 34, e15 && String(e15[1].price));
+    var expectedVariant = file === 'b/js/variant-b.js' ? 'variant_b' : 'tool_edge_calculator';
+    assert('whop_cta_click carries landing_variant', !!e15 && e15[1].landing_variant === expectedVariant, e15 && e15[1].landing_variant);
+  }
+  if (file === 'js/whop-cta.js') {
+    /* Fallback extraction when data-plan-id / data-price are omitted on a tool link. */
+    var a16 = link('https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic');
+    a16.dataset = { product: 'arbitrage_pro_weekly' };
+    var r16 = fresh({
+      url: BASE + 'verify-an-edge/?utm_id=MBPO-CA-01&utm_source=facebook&utm_campaign=mb_playoffs_ca&ad_id=777',
+      links: [a16]
+    });
+    a16.click();
+    var e16 = (r16.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+    assert('tool fallback derives plan_id from Whop URL', !!e16 && e16[1].plan_id === 'plan_doi8pWTmGnEFr', e16 && e16[1].plan_id);
+    assert('tool fallback derives numeric price from plan map', !!e16 && e16[1].price === 34, e16 && String(e16[1].price));
+    assert('tool fallback resolves verify-an-edge landing_variant', !!e16 && e16[1].landing_variant === 'tool_verify_an_edge', e16 && e16[1].landing_variant);
+  }
 }
 
 /* ---------------------------------------------------------------- main */

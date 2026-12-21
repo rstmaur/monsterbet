@@ -73,6 +73,10 @@
       : a.closest('#tools') ? 'tools'
       : a.closest('#edge-calculator') ? 'edge_calculator'
       : a.closest('#guide-download') ? 'guide_download'
+      /* /playoffs/ has sections the homepage does not; without these the
+         cta_location custom dimension would read 'other' for half its CTAs. */
+      : a.closest('#playoff-board') ? 'playoff_board'
+      : a.closest('#what') ? 'what_you_get'
       : a.closest('.final') ? 'final_cta'
       : 'other';
   }

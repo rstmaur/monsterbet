@@ -9,22 +9,41 @@
   var host = window.location.hostname;
   var production = host === 'monsterbet.ai' || host === 'www.monsterbet.ai';
   var enabled = production && /^G-[A-Z0-9]+$/i.test(GA);
-  var campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var campaignKeys = ['utm_id', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
   var linkKeys = campaignKeys.concat(['ad_id']); /* appended to every Whop link */
   var STORE = 'mb_campaign';
+  var HANDOFF = 'mb_campaign_handoff';
+  var HANDOFF_MAX_AGE = 1800000; /* 30 min */
 
   /* Keep the ad's UTMs for the whole visit, so a visitor who lands on the
      homepage and then opens a tool page still carries them to Whop. */
   var campaign = {};
   try { campaign = JSON.parse(sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { campaign = {}; }
   var fromUrl = {};
-  campaignKeys.concat(['ad_id']).forEach(function (k) { var v = query.get(k); if (v) fromUrl[k] = v.slice(0, 100); });
-  if (Object.keys(fromUrl).length) { campaign = fromUrl; try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {} }
+  linkKeys.forEach(function (k) { var v = query.get(k); if (v) fromUrl[k] = v.slice(0, 100); });
+  /* Relais de 30 min : sessionStorage ne survit pas au saut navigateur in-app -> navigateur systeme
+     que fait la caisse Whop. Fenetre courte expres : au-dela, une visite n appartient plus a l annonce. */
+  if (!Object.keys(campaign).length) {
+    try {
+      var h = JSON.parse(localStorage.getItem(HANDOFF) || 'null');
+      if (h && h.t && (Date.now() - h.t) < HANDOFF_MAX_AGE && h.c) campaign = h.c;
+    } catch (e) {}
+  }
+  /* Nouveau contact de campagne -> remplace. URL qui ne porte qu une cle annexe -> complete. */
+  if (Object.keys(fromUrl).length) {
+    var nouveauContact = ('utm_id' in fromUrl) || ('utm_campaign' in fromUrl) || ('utm_source' in fromUrl);
+    campaign = nouveauContact ? fromUrl : Object.assign(campaign, fromUrl);
+  }
+  if (Object.keys(campaign).length) {
+    try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
+    try { localStorage.setItem(HANDOFF, JSON.stringify({ t: Date.now(), c: campaign })); } catch (e) {}
+  }
 
   var ref = '(direct)';
   try { if (document.referrer) ref = new URL(document.referrer).origin; } catch (e) {}
   var context = {
     page_path: window.location.pathname,
+    utm_id: campaign.utm_id || '(not set)',
     utm_source: campaign.utm_source || '(direct)',
     utm_medium: campaign.utm_medium || '(none)',
     utm_campaign: campaign.utm_campaign || '(not set)',

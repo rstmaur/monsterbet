@@ -12,9 +12,11 @@
   var ref = '(direct)';
   try { if (document.referrer) ref = new URL(document.referrer).origin; } catch (e) {}
 
-  var campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var campaignKeys = ['utm_id', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
   var linkKeys = campaignKeys.concat(['ad_id']);
   var STORE = 'mb_campaign';
+  var HANDOFF = 'mb_campaign_handoff';
+  var HANDOFF_MAX_AGE = 1800000; /* 30 min */
   var campaign = {};
   var fromUrl = {};
   try { campaign = JSON.parse(sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { campaign = {}; }
@@ -22,14 +24,26 @@
     var v = query.get(k);
     if (v) fromUrl[k] = v.slice(0, 100);
   });
+  /* Relais de 30 min : sessionStorage ne survit pas au saut navigateur in-app -> navigateur systeme. */
+  if (!Object.keys(campaign).length) {
+    try {
+      var h = JSON.parse(localStorage.getItem(HANDOFF) || 'null');
+      if (h && h.t && (Date.now() - h.t) < HANDOFF_MAX_AGE && h.c) campaign = h.c;
+    } catch (e) {}
+  }
   if (Object.keys(fromUrl).length) {
-    campaign = fromUrl;
+    var nouveauContact = ('utm_id' in fromUrl) || ('utm_campaign' in fromUrl) || ('utm_source' in fromUrl);
+    campaign = nouveauContact ? fromUrl : Object.assign(campaign, fromUrl);
+  }
+  if (Object.keys(campaign).length) {
     try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
+    try { localStorage.setItem(HANDOFF, JSON.stringify({ t: Date.now(), c: campaign })); } catch (e) {}
   }
 
   var context = {
     page_path: location.pathname,
     landing_variant: LANDING_VARIANT,
+    utm_id: campaign.utm_id || '(not set)',
     utm_source: campaign.utm_source || '(direct)',
     utm_medium: campaign.utm_medium || '(none)',
     utm_campaign: campaign.utm_campaign || '(not set)',

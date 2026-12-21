@@ -18,7 +18,8 @@ var GA_HOSTS = [
   'doubleclick.net',
   'analytics.google.com'
 ];
-var QS = 'utm_source=qa_src&utm_medium=qa_med&utm_campaign=qa_cmp&utm_content=qa_cnt&utm_term=qa_term&ad_id=qa_ad';
+var QS = 'utm_id=qa_id&utm_source=qa_src&utm_medium=qa_med&utm_campaign=qa_cmp'
+  + '&utm_content=qa_cnt&utm_term=qa_term&ad_id=qa_ad';
 
 function isGa(url) {
   return GA_HOSTS.some(function (host) { return url.indexOf(host) !== -1; });
@@ -98,7 +99,7 @@ function serve() {
     var home = await page.evaluate(function () {
       var a = document.querySelector('a[data-product="monstergpt_weekly"]');
       var u = new URL(a.href);
-      var keys = ['a', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ad_id'];
+      var keys = ['a', 'utm_id', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ad_id'];
       var params = {};
       keys.forEach(function (k) { params[k] = u.searchParams.get(k); });
       return {
@@ -109,7 +110,8 @@ function serve() {
     });
     console.log('  homepage Whop params: ' + JSON.stringify(home.params));
     assert('a=xentraffic preserved', home.params.a === 'xentraffic');
-    assert('five UTMs and ad_id on the Whop link',
+    assert('five UTMs, utm_id and ad_id on the Whop link',
+      home.params.utm_id === 'qa_id' &&
       home.params.utm_source === 'qa_src' && home.params.utm_medium === 'qa_med' &&
       home.params.utm_campaign === 'qa_cmp' && home.params.utm_content === 'qa_cnt' &&
       home.params.utm_term === 'qa_term' && home.params.ad_id === 'qa_ad');
@@ -124,8 +126,9 @@ function serve() {
       return window.mbAnalyticsDebug.filter(function (row) { return row[0] === 'whop_cta_click'; })[0][1];
     });
     console.log('  whop_cta_click params: ' + JSON.stringify(whopPayload));
-    assert('whop_cta_click carries product, billing period and the five UTMs',
+    assert('whop_cta_click carries product, billing period, the five UTMs and utm_id',
       whopPayload.product === 'monstergpt_weekly' && whopPayload.billing_period === 'weekly' &&
+      whopPayload.utm_id === 'qa_id' &&
       whopPayload.utm_source === 'qa_src' && whopPayload.utm_term === 'qa_term' && whopPayload.ad_id === 'qa_ad');
 
     var toolLinks = await page.$$('a[href="/edge-calculator/"]');

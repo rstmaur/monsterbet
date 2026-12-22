@@ -1,529 +1,455 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>MonsterGPT &amp; Monster Pro — Sports Research, Data Lab &amp; Prediction Markets | Independent Guide (21+)</title>
-<meta name="description" content="Independent affiliate guide to MonsterGPT ($27/wk) and Monster Pro ($90/wk): AI sports research, Data Lab, 3D sims, Kalshi &amp; Polymarket US trading, and prop firm qualification. 21+.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MonsterBet — Real NFL Research: MonsterGPT, The Lab, AI Picks &amp; 3D Sims | From $27/wk</title>
+<meta name="description" content="See the real MonsterBet NFL research suite in action: MonsterGPT model vs. market probability breakdowns, The Lab projections, AI-scored NFL props &amp; 3D game simulations. From $27/week on Whop.">
+<link rel="canonical" href="https://monsterbet.ai/b/">
+<meta property="og:title" content="MonsterBet — Real NFL Research Suite | From $27/week">
+<meta property="og:description" content="Compare model probability vs. market implied odds with MonsterGPT, The Lab, AI Picks &amp; 3D NFL Game Sims. Plans from $27/wk on Whop.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://monsterbet.ai/b/">
+<meta property="og:image" content="https://monsterbet.ai/og-image.png">
+<meta name="theme-color" content="#09090f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#07070E;
-  --surface:#100F1E;
-  --surface-2:#17152B;
-  --surface-3:#1F1C38;
-  --ink:#F8FAFC;
-  --ink-2:#C7C2E0;
-  --ink-3:#8E87B0;
-  --purple:#8B5CF6;
-  --purple-bright:#A855F7;
-  --magenta:#D946EF;
-  --mint:#34D399;
-  --border:#262244;
-  --border-hi:#5B3FD1;
-  --radius:18px;
+  --bg:#09090f;
+  --bg-elev:#101018;
+  --bg-card:#141420;
+  --bg-soft:#191928;
+  --border:rgba(255,255,255,0.09);
+  --border-accent:rgba(167,139,250,0.42);
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --text-soft:#cbd5e1;
+  --purple:#8b5cf6;
+  --purple-bright:#a78bfa;
+  --purple-dark:#6d28d9;
+  --green:#34d399;
+  --green-bg:rgba(16,185,129,0.14);
+  --warn:#fbbf24;
+  --radius:16px;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth}
 body{
-  margin:0;
   font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-  color:var(--ink);
-  background:var(--bg);
-  line-height:1.5;
-  font-size:15px;
-  padding-bottom:78px;
+  background:radial-gradient(900px 500px at 50% -80px,rgba(139,92,246,0.22),transparent 65%),var(--bg);
+  color:var(--text);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:76px;
 }
-a{color:inherit}
-img,svg{display:block;max-width:100%;height:auto}
-.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 
-/* ── Topbar ─────────────────────────────────────────────────────────── */
-.topbar{
+/* Header */
+header{
   position:sticky;top:0;z-index:40;
-  background:rgba(7,7,14,.92);
+  background:rgba(9,9,15,0.88);
   backdrop-filter:blur(12px);
   border-bottom:1px solid var(--border);
 }
-.topbar .wrap{
-  height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  height:62px;gap:14px;
 }
-.brand{
-  text-decoration:none;display:inline-flex;align-items:center;gap:8px;
-  font-weight:900;font-size:17px;letter-spacing:-.02em;color:#fff;white-space:nowrap;
-}
-.brand b{
-  background:linear-gradient(90deg,#A855F7,#E879F9);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-}
-.age-pill{
-  display:inline-flex;align-items:center;justify-content:center;
-  padding:2px 6px;border-radius:6px;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
-  color:#E2E8F0;font-size:11px;font-weight:700;
-}
-.nav-links{display:flex;align-items:center;gap:12px}
-.nav-jump{
-  text-decoration:none;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;
-}
-.nav-jump:hover{color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-0.02em}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 12px var(--purple)}
+.nav-links{display:none;gap:22px;font-size:14px;color:var(--muted);font-weight:500}
+.nav-links a:hover{color:var(--text)}
 .nav-cta{
   display:inline-flex;align-items:center;justify-content:center;
-  padding:8px 13px;border-radius:10px;text-decoration:none;
-  background:linear-gradient(90deg,#7C3AED,#A855F7);color:#fff;
-  font-size:13px;font-weight:800;min-height:36px;white-space:nowrap;
-  box-shadow:0 4px 16px rgba(139,92,246,.35);
+  padding:9px 16px;border-radius:10px;
+  background:linear-gradient(135deg,var(--purple),var(--purple-dark));
+  color:#fff;font-weight:700;font-size:13.5px;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(109,40,217,0.35);
 }
+.nav-cta:hover{filter:brightness(1.08)}
 
-/* ── Buttons ────────────────────────────────────────────────────────── */
+/* Buttons */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  width:100%;min-height:50px;padding:13px 18px;border-radius:12px;
-  font-size:15px;font-weight:800;text-decoration:none;cursor:pointer;
-  border:none;transition:transform .12s ease,opacity .15s ease;
-  font-variant-numeric:tabular-nums;
+  padding:14px 22px;border-radius:12px;font-weight:700;font-size:15.5px;
+  cursor:pointer;transition:transform .12s ease,filter .12s ease,border-color .12s ease;
+  text-align:center;
 }
-.btn:active{transform:scale(.99)}
-.btn-white{background:#FFFFFF;color:#090812;box-shadow:0 8px 24px rgba(255,255,255,.12)}
-.btn-white:hover{opacity:.94}
-.btn-purple{
-  background:linear-gradient(90deg,#7C3AED 0%,#C026D3 100%);
-  color:#FFFFFF;box-shadow:0 10px 28px rgba(168,85,247,.35);
-}
-.btn-purple:hover{opacity:.94}
-.btn-ghost{
-  background:rgba(255,255,255,.06);color:#F1F5F9;
-  border:1px solid rgba(255,255,255,.16);min-height:46px;font-weight:700;font-size:14.5px;
-}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn-white{background:#ffffff;color:#09090f;box-shadow:0 10px 26px rgba(255,255,255,0.12)}
+.btn-purple{background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff;box-shadow:0 10px 28px rgba(109,40,217,0.42)}
+.btn-ghost{background:rgba(255,255,255,0.05);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border-accent)}
 
-/* ── Hero ───────────────────────────────────────────────────────────── */
-.hero{
-  background:
-    radial-gradient(90% 70% at 80% 0%, rgba(168,85,247,.30) 0%, rgba(7,7,14,0) 62%),
-    radial-gradient(70% 60% at 15% 100%, rgba(124,58,237,.18) 0%, rgba(7,7,14,0) 60%),
-    var(--bg);
-  padding:26px 0 34px;
-  border-bottom:1px solid var(--border);
+/* Hero */
+.hero{padding:36px 0 44px}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 13px;border-radius:999px;
+  background:rgba(139,92,246,0.14);border:1px solid var(--border-accent);
+  color:#ddd6fe;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;
+  margin-bottom:14px;
 }
-.hero-grid{display:grid;grid-template-columns:1fr;gap:24px;align-items:center}
-.kicker-row{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;
-  font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D8B4FE;
+.eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+h1{
+  font-size:clamp(30px,5.6vw,48px);
+  font-weight:800;line-height:1.08;letter-spacing:-0.03em;
+  margin-bottom:14px;
 }
-.kicker-pill{
-  padding:3px 9px;border-radius:999px;font-style:normal;
-  background:rgba(139,92,246,.2);border:1px solid rgba(168,85,247,.45);color:#EDE9FE;
-}
-.hero h1{
-  margin:0 0 12px;font-size:32px;line-height:1.08;letter-spacing:-.03em;font-weight:900;
-}
-.hero h1 em{
-  font-style:normal;
-  background:linear-gradient(90deg,#C084FC,#F0ABFC);
+h1 .grad{
+  background:linear-gradient(90deg,#c4b5fd,#a78bfa 55%,#34d399);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
 }
-.hero-sub{margin:0 0 18px;font-size:15.5px;line-height:1.5;color:var(--ink-2)}
-.hero-chips{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;
-  margin:0 0 20px;padding:0;list-style:none;
+.hero-sub{color:var(--text-soft);font-size:16px;line-height:1.55;margin-bottom:20px;max-width:560px}
+.hero-cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.hero-cta-row .btn{flex:1 1 220px}
+.trust-pills{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--muted)}
+.trust-pills span{display:inline-flex;align-items:center;gap:6px}
+.trust-pills b{color:var(--green);font-weight:700}
+
+/* Interactive Real Product Demo */
+.demo-shell{
+  border-radius:18px;background:var(--bg-elev);
+  border:1px solid var(--border-accent);
+  box-shadow:0 24px 60px rgba(0,0,0,0.58),0 0 36px rgba(139,92,246,0.14);
+  overflow:hidden;
 }
-.hero-chips li{
-  display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:10px;
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
-  font-size:13px;font-weight:600;color:#F1EEFF;
+.demo-tabs{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:#141422;border-bottom:1px solid var(--border);
+  padding:6px;gap:5px;
 }
-.hero-chips svg{flex:0 0 15px;color:#C084FC}
-.cta-stack{display:flex;flex-direction:column;gap:10px}
-.checkout-expect{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 10px;
-  margin:11px 0 0;font-size:12.5px;color:var(--ink-3);
+.demo-tab{
+  appearance:none;border:1px solid transparent;background:transparent;
+  color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;
+  padding:9px 6px;border-radius:10px;cursor:pointer;transition:all .15s ease;
+  text-align:center;line-height:1.2;
 }
-.hero-disc{
-  margin:12px 0 0;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);
-  font-size:11.5px;color:var(--ink-3);text-align:center;line-height:1.45;
+.demo-tab:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+.demo-tab.active{
+  background:rgba(139,92,246,0.2);border-color:rgba(167,139,250,0.5);color:#fff;
+}
+.demo-stage{background:#0b0b12;padding:10px}
+.demo-panel{display:none}
+.demo-panel.active{display:block}
+.demo-img-wrap{
+  border-radius:12px;overflow:hidden;background:#09090f;
+  border:1px solid rgba(255,255,255,0.07);
+}
+.demo-img-wrap img{width:100%;height:auto;display:block}
+.demo-caption{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 6px 4px;font-size:12.5px;color:var(--text-soft);
+}
+.demo-caption .tag{
+  flex-shrink:0;font-size:11px;font-weight:700;color:var(--green);
+  background:var(--green-bg);padding:3px 9px;border-radius:999px;
 }
 
-/* ── Sections ───────────────────────────────────────────────────────── */
-.sec{padding:38px 0;scroll-margin-top:62px}
-.sec-alt{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.kicker{
-  display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;
-  text-transform:uppercase;color:#C084FC;margin-bottom:6px;
-}
-h2{margin:0 0 8px;font-size:25px;line-height:1.16;letter-spacing:-.025em;font-weight:900}
-.sec-lead{margin:0 0 20px;font-size:15px;color:var(--ink-2);max-width:680px}
+/* Sections */
+section{padding:44px 0}
+.sec-head{margin-bottom:24px}
+.sec-kicker{font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--purple-bright);margin-bottom:6px}
+.sec-head h2{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-0.025em;line-height:1.15;margin-bottom:8px}
+.sec-head p{color:var(--muted);font-size:15px;max-width:660px}
 
-/* ── Pricing Comparator (MonsterGPT vs Monster Pro) ─────────────────── */
-.bill-bar{display:flex;justify-content:center;margin-bottom:20px}
-.bill-tabs{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:440px;
-  background:#141226;padding:5px;border-radius:14px;border:1px solid var(--border);
+/* Pricing */
+#pricing{border-top:1px solid var(--border);background:linear-gradient(180deg,rgba(139,92,246,0.05),transparent 42%)}
+.bill-bar{
+  display:inline-flex;background:var(--bg-card);border:1px solid var(--border);
+  padding:4px;border-radius:12px;gap:4px;margin-bottom:22px;
 }
 .bill-tab{
-  min-height:46px;border:none;border-radius:10px;background:transparent;
-  color:var(--ink-2);font-size:13px;font-weight:700;cursor:pointer;padding:6px 4px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font-family:inherit;font-size:13.5px;font-weight:700;padding:9px 16px;
+  border-radius:9px;cursor:pointer;
 }
-.bill-tab small{font-size:10px;font-weight:800;color:#F0ABFC}
-.bill-tab.active{background:linear-gradient(90deg,#7C3AED,#A855F7);color:#fff}
-.bill-tab.active small{color:#FFFFFF}
+.bill-tab.active{background:var(--purple);color:#fff}
+.tier-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:22px}
+.tier-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;display:flex;flex-direction:column;gap:14px;
+}
+.tier-card.featured{border-color:var(--border-accent);box-shadow:0 16px 40px rgba(109,40,217,0.16)}
+.tier-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tier-name{font-size:20px;font-weight:800}
+.tier-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(139,92,246,0.18);color:#ddd6fe}
+.tier-badge.pro{background:var(--green-bg);color:var(--green)}
+.price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price-val{font-size:38px;font-weight:800;letter-spacing:-0.03em}
+.price-unit{font-size:15px;color:var(--muted);font-weight:600}
+.price-strike{font-size:16px;color:var(--muted);text-decoration:line-through;display:none}
+.tier-save{font-size:13px;color:var(--green);font-weight:600}
+.tier-credits{font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,0.04);border:1px solid var(--border);padding:8px 12px;border-radius:10px}
+.tier-equiv{font-size:12.5px;color:var(--muted)}
+.tier-list{list-style:none;display:grid;gap:8px;font-size:14px;color:var(--text-soft);margin:4px 0 8px}
+.tier-list li::before{content:"✓ ";color:var(--green);font-weight:800}
+.tier-card .btn{width:100%;margin-top:auto}
 
-.plans-grid{display:grid;grid-template-columns:1fr;gap:16px}
-.plan-card{
-  background:var(--surface-2);border:1px solid var(--border);
-  border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;
-}
-.plan-card.pro{
-  background:
-    radial-gradient(120% 80% at 85% 0%, rgba(192,38,211,.28) 0%, rgba(23,21,43,0) 60%),
-    linear-gradient(180deg,#1F183D 0%,#141226 100%);
-  border:1.5px solid var(--purple-bright);
-  box-shadow:0 16px 44px rgba(139,92,246,.22);
-}
-.plan-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.plan-title{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em}
-.badge{
-  padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
-}
-.badge-entry{background:rgba(255,255,255,.1);color:#E2E8F0}
-.badge-pro{background:linear-gradient(90deg,#8B5CF6,#D946EF);color:#fff}
-.plan-sub{margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
-.price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
-.price-strike{font-size:16px;color:var(--ink-3);text-decoration:line-through;font-weight:700;display:none}
-.price-main{font-size:40px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
-.price-unit{font-size:15px;color:var(--ink-2);font-weight:600}
-.save-pill{
-  display:inline-block;margin:4px 0 10px;padding:4px 10px;border-radius:8px;
-  background:rgba(168,85,247,.18);color:#E9D5FF;font-size:12px;font-weight:700;
-}
-.credits-box{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.1);margin-bottom:12px;font-size:13.5px;font-weight:700;
-}
-.credits-box span{color:#D8B4FE}
-.credits-box small{color:var(--ink-3);font-weight:600;font-size:11.5px}
-.prop-banner{
-  padding:10px 12px;border-radius:12px;margin-bottom:14px;
-  background:rgba(52,211,153,.11);border:1px solid rgba(52,211,153,.35);
-  color:#A7F3D0;font-size:12.5px;line-height:1.4;
-}
-.prop-banner strong{display:block;color:#6EE7B7;font-size:13px;margin-bottom:2px}
-.feat-group{margin:0 0 14px}
-.feat-label{
-  font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
-  color:var(--ink-3);margin:0 0 7px;
-}
-.feat-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
-.feat-list li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:#ECE9FA}
-.feat-list svg{flex:0 0 15px;margin-top:3px;color:#C084FC}
-.plan-card.pro .feat-list svg{color:#E879F9}
-.plan-equiv{margin:10px 0 0;font-size:12px;color:var(--ink-3);text-align:center}
-.plan-spacer{flex:1}
-
-.all6-grid{
-  margin-top:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
-}
+.quick-heading{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .quick-link{
-  display:block;text-decoration:none;padding:10px 12px;border-radius:12px;
-  background:var(--surface-2);border:1px solid var(--border);
+  display:flex;flex-direction:column;gap:2px;
+  padding:12px 14px;border-radius:12px;
+  background:var(--bg-card);border:1px solid var(--border);
+  transition:border-color .15s ease,transform .12s ease;
 }
-.quick-link strong{display:block;font-size:12.5px;color:#fff}
-.quick-link span{font-size:14px;font-weight:800;color:#D8B4FE;font-variant-numeric:tabular-nums}
-.quick-link small{display:block;font-size:11px;color:var(--ink-3)}
-.pricing-note{
-  margin-top:16px;padding:13px 14px;border-radius:12px;
-  background:rgba(255,255,255,.03);border:1px solid var(--border);
-  font-size:12.5px;color:var(--ink-2);line-height:1.5;
-}
+.quick-link:hover{border-color:var(--border-accent);transform:translateY(-1px)}
+.quick-link strong{font-size:13.5px;color:#fff}
+.quick-link span{font-size:19px;font-weight:800;color:var(--purple-bright)}
+.quick-link small{font-size:11.5px;color:var(--muted)}
+.whop-note{font-size:12.5px;color:var(--muted);margin-top:14px}
 
-/* ── Features Grid & Honest Framing ─────────────────────────────────── */
-.feat-cards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}
-.fcard{
-  padding:16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);
+/* Workflow */
+.steps{display:grid;grid-template-columns:1fr;gap:14px}
+.step{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;
 }
-.fcard h3{margin:0 0 5px;font-size:15.5px;font-weight:800;color:#fff}
-.fcard p{margin:0;font-size:13.8px;color:var(--ink-2);line-height:1.45}
-.fit-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
-.fit-box{padding:15px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)}
-.fit-box h3{margin:0 0 8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
-.fit-box.yes h3{color:var(--mint)}
-.fit-box.no h3{color:#FDBA74}
-.fit-box ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
-.fit-box li{font-size:13.5px;color:var(--ink-2);display:flex;gap:8px;align-items:flex-start}
+.step-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:8px;
+  background:rgba(139,92,246,0.2);color:#ddd6fe;font-size:13px;font-weight:800;
+  margin-bottom:10px;
+}
+.step h3{font-size:16.5px;font-weight:700;margin-bottom:6px}
+.step p{font-size:14px;color:var(--muted)}
 
-/* ── Interactive Mini Edge Calculator + Free Guide ──────────────────── */
-.tools-layout{display:grid;grid-template-columns:1fr;gap:16px}
-.mc-card,.guide-card{
-  background:var(--surface-2);border:1px solid var(--border);
-  border-radius:18px;padding:18px;
+/* Secondary Free Tools */
+#free-tools{border-top:1px solid var(--border);background:rgba(255,255,255,0.015)}
+.tools-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.tool-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;display:flex;flex-direction:column;gap:12px;
 }
-.mc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.mc-head strong{font-size:15.5px;font-weight:800}
-.mc-tag{
-  font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;
-  background:rgba(168,85,247,.2);color:#E9D5FF;
+.tool-card h3{font-size:16.5px;font-weight:700}
+.tool-card p{font-size:13.5px;color:var(--muted)}
+.mc-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mc-inputs label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);font-weight:600}
+.mc-inputs input{
+  width:100%;padding:8px 10px;border-radius:8px;
+  background:#0c0c14;border:1px solid var(--border);color:#fff;
+  font-family:inherit;font-size:14px;font-weight:600;
 }
-.mc-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.mc-field label{display:block;font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:4px}
-.mc-field input{
-  width:100%;height:42px;border-radius:10px;border:1px solid #352F5E;
-  background:#0D0C1A;color:#fff;font-size:15px;font-weight:700;
-  padding:0 10px;font-variant-numeric:tabular-nums;
-}
-.mc-results{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.mc-stat{background:#0E0D1B;border:1px solid var(--border);border-radius:12px;padding:10px 12px}
-.mc-stat span{display:block;font-size:11px;color:var(--ink-3);margin-bottom:2px}
-.mc-stat b{font-size:18px;font-weight:850;font-variant-numeric:tabular-nums;color:#fff}
-.mc-stat.hi{border-color:rgba(168,85,247,.55);background:rgba(139,92,246,.14)}
-.mc-stat.hi b{color:#E9D5FF}
-.mc-status{margin:0 0 12px;padding:9px 11px;border-radius:10px;font-size:12.5px}
-.mc-status.good{background:rgba(52,211,153,.1);color:#A7F3D0;border:1px solid rgba(52,211,153,.3)}
-.mc-status.warn{background:rgba(251,146,60,.12);color:#FED7AA;border:1px solid rgba(251,146,60,.3)}
-.mc-note{margin:10px 0 0;font-size:11.5px;color:var(--ink-3)}
+.mc-out{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mc-box{background:#0c0c14;border:1px solid var(--border);border-radius:9px;padding:8px 10px}
+.mc-box small{display:block;font-size:11px;color:var(--muted)}
+.mc-box strong{font-size:15px;font-weight:800;color:#fff}
+.mc-status{font-size:12.5px;padding:8px 10px;border-radius:8px}
+.mc-status.good{background:var(--green-bg);color:var(--green)}
+.mc-status.warn{background:rgba(251,191,36,0.12);color:var(--warn)}
+.tool-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.tool-links a{font-size:13.5px;font-weight:700;color:var(--purple-bright);text-decoration:underline;text-underline-offset:3px}
 
-.guide-card h3{margin:12px 0 6px;font-size:18px;font-weight:850;line-height:1.22}
-.guide-card p{margin:0 0 12px;font-size:14px;color:var(--ink-2)}
-.guide-links{display:flex;flex-direction:column;gap:8px}
-.arb-callout{
-  margin-top:14px;padding:12px 13px;border-radius:12px;
-  background:rgba(139,92,246,.12);border:1px solid rgba(168,85,247,.32);
-  font-size:12.8px;color:#E2DCF8;line-height:1.45;
+/* FAQ & Final CTA */
+.faq-list{display:grid;gap:10px}
+details{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;
 }
-.arb-callout a{font-weight:800;color:#E879F9}
+summary{cursor:pointer;font-weight:700;font-size:14.5px;list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{margin-top:8px;font-size:13.5px;color:var(--muted)}
 
-/* ── FAQ & Footer ───────────────────────────────────────────────────── */
-.faq{display:flex;flex-direction:column;gap:10px}
-.faq details{border:1px solid var(--border);border-radius:14px;background:var(--surface-2);padding:13px 15px}
-.faq summary{
-  font-weight:800;font-size:14.5px;cursor:pointer;list-style:none;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;
+.final-cta{
+  background:linear-gradient(135deg,rgba(139,92,246,0.18),rgba(16,185,129,0.08));
+  border:1px solid var(--border-accent);border-radius:20px;
+  padding:28px 22px;text-align:center;margin-top:12px;
 }
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:18px;color:#C084FC}
-.faq details[open] summary::after{content:"−"}
-.faq p{margin:10px 0 0;font-size:14px;color:var(--ink-2);line-height:1.5}
+.final-cta h2{font-size:clamp(22px,4vw,30px);font-weight:800;margin-bottom:8px}
+.final-cta p{color:var(--text-soft);font-size:14.5px;max-width:560px;margin:0 auto 18px}
+.final-cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 
-.final{
-  background:
-    radial-gradient(90% 80% at 50% 0%, rgba(168,85,247,.26) 0%, rgba(7,7,14,0) 65%),
-    var(--surface);
-  padding:38px 0;text-align:center;border-top:1px solid var(--border);
+footer{
+  border-top:1px solid var(--border);padding:26px 0 36px;
+  font-size:12.5px;color:var(--muted);
 }
-.final h2{font-size:27px;margin-bottom:8px}
-.final h2 em{font-style:normal;color:#D8B4FE}
-.final p{margin:0 auto 18px;max-width:500px;color:var(--ink-2);font-size:14.5px}
-.disclaimer{
-  background:#05050A;color:var(--ink-3);padding:26px 0 34px;font-size:12px;line-height:1.55;
-  border-top:1px solid var(--border);
-}
-.disclaimer p{margin:0 0 10px}
-.disclaimer strong{color:#D5D0EC}
+footer p+p{margin-top:8px}
 
-/* ── Smart Sticky Mobile CTA ────────────────────────────────────────── */
+/* Mobile sticky bar */
 .sticky-cta{
   position:fixed;left:0;right:0;bottom:0;z-index:50;
-  background:rgba(7,7,14,.96);backdrop-filter:blur(12px);
-  border-top:1px solid var(--border);
-  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:rgba(15,15,24,0.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border-accent);
+  padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
   transform:translateY(110%);transition:transform .2s ease;
 }
 .sticky-cta.show{transform:translateY(0)}
-.sticky-cta .st-info{display:flex;flex-direction:column;color:#fff;font-size:13.5px;font-weight:800;line-height:1.2}
-.sticky-cta .st-info small{font-size:11.5px;font-weight:500;color:var(--ink-3)}
-.sticky-cta .btn{width:auto;min-height:44px;padding:10px 14px;font-size:13.5px;white-space:nowrap}
+.sticky-meta strong{display:block;font-size:13.5px;color:#fff}
+.sticky-meta span{font-size:11.5px;color:var(--muted)}
+.sticky-cta .btn{padding:10px 16px;font-size:13.5px;flex-shrink:0}
 
-@media (min-width:820px){
+@media(min-width:768px){
   body{padding-bottom:0}
+  .nav-links{display:flex}
+  .tier-grid{grid-template-columns:repeat(2,1fr)}
+  .quick-grid{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .tools-grid{grid-template-columns:1.25fr 1fr}
   .sticky-cta{display:none}
-  .hero{padding:52px 0 56px}
-  .hero-grid{grid-template-columns:1.08fr .92fr;gap:36px}
-  .hero h1{font-size:46px}
-  .cta-stack{flex-direction:row}
-  .cta-stack .btn{width:auto;padding:13px 22px}
-  .checkout-expect,.hero-disc{text-align:left;justify-content:flex-start}
-  .plans-grid{grid-template-columns:1fr 1fr;gap:20px}
-  .all6-grid{grid-template-columns:repeat(6,1fr)}
-  .feat-cards{grid-template-columns:repeat(3,1fr)}
-  .fit-grid{grid-template-columns:1fr 1fr}
-  .tools-layout{grid-template-columns:1fr 1fr}
-  .final .cta-stack{justify-content:center}
+}
+@media(min-width:960px){
+  .hero{padding:48px 0 56px}
+  .hero-grid{grid-template-columns:0.95fr 1.15fr;gap:34px}
+  .quick-grid{grid-template-columns:repeat(6,1fr)}
 }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="MonsterBet Independent Guide home">
-      <span>Monster<b>GPT</b></span>
-      <span class="age-pill" aria-label="21 and older">21+</span>
-    </a>
-    <div class="nav-links">
-      <a class="nav-jump" href="#pricing">Plans</a>
-      <a class="nav-jump" href="#proof">Tools</a>
-      <a class="nav-cta" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener"
-         data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="header">Start $27/wk</a>
-    </div>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#hero"><span class="brand-dot"></span>MonsterBet</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#hero">Live Demo</a>
+      <a href="#pricing">Plans &amp; Pricing</a>
+      <a href="#workflow">How It Works</a>
+      <a href="#free-tools">Free Tools</a>
+    </nav>
+    <a class="nav-cta" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="header">Start $27/wk</a>
   </div>
 </header>
 
-<main id="top">
-
-  <!-- ═══ 1. HERO — Dark Premium Monster.bet Visual Identity + Independent Affiliate Framing ═══ -->
-  <section class="hero" id="hero">
-    <div class="wrap">
-      <div class="hero-grid">
-        <div>
-          <div class="kicker-row">
-            <span>Independent Affiliate Guide</span>
-            <i class="kicker-pill">Monster.bet 2026 Catalog</i>
-          </div>
-          <h1>AI sports research, Data Lab &amp; <em>prediction markets</em> in one place.</h1>
-          <p class="hero-sub">Compare <strong>MonsterGPT ($27/wk)</strong> for everyday research and trading against <strong>Monster Pro ($90/wk)</strong> for 5× credits and prop firm challenge integration.</p>
-
-          <ul class="hero-chips">
-            <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI Sports Research</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Data Lab &amp; 3D Sims</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kalshi &amp; Polymarket US</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>MonsterGPT Trading</span></li>
-          </ul>
-
-          <div class="cta-stack">
-            <a class="btn btn-white" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener"
-               data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="hero">Start MonsterGPT — $27/wk</a>
-            <a class="btn btn-ghost" href="#pricing">Compare MonsterGPT vs. Pro</a>
-          </div>
-
-          <div class="checkout-expect">
-            <span>Opens official Whop checkout</span>
-            <span>·</span>
-            <span>Cancel anytime in Whop</span>
-            <span>·</span>
-            <span>21+ · No guaranteed outcomes</span>
-          </div>
-
-          <p class="hero-disc">Independent affiliate guide operated by XenTraffic (not the Monster.bet app). We may earn a commission if you subscribe. Fees &amp; applicable taxes shown at Whop checkout.</p>
+<main>
+  <!-- 1. CONVERSION HERO + REAL PRODUCT DEMO -->
+  <section id="hero" class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span>Real Monster.bet NFL Interface</div>
+        <h1>See Model Probability vs. Market Odds <span class="grad">Before NFL Kickoff.</span></h1>
+        <p class="hero-sub">MonsterGPT, The Lab, AI Picks, and 3D NFL Game Simulations in one research workspace. Inspect actual product screens below and start in under 60 seconds on Whop.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-white" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="hero">Start MonsterGPT — $27/week</a>
+          <a class="btn btn-ghost" href="#pricing">Compare All 6 Plans</a>
         </div>
+        <div class="trust-pills">
+          <span><b>✓</b> Instant Whop access</span>
+          <span><b>✓</b> Cancel anytime</span>
+          <span><b>✓</b> 21+ independent research tool</span>
+        </div>
+      </div>
 
-        <div>
-          <img src="assets/workflow-preview.svg" width="520" height="320" alt="Illustrative MonsterGPT workflow: Ask MonsterGPT, verify Data Lab and 3D simulations, trade connected Kalshi or Polymarket US accounts">
+      <!-- Interactive 4-Tab Real Product Demo -->
+      <div class="demo-shell" aria-label="Interactive Monster.bet Product Demo">
+        <div class="demo-tabs" role="tablist" aria-label="Product screens">
+          <button type="button" class="demo-tab active" role="tab" aria-selected="true" data-demo="monstergpt">MonsterGPT NFL</button>
+          <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="thelab">The Lab</button>
+          <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="aipicks">AI Picks</button>
+          <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="simulator">3D Simulator</button>
+        </div>
+        <div class="demo-stage">
+          <div class="demo-panel active" data-demo-panel="monstergpt">
+            <div class="demo-img-wrap">
+              <img src="img/demo-monstergpt-nfl.png" alt="Real MonsterGPT NFL response comparing Monster probability vs market probability across NFL player props" width="910" height="770">
+            </div>
+            <div class="demo-caption">
+              <span>Ask any NFL matchup or prop question — get model probability vs. market implied odds &amp; reasoning.</span>
+              <span class="tag">LIVE CAPTURE</span>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-demo-panel="thelab">
+            <div class="demo-img-wrap">
+              <img src="img/demo-the-lab-nfl.png" alt="Real Monster Lab NFL dashboard showing projected scores, win percentages, spreads and totals" width="1200" height="793" loading="lazy">
+            </div>
+            <div class="demo-caption">
+              <span>Full NFL weekly board with Monster projected scores, win probabilities, moneyline, spread &amp; totals.</span>
+              <span class="tag">LIVE CAPTURE</span>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-demo-panel="aipicks">
+            <div class="demo-img-wrap">
+              <img src="img/demo-ai-picks-nfl.png" alt="Real MonsterBet AI Picks filtered to NFL showing Monster score, EV percentage, units and sportsbook lines" width="1200" height="655" loading="lazy">
+            </div>
+            <div class="demo-caption">
+              <span>Filter NFL props by Monster Score, expected value (EV), suggested units &amp; book pricing.</span>
+              <span class="tag">LIVE CAPTURE</span>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-demo-panel="simulator">
+            <div class="demo-img-wrap">
+              <img src="img/demo-simulator-nfl.png" alt="Real MonsterBet 3D NFL Game Simulator showing 49ers vs Chiefs live win probability" width="1100" height="914" loading="lazy">
+            </div>
+            <div class="demo-caption">
+              <span>Watch 3D NFL game simulations play out with live win-probability swings and What-If scenarios.</span>
+              <span class="tag">LIVE CAPTURE</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══ 2. INTERACTIVE COMPARATOR — MonsterGPT (Entry) vs Monster Pro (Premium) ═══ -->
-  <section class="sec sec-alt" id="pricing">
+  <!-- 2. OFFICIAL WHOP PLANS & PRICING -->
+  <section id="pricing">
     <div class="wrap">
-      <span class="kicker">Official 2026 Pricing · USD</span>
-      <h2>Choose MonsterGPT or upgrade to Monster Pro.</h2>
-      <p class="sec-lead">Switch between Weekly, Monthly, and Yearly billing to compare credits, arithmetic savings, and real features before going to Whop checkout.</p>
+      <div class="sec-head">
+        <div class="sec-kicker">Official Whop Checkout</div>
+        <h2>Choose Your MonsterBet Plan</h2>
+        <p>Start with MonsterGPT at $27/week to test the NFL workflow, or upgrade to Monster Pro for 5&times; research credits. All checkouts process directly through Whop.</p>
+      </div>
 
-      <div class="bill-bar">
-        <div class="bill-tabs" role="tablist" aria-label="Select billing period">
-          <button class="bill-tab active" role="tab" aria-selected="true" data-period="weekly" type="button">
-            <span>Weekly</span>
-            <small>Start low</small>
-          </button>
-          <button class="bill-tab" role="tab" aria-selected="false" data-period="monthly" type="button">
-            <span>Monthly</span>
-            <small>Up to 34% off</small>
-          </button>
-          <button class="bill-tab" role="tab" aria-selected="false" data-period="yearly" type="button">
-            <span>Yearly</span>
-            <small>Up to 45% off</small>
-          </button>
+      <div class="bill-bar" role="tablist" aria-label="Billing period">
+        <button type="button" class="bill-tab active" role="tab" aria-selected="true" data-period="weekly">Weekly</button>
+        <button type="button" class="bill-tab" role="tab" aria-selected="false" data-period="monthly">Monthly</button>
+        <button type="button" class="bill-tab" role="tab" aria-selected="false" data-period="yearly">Yearly</button>
+      </div>
+
+      <div class="tier-grid">
+        <div class="tier-card featured">
+          <div class="tier-top">
+            <div class="tier-name">MonsterGPT</div>
+            <span class="tier-badge">Best First Step</span>
+          </div>
+          <div class="price-row">
+            <span id="mgptPrice" class="price-val">$27</span>
+            <span id="mgptUnit" class="price-unit">/ week</span>
+            <span id="mgptStrike" class="price-strike"></span>
+          </div>
+          <div id="mgptSave" class="tier-save">Lowest upfront commitment</div>
+          <div id="mgptCredits" class="tier-credits">100 credits / week</div>
+          <div id="mgptEquiv" class="tier-equiv">Billed $27 USD weekly &middot; resets every renewal</div>
+          <ul class="tier-list">
+            <li>MonsterGPT NFL research assistant (model vs. market odds)</li>
+            <li>The Lab weekly NFL projections, spreads &amp; totals</li>
+            <li>AI Picks NFL board with Monster Score &amp; EV breakdown</li>
+            <li>3D NFL Game Simulator access</li>
+          </ul>
+          <a id="mgptCta" class="btn btn-white" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="pricing">Continue to Whop — $27/wk</a>
+        </div>
+
+        <div class="tier-card">
+          <div class="tier-top">
+            <div class="tier-name">Monster Pro</div>
+            <span class="tier-badge pro">5&times; Credits</span>
+          </div>
+          <div class="price-row">
+            <span id="mproPrice" class="price-val">$90</span>
+            <span id="mproUnit" class="price-unit">/ week</span>
+            <span id="mproStrike" class="price-strike"></span>
+          </div>
+          <div id="mproSave" class="tier-save">5&times; credits + Prop Firm access</div>
+          <div id="mproCredits" class="tier-credits">500 credits / week</div>
+          <div id="mproEquiv" class="tier-equiv">Billed $90 USD weekly &middot; resets every renewal</div>
+          <ul class="tier-list">
+            <li>Everything in MonsterGPT with 5&times; weekly credit allowance</li>
+            <li>High-volume NFL slate scanning across all games &amp; props</li>
+            <li>Extended Monster Lab &amp; multi-market comparison filters</li>
+            <li>Priority research workflow for heavy playoff slates</li>
+          </ul>
+          <a id="mproCta" class="btn btn-purple" href="https://whop.com/checkout/plan_quUMZmvJYh8Zu/?a=xentraffic" target="_blank" rel="noopener" data-product="monster_pro" data-plan-id="plan_quUMZmvJYh8Zu" data-billing-period="weekly" data-price="90" data-currency="USD" data-cta-location="pricing">Continue to Whop — $90/wk</a>
         </div>
       </div>
 
-      <div class="plans-grid">
-        <!-- ENTRY TIER: MonsterGPT -->
-        <article class="plan-card" aria-live="polite">
-          <div class="plan-top">
-            <h3 class="plan-title">MonsterGPT</h3>
-            <span class="badge badge-entry">Primary Entry</span>
-          </div>
-          <p class="plan-sub">Research, analysis, Data Lab, and prediction-market trading in one chat.</p>
-
-          <div class="price-row">
-            <span class="price-strike" id="mgptStrike"></span>
-            <span class="price-main" id="mgptPrice">$27</span>
-            <span class="price-unit" id="mgptUnit">/ week</span>
-          </div>
-          <span class="save-pill" id="mgptSave">Lowest upfront commitment</span>
-
-          <div class="credits-box">
-            <span id="mgptCredits">100 credits / week</span>
-            <small>Resets every renewal</small>
-          </div>
-
-          <div class="feat-group">
-            <p class="feat-label">Trading &amp; Prediction Markets</p>
-            <ul class="feat-list">
-              <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kalshi &amp; Polymarket US trading</span></li>
-              <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>MonsterGPT trading (agentic &amp; unrestricted mode)</span></li>
-            </ul>
-          </div>
-
-          <div class="feat-group">
-            <p class="feat-label">Included in MonsterGPT</p>
-            <ul class="feat-list">
-              <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI Sports Research, Data Lab &amp; Player/Game Forecasts</span></li>
-              <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3D Simulator, Custom “What if?” Sims, Portfolio &amp; MCP connector</span></li>
-            </ul>
-          </div>
-
-          <div class="plan-spacer"></div>
-          <a id="mgptCta" class="btn btn-white" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener"
-             data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="pricing">Continue to Whop — $27/wk</a>
-          <p class="plan-equiv" id="mgptEquiv">Billed $27 USD weekly · resets every renewal</p>
-        </article>
-
-        <!-- PREMIUM TIER: Monster Pro -->
-        <article class="plan-card pro" aria-live="polite">
-          <div class="plan-top">
-            <h3 class="plan-title">Monster Pro</h3>
-            <span class="badge badge-pro">Premium · 5× Credits</span>
-          </div>
-          <p class="plan-sub">For high-volume traders who want 5× credits and prop firm challenge integration.</p>
-
-          <div class="price-row">
-            <span class="price-strike" id="mproStrike"></span>
-            <span class="price-main" id="mproPrice">$90</span>
-            <span class="price-unit" id="mproUnit">/ week</span>
-          </div>
-          <span class="save-pill" id="mproSave">5× credits + Prop Firm access</span>
-
-          <div class="credits-box">
-            <span id="mproCredits">500 credits / week</span>
-            <small>Resets every renewal</small>
-          </div>
-
-          <div class="prop-banner">
-            <strong>Prop Firm Qualification Access (Up to $100K)</strong>
-            Connect Prop.Market or PlayVo challenges inside Monster Pro. Challenges are sold separately by third-party prop firms and require passing evaluation rules — capital is never guaranteed.
-          </div>
-
-          <div class="feat-group">
-            <p class="feat-label">Everything in MonsterGPT, plus:</p>
-            <ul class="feat-list">
-              <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>5× credit allowance (500/wk · 2,000/mo · 24,000/yr)</span></li>
-              <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prop firm connector eligibility (Prop.Market &amp; PlayVo)</span></li>
-              <li><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Upcoming releases: Monster Ultra &amp; Agents (marked Coming Soon)</span></li>
-            </ul>
-          </div>
-
-          <div class="plan-spacer"></div>
-          <a id="mproCta" class="btn btn-purple" href="https://whop.com/checkout/plan_quUMZmvJYh8Zu/?a=xentraffic" target="_blank" rel="noopener"
-             data-product="monster_pro" data-plan-id="plan_quUMZmvJYh8Zu" data-billing-period="weekly" data-price="90" data-currency="USD" data-cta-location="pricing">Continue to Whop — $90/wk</a>
-          <p class="plan-equiv" id="mproEquiv">Billed $90 USD weekly · resets every renewal</p>
-        </article>
-      </div>
-
-      <!-- Direct 1-tap links to all 6 verified official Whop plans -->
-      <div class="all6-grid" aria-label="Direct checkout links for all 6 official plans">
+      <div class="quick-heading">Direct Whop Checkout — All 6 Official Plans</div>
+      <div class="quick-grid">
         <a class="quick-link" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="pricing_table"><strong>MonsterGPT Wk</strong><span>$27</span><small>100 cr/wk</small></a>
         <a class="quick-link" href="https://whop.com/checkout/plan_chjd7TzIFvcQA/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_chjd7TzIFvcQA" data-billing-period="monthly" data-price="77" data-currency="USD" data-cta-location="pricing_table"><strong>MonsterGPT Mo</strong><span>$77</span><small>400 cr/mo</small></a>
         <a class="quick-link" href="https://whop.com/checkout/plan_8eY2DlEFfTFnW/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_8eY2DlEFfTFnW" data-billing-period="yearly" data-price="770" data-currency="USD" data-cta-location="pricing_table"><strong>MonsterGPT Yr</strong><span>$770</span><small>4,800 cr/yr</small></a>
@@ -531,159 +457,125 @@ h2{margin:0 0 8px;font-size:25px;line-height:1.16;letter-spacing:-.025em;font-we
         <a class="quick-link" href="https://whop.com/checkout/plan_kzlFQg0cGQdWn/?a=xentraffic" target="_blank" rel="noopener" data-product="monster_pro" data-plan-id="plan_kzlFQg0cGQdWn" data-billing-period="monthly" data-price="300" data-currency="USD" data-cta-location="pricing_table"><strong>Monster Pro Mo</strong><span>$300</span><small>2,000 cr/mo</small></a>
         <a class="quick-link" href="https://whop.com/checkout/plan_1q8i0KM5ieJQ1/?a=xentraffic" target="_blank" rel="noopener" data-product="monster_pro" data-plan-id="plan_1q8i0KM5ieJQ1" data-billing-period="yearly" data-price="3000" data-currency="USD" data-cta-location="pricing_table"><strong>Monster Pro Yr</strong><span>$3,000</span><small>24,000 cr/yr</small></a>
       </div>
-
-      <p class="pricing-note"><strong>Checkout &amp; cancellation transparency:</strong> Prices are listed in USD. Whop displays any applicable service fee, currency conversion, and taxes before you pay. Manage cancellation or plan changes anytime in your Whop account. Prop challenges are sold separately and require a Monster Pro subscription.</p>
+      <p class="whop-note">Recurring subscriptions billed in USD via Whop. Manage or cancel anytime from your Whop dashboard. Research software only — no guaranteed outcomes.</p>
     </div>
   </section>
 
-  <!-- ═══ 3. WHAT'S NEW & HONEST FIT ═══ -->
-  <section class="sec" id="workflow">
+  <!-- 3. HOW THE NFL RESEARCH WORKFLOW WORKS -->
+  <section id="workflow">
     <div class="wrap">
-      <span class="kicker">Verified platform capabilities</span>
-      <h2>What is actually inside Monster.bet today.</h2>
-      <p class="sec-lead">No fabricated win-rate banners. Here is the real feature set verified on Monster.bet — and what the platform does not guarantee.</p>
-
-      <div class="feat-cards">
-        <article class="fcard">
-          <h3>AI Sports Research &amp; Data Lab</h3>
-          <p>Ask MonsterGPT about any matchup, stress-test the opposing case, and cross-check Data Lab props, projections, hit rates, cheatsheets, and game logs.</p>
-        </article>
-        <article class="fcard">
-          <h3>Prediction Markets &amp; Trading</h3>
-          <p>Connect Kalshi and Polymarket US accounts, compare prices, track portfolio positions, and use MonsterGPT Trading (approval mode or unrestricted mode).</p>
-        </article>
-        <article class="fcard">
-          <h3>Prop Firm Qualification (Pro Only)</h3>
-          <p>Monster Pro lets you connect third-party prop challenges (Prop.Market, PlayVo). Qualification requires buying a separate challenge and passing firm rules — capital is not guaranteed.</p>
-        </article>
+      <div class="sec-head">
+        <div class="sec-kicker">Built for NFL Slates</div>
+        <h2>How Bettors &amp; Analysts Use MonsterBet Before Kickoff</h2>
       </div>
-
-      <div class="fit-grid">
-        <div class="fit-box yes">
-          <h3>What MonsterGPT / Pro IS</h3>
-          <ul>
-            <li><span>✓</span><span>A unified AI research, simulation, Data Lab, and prediction-market trading interface.</span></li>
-            <li><span>✓</span><span>Billed transparently through Whop with self-serve cancellation anytime.</span></li>
-          </ul>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Scan The Lab &amp; AI Picks</h3>
+          <p>Review Monster projected scores, win percentages, and top-scored NFL player props sorted by model vs. market probability gap.</p>
         </div>
-        <div class="fit-box no">
-          <h3>What it is NOT</h3>
-          <ul>
-            <li><span>✕</span><span>Not guaranteed winning picks or guaranteed funded trading capital.</span></li>
-            <li><span>✕</span><span>This guide (monsterbet.ai) is an independent affiliate site, not a sportsbook or financial advisor (21+).</span></li>
-          </ul>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Interrogate the Number in MonsterGPT</h3>
+          <p>Ask MonsterGPT for usage trends, target share, defensive coverage splits, fair odds, and expected value before you act on any line.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Stress-Test With 3D Simulations</h3>
+          <p>Run 3D game simulations to see how win probability shifts across scenarios — keeping every decision grounded in transparent numbers.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══ 4. VERIFIABLE PROOF — Interactive Mini Edge Check + Free PDF + Arbitrage Pro Note ═══ -->
-  <section class="sec sec-alt" id="proof">
+  <!-- 4. SECONDARY FREE TOOLS -->
+  <section id="free-tools">
     <div class="wrap">
-      <span class="kicker">Check the math before you subscribe</span>
-      <h2>Two free tools to verify an edge yourself.</h2>
-      <p class="sec-lead">Test a two-sided prediction-market or arbitrage quote in 15 seconds below — client-side math only, no live feed, no email wall.</p>
+      <div class="sec-head">
+        <div class="sec-kicker">Secondary Free Resources</div>
+        <h2>Quick Edge Check &amp; Free Verification Tools</h2>
+        <p>Already comparing prices manually? Use our lightweight net-edge check below, open the full calculator, or download the free PDF checklist (no email required).</p>
+      </div>
 
-      <div class="tools-layout">
-        <div class="mc-card" aria-label="Interactive mini edge calculator">
-          <div class="mc-head">
-            <strong>Quick Edge Check ($100 stake)</strong>
-            <span class="mc-tag">ILLUSTRATION</span>
-          </div>
+      <div class="tools-grid">
+        <div class="tool-card">
+          <h3>15-Second Mini Edge Check</h3>
+          <p>Enter two opposite market prices (in cents) and platform fee % to check whether a quoted gap survives fees.</p>
           <div class="mc-inputs">
-            <div class="mc-field"><label for="mcSideA">Side A (¢)</label><input id="mcSideA" type="number" min="1" max="99" step="1" value="48" inputmode="decimal"></div>
-            <div class="mc-field"><label for="mcSideB">Side B (¢)</label><input id="mcSideB" type="number" min="1" max="99" step="1" value="50" inputmode="decimal"></div>
-            <div class="mc-field"><label for="mcFee">Fee / side (%)</label><input id="mcFee" type="number" min="0" max="20" step="0.1" value="1" inputmode="decimal"></div>
+            <label>Side A (¢)<input id="mcSideA" type="number" min="1" max="99" step="0.5" value="48"></label>
+            <label>Side B (¢)<input id="mcSideB" type="number" min="1" max="99" step="0.5" value="49"></label>
+            <label>Fee (%)<input id="mcFee" type="number" min="0" max="49" step="0.1" value="1"></label>
           </div>
-          <div class="mc-results">
-            <div class="mc-stat"><span>Total cost / $1 payout</span><b id="mcCost">$0.9898</b></div>
-            <div class="mc-stat hi"><span>Theoretical result ($100)</span><b id="mcProfit">+$1.03</b></div>
-            <div class="mc-stat"><span>Gross edge (pre-fee)</span><b id="mcGross">+2.04%</b></div>
-            <div class="mc-stat"><span>Net edge (after fees)</span><b id="mcNet">+1.03%</b></div>
+          <div class="mc-out">
+            <div class="mc-box"><small>Net Cost / $1</small><strong id="mcCost">$0.9797</strong></div>
+            <div class="mc-box"><small>Gross Edge</small><strong id="mcGross">+3.09%</strong></div>
+            <div class="mc-box"><small>Net Edge</small><strong id="mcNet">+2.07%</strong></div>
+            <div class="mc-box"><small>Est. on $100</small><strong id="mcProfit">+$2.07</strong></div>
           </div>
-          <p id="mcStatus" class="mc-status good">Theoretical net edge after fees — only if both sides fill at these exact prices.</p>
-          <a class="btn btn-white" href="/edge-calculator/">Open full Edge Calculator (Cents / Decimal / American)</a>
-          <p class="mc-note">Uses only the numbers you type — does not read live market data or guarantee fills.</p>
+          <div id="mcStatus" class="mc-status good">Theoretical net edge after fees — only if both sides fill at these exact prices.</div>
         </div>
 
-        <div class="guide-card" id="tools">
-          <img src="assets/guide-cover.svg" width="360" height="190" alt="Free 8-page PDF guide: How to verify an edge before you trust it">
-          <h3>How to verify an edge before you trust it (Free 8-page PDF)</h3>
-          <p>Checklist covering total cost, fees, liquidity, contract equivalence, and capital lock. Direct download — no email required.</p>
-          <div class="guide-links">
-            <a class="btn btn-ghost" href="/guides/how-to-verify-an-edge.pdf" download>Download free PDF checklist</a>
-            <a class="btn btn-ghost" href="/verify-an-edge/">Read the guide overview</a>
-          </div>
-          <div class="arb-callout">
-            <strong>Note on Arbitrage Pro ($34/wk):</strong> While <code>monster.bet/pricing</code> now highlights MonsterGPT ($27/wk) and Monster Pro ($90/wk), Monster Bet still maintains a separate Whop listing for <a href="https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic" target="_blank" rel="noopener" data-product="arbitrage_pro" data-plan-id="plan_doi8pWTmGnEFr" data-billing-period="weekly" data-price="34" data-currency="USD" data-cta-location="tools">Arbitrage Pro ($34/wk on Whop)</a> focused on cross-venue prediction-market price comparison.
+        <div class="tool-card">
+          <h3>More Independent Research Resources</h3>
+          <p>Explore the full web calculator, download our step-by-step verification checklist, or check the dedicated Arbitrage Pro feed on Whop.</p>
+          <div class="tool-links">
+            <a href="/edge-calculator/" data-cta-location="tools">Full Edge Calculator &rarr;</a>
+            <a href="/verify-an-edge/" data-cta-location="tools">Verify-an-Edge Guide &rarr;</a>
+            <a href="/guides/how-to-verify-an-edge.pdf" target="_blank" rel="noopener" data-cta-location="tools">Download Free PDF (No Email) &rarr;</a>
+            <a href="https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic" target="_blank" rel="noopener" data-product="arbitrage_pro" data-plan-id="plan_doi8pWTmGnEFr" data-billing-period="weekly" data-price="34" data-currency="USD" data-cta-location="tools">Arbitrage Pro ($34/wk on Whop)</a>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══ 5. FAQ ═══ -->
-  <section class="sec" id="faq">
+  <!-- 5. FAQ + FINAL CTA -->
+  <section id="faq">
     <div class="wrap">
-      <span class="kicker">Before you subscribe</span>
-      <h2>Quick answers.</h2>
-      <div class="faq">
-        <details open>
-          <summary>What is the difference between MonsterGPT ($27/wk) and Monster Pro ($90/wk)?</summary>
-          <p>Both plans include MonsterGPT chat, Data Lab, 3D/custom sims, Kalshi &amp; Polymarket US trading, MonsterGPT trading, Portfolio, and the MCP connector. Monster Pro increases your credit allowance 5× (500/wk vs. 100/wk; 2,000/mo vs. 400/mo; 24,000/yr vs. 4,800/yr), unlocks prop firm connector access (Prop.Market &amp; PlayVo), and includes upcoming Monster Ultra &amp; Agents access.</p>
+      <div class="sec-head">
+        <div class="sec-kicker">Quick Answers</div>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Are the screenshots above from the real Monster.bet product?</summary>
+          <p>Yes. Every screen in the interactive viewer above (MonsterGPT NFL, The Lab, AI Picks, and the 3D Simulator) is captured directly from an active Monster.bet workspace.</p>
         </details>
         <details>
-          <summary>Is the up to $100K trading capital guaranteed with Monster Pro?</summary>
-          <p>No. Prop challenges are sold separately by third-party prop firms (such as Prop.Market or PlayVo). You must purchase a challenge and pass the firm’s profit target and loss-limit rules to qualify. No funding or profit is ever guaranteed.</p>
+          <summary>How does billing and cancellation work?</summary>
+          <p>All plans (starting at $27/week for MonsterGPT) are billed in USD through Whop. Access is unlocked right after checkout, and you can cancel or switch billing periods anytime in your Whop account.</p>
         </details>
         <details>
-          <summary>How do I cancel or switch plans?</summary>
-          <p>Log in to your Whop account anytime to cancel, upgrade, or switch billing periods. Changes take effect at the end of your current paid billing period.</p>
+          <summary>Does MonsterBet place wagers or guarantee profits?</summary>
+          <p>No. MonsterBet is an independent sports analytics and research tool for adults 21+. It does not accept wagers and makes no guarantee of profit.</p>
         </details>
-        <details>
-          <summary>Does MonsterGPT guarantee winning bets or trades?</summary>
-          <p>No. AI research, simulations, and trading tools are decision inputs, not guaranteed results. Sports betting and prediction-market trading involve real risk of loss. 21+ only.</p>
-        </details>
+      </div>
+
+      <div class="final-cta">
+        <h2>Ready to Research This Week's NFL Slate?</h2>
+        <p>Start with MonsterGPT at $27/week or go straight to Monster Pro for 5&times; weekly research credits.</p>
+        <div class="final-cta-btns">
+          <a class="btn btn-white" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="final_cta">Start MonsterGPT — $27/wk</a>
+          <a class="btn btn-purple" href="https://whop.com/checkout/plan_quUMZmvJYh8Zu/?a=xentraffic" target="_blank" rel="noopener" data-product="monster_pro" data-plan-id="plan_quUMZmvJYh8Zu" data-billing-period="weekly" data-price="90" data-currency="USD" data-cta-location="final_cta">Start Monster Pro — $90/wk</a>
+        </div>
       </div>
     </div>
   </section>
-
-  <!-- ═══ 6. FINAL CTA ═══ -->
-  <section class="final">
-    <div class="wrap">
-      <h2>Research first. <em>Decide for yourself.</em></h2>
-      <p>Start with MonsterGPT at $27/week on Whop, or upgrade to Monster Pro for 5× credits and prop firm integration.</p>
-      <div class="cta-stack" style="max-width:560px;margin:0 auto">
-        <a class="btn btn-white" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener"
-           data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="final_cta">Start MonsterGPT — $27/wk</a>
-        <a class="btn btn-purple" href="https://whop.com/checkout/plan_quUMZmvJYh8Zu/?a=xentraffic" target="_blank" rel="noopener"
-           data-product="monster_pro" data-plan-id="plan_quUMZmvJYh8Zu" data-billing-period="weekly" data-price="90" data-currency="USD" data-cta-location="final_cta">Start Monster Pro — $90/wk</a>
-      </div>
-      <div class="checkout-expect" style="justify-content:center">
-        <span>Opens Whop checkout</span><span>·</span><span>Cancel anytime</span><span>·</span><span>21+</span>
-      </div>
-    </div>
-  </section>
-
-  <footer class="disclaimer">
-    <div class="wrap">
-      <p><strong>MonsterGPT &amp; Monster Pro · Independent Affiliate Guide by XenTraffic</strong> <span class="age-pill">21+</span></p>
-      <p><strong>Pricing (USD):</strong> MonsterGPT $27/week (100 credits), $77/month (400 credits), $770/year (4,800 credits). Monster Pro $90/week (500 credits), $300/month (2,000 credits), $3,000/year (24,000 credits). Arbitrage Pro $34/week (separate Whop product). Fees, applicable taxes, and renewal terms are displayed before payment at Whop checkout.</p>
-      <p><strong>Prop Firm Qualification Notice:</strong> Prop firm challenges (e.g. Prop.Market, PlayVo) are sold separately by third-party providers and require a Monster Pro subscription to connect. Qualifying for funded trading capital requires passing firm evaluation rules and is never guaranteed.</p>
-      <p><strong>Affiliate Disclosure &amp; Responsible Use:</strong> This independent guide is operated by XenTraffic and is separate from the Monster.bet application and Whop checkout. XenTraffic may earn a commission if you subscribe through links on this page. AI research, simulations, and trading tools do not guarantee outcomes and are not financial advice. This site does not accept or place wagers. 21+; know your local laws and risk only what you can afford to lose.</p>
-    </div>
-  </footer>
-
 </main>
 
-<!-- Smart Mobile Sticky Bar (hidden over Hero and Pricing) -->
-<div class="sticky-cta" id="stickyCta">
-  <div class="st-info">
-    <span>MonsterGPT · 21+</span>
-    <small>$27/wk · Pro $90/wk on Whop</small>
+<footer>
+  <div class="wrap">
+    <p><strong>21+ Only.</strong> MonsterBet.ai is an independent affiliate and sports analytics research guide. We do not operate a sportsbook, accept wagers, or guarantee financial outcomes. Research responsibly; if you or someone you know has a gambling problem, call 1-800-GAMBLER (US) or ConnexOntario 1-866-531-2600 (CA).</p>
+    <p>Affiliate disclosure: Links to Whop checkout carry our partner attribution parameter so we may earn a commission at no extra cost to you.</p>
   </div>
-  <a class="btn btn-purple" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener"
-     data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="mobile_sticky">Start $27/wk</a>
+</footer>
+
+<div id="stickyCta" class="sticky-cta" aria-label="Quick start bar">
+  <div class="sticky-meta">
+    <strong>MonsterGPT NFL Research</strong>
+    <span>Real product access &middot; From $27/wk</span>
+  </div>
+  <a class="btn btn-purple" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="mobile_sticky">Start $27/wk</a>
 </div>
 
 <script src="js/variant-b.js" defer></script>

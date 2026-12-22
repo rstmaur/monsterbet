@@ -361,4 +361,21 @@
       new IntersectionObserver(function (es) { pricingVisible = es[0].isIntersecting; syncBar(); }, { threshold: 0.12 }).observe(pricing);
     }
   }
+
+  /* ── 5. Interactive Real Product Demo Tabs ── */
+  var demoTabs = document.querySelectorAll('.demo-tab');
+  var demoPanels = document.querySelectorAll('.demo-panel');
+  demoTabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.dataset.demo;
+      demoTabs.forEach(function (t) {
+        var on = t.dataset.demo === target;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      demoPanels.forEach(function (p) {
+        p.classList.toggle('active', p.dataset.demoPanel === target);
+      });
+    });
+  });
 })();

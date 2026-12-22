@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MonsterGPT — Playoff Football Research | Monster.bet</title>
+<meta name="description" content="MonsterGPT is research software for playoff football: matchup briefs, line movement and sportsbook disagreement. $27/week. 21+. It does not accept or place wagers.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#08152B">
+<link rel="canonical" href="https://monsterbet.ai/playoffs/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Monster.bet"><meta property="og:url" content="https://monsterbet.ai/playoffs/">
+<meta property="og:title" content="MonsterGPT — Playoff Football Research">
+<meta property="og:description" content="Matchup briefs, line movement and sportsbook disagreement, before kickoff. Research software, 21+.">
+<meta property="og:image" content="https://monsterbet.ai/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="preload" as="image" href="/assets/nfl-hero-mobile.webp" media="(max-width:800px)">
+<link rel="preload" as="image" href="/assets/nfl-hero-desktop.webp" media="(min-width:801px)">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   monsterbet.ai/playoffs/ — dedicated postseason landing page.
+
+   Same design tokens, fonts, plans and prices as the homepage; its own
+   compact stylesheet so it cannot break the homepage or the tool pages.
+
+   THREE RULES THIS PAGE KEEPS, AND THEY CONSTRAIN THE COPY
+     1. No invented matchup, score, line or record. The only dated facts on
+        this page are the published league calendar milestones. The sample
+        brief uses placeholder team names on purpose.
+     2. No profit, edge, ROI or win-rate claim anywhere, and nothing that
+        reads as one.
+     3. #playoff-board stays hidden unless the feed proves it is fresh.
+        Never an empty skeleton, never a "coming soon".
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{
+  --ink:#08152B; --ink-2:#0E2242; --ink-3:#16305A;
+  --white:#FFFFFF; --grey:#F4F7FB; --grey-2:#EBF0F7;
+  --line:#DBE3EE; --line-2:#C7D3E3;
+  --navy:#0B1B33; --mid:#4A5C77; --soft:#6C7E99;
+  --green:#0F9D52; --green-dk:#0B7D40; --green-lt:#E8F7EF;
+  --amber:#E07B12; --amber-lt:#FEF3E4;
+  --shadow-sm:0 1px 2px rgba(11,27,51,.07);
+  --shadow:0 6px 24px rgba(11,27,51,.10);
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--navy);
+  font:400 17px/1.6 "Public Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  overflow-x:hidden}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.12;margin:0 0 .5em;letter-spacing:-.02em}
+h1{font-size:clamp(30px,7.2vw,52px);font-weight:900}
+h2{font-size:clamp(23px,4.6vw,34px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 1em}
+a{color:var(--ink-3)}
+.wrap{width:100%;max-width:1060px;margin:0 auto;padding:0 16px}
+section{padding:48px 0}
+.eyebrow{font:700 12px/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0 0 14px}
+.age{display:inline-block;border:1px solid var(--line-2);border-radius:999px;
+  padding:2px 9px;font:700 12px/1.5 Archivo,sans-serif;color:var(--mid);vertical-align:2px}
+
+/* header */
+header.bar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);
+  backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid var(--line)}
+header.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
+.brand{font:900 18px/1 Archivo,sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand span{color:var(--soft);font-weight:700}
+
+/* buttons — mobile first, Android first.
+   min-height 48px is the Android touch-target floor: at 14px/10px the painted
+   box measured 36px and at 16px/14px it measured 46px, both under it. The
+   floor is set on the box rather than by inflating the type, so the label
+   keeps its size and the target still clears 48px. */
+.btn{display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;background:var(--green);color:#fff;text-decoration:none;
+  font:700 16px/1.1 Archivo,sans-serif;padding:12px 20px;border-radius:11px;
+  box-shadow:var(--shadow-sm);border:1px solid var(--green-dk);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:hover{background:var(--green-dk)}
+.btn:active{transform:translateY(1px)}
+.btn.sm{font-size:14px;padding:10px 16px;min-height:48px}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line-2);box-shadow:none}
+
+/* hero */
+.hero{position:relative;color:#fff;background:var(--ink)}
+.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34}
+.hero .wrap{position:relative;padding-top:56px;padding-bottom:56px}
+.hero h1{color:#fff;max-width:17ch}
+.hero .lede{font-size:clamp(17px,2.3vw,20px);color:#D7E1F0;max-width:46ch}
+.hero .eyebrow{color:#9BB2D0}
+.hero .cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.hero .fine{font-size:13px;color:#A9BBD3;margin:14px 0 0;max-width:52ch}
+
+/* cards */
+.cards{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;box-shadow:var(--shadow-sm)}
+.card h3{margin-bottom:6px}
+.card p{margin:0;font-size:15.5px;color:var(--mid)}
+.card .tag{display:block;font:700 11px/1 Archivo,sans-serif;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+
+/* sample brief */
+.sample{background:var(--grey);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sample .head{background:var(--amber-lt);border-bottom:1px solid var(--line);
+  padding:12px 16px;font:700 13px/1.4 Archivo,sans-serif;color:#8A4D06}
+.sample .body{padding:16px}
+.sample dl{margin:0;display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:680px){.sample dl{grid-template-columns:repeat(2,1fr)}}
+.sample dt{font:700 12px/1.4 Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.sample dd{margin:2px 0 0;font-size:15.5px;color:var(--navy)}
+
+/* calendar */
+.cal{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cal .row{display:flex;gap:12px;align-items:baseline;padding:13px 16px;border-top:1px solid var(--line)}
+.cal .row:first-child{border-top:0;background:var(--grey)}
+.cal .when{font:700 14px/1.4 Archivo,sans-serif;color:var(--ink);min-width:9.5em}
+.cal .what{font-size:15.5px;color:var(--mid)}
+
+/* pricing */
+.prices{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.prices{grid-template-columns:repeat(3,1fr)}}
+.price{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:#fff;
+  box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px}
+.price.best{border-color:var(--green);box-shadow:var(--shadow)}
+.price .amt{font:900 34px/1 Archivo,sans-serif;color:var(--ink)}
+.price .per{font-size:14px;color:var(--soft)}
+.price .note{font-size:14px;color:var(--mid);margin:0}
+.price .btn{text-align:center;margin-top:auto}
+
+/* board */
+#playoff-board article{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px;background:#fff}
+#playoff-board ul{margin:8px 0 0;padding-left:1.1em;font-size:15.5px;color:var(--mid)}
+.board-provenance{font-size:13.5px;color:var(--soft)}
+
+/* faq */
+.faq details{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px;background:#fff}
+.faq summary{font:700 16px/1.4 Archivo,sans-serif;cursor:pointer;color:var(--ink);
+  min-height:44px;display:flex;align-items:center;touch-action:manipulation}
+.faq p{margin:10px 0 0;font-size:15.5px;color:var(--mid)}
+
+/* footer */
+footer.disclaimer{background:var(--grey);border-top:1px solid var(--line);padding:30px 0 40px;
+  font-size:13.5px;color:var(--mid)}
+footer.disclaimer p{margin:0 0 .8em;max-width:78ch}
+footer.disclaimer strong{color:var(--navy)}
+
+/* sticky mobile CTA */
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 -2px 14px rgba(11,27,51,.08)}
+.sticky-cta .p{font:700 14px/1.2 Archivo,sans-serif;color:var(--ink)}
+.sticky-cta .p small{display:block;font:400 12px/1.3 "Public Sans",sans-serif;color:var(--soft)}
+@media(min-width:760px){.sticky-cta{display:none}}
+body{padding-bottom:76px}
+@media(min-width:760px){body{padding-bottom:0}}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="/">MonsterGPT <span>· by Monster.bet</span></a>
+  <a class="btn sm" data-product="monstergpt_weekly"
+     href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic">See plans</a>
+</div></header>
+
+<main>
+
+<section class="hero">
+  <picture>
+    <source srcset="/assets/nfl-hero-mobile.webp" media="(max-width:800px)" type="image/webp">
+    <source srcset="/assets/nfl-hero-desktop.webp" type="image/webp">
+    <img src="/assets/nfl-hero-desktop.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async" width="1600" height="900">
+  </picture>
+  <div class="wrap">
+    <p class="eyebrow">Postseason research · 21+</p>
+    <h1>Do the homework before the playoffs, not during them.</h1>
+    <p class="lede">MonsterGPT is research software. Ask it about a matchup and it returns a
+      structured brief: how the line has moved, where the books disagree, and what context sits
+      behind both. You still make your own call.</p>
+    <div class="cta-row">
+      <a class="btn" data-product="monstergpt_weekly"
+         href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic">Start at $27 / week</a>
+      <a class="btn ghost" href="#what">See what a brief contains</a>
+    </div>
+    <p class="fine">21+. Research software — it does not accept or place wagers, holds no funds,
+      and does not guarantee outcomes. Not affiliated with, endorsed by, or sponsored by the
+      National Football League or any of its teams.</p>
+  </div>
+</section>
+
+<section id="what">
+  <div class="wrap">
+    <p class="eyebrow">What you actually get</p>
+    <h2>Three things, every week, in one place.</h2>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">Matchup brief</span>
+        <h3>Ask a question, get structure</h3>
+        <p>Injuries, backfield and target usage, pace, and situational context — assembled into a
+          brief you can read in a couple of minutes instead of twelve open tabs.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Line movement</span>
+        <h3>What changed, and when</h3>
+        <p>Spread, total and moneyline tracked from first visible price to current, with the size
+          and direction of each move and the time it happened.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Book disagreement</span>
+        <h3>Where the market isn't one market</h3>
+        <p>When sportsbooks price the same game differently, that disagreement is information.
+          MonsterGPT surfaces it instead of hiding it behind an average.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--grey);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <p class="eyebrow">Format, not a prediction</p>
+    <h2>What a brief looks like.</h2>
+    <div class="sample">
+      <p class="head">Illustrative format only. Placeholder teams, placeholder numbers — this is
+        not a live game, not a projection, and not a recommendation.</p>
+      <div class="body">
+        <h3 style="margin-bottom:12px">VISITOR PLACEHOLDER @ HOME PLACEHOLDER</h3>
+        <dl>
+          <dt>Spread</dt><dd>Current −3.5 · first seen −2.5 · moved 1.0 toward the home side</dd>
+          <dt>Total</dt><dd>Current 44.5 · first seen 46.0 · moved 1.5 down</dd>
+          <dt>Book disagreement</dt><dd>Two books apart by half a point on the spread</dd>
+          <dt>Usage note</dt><dd>Backfield share and target concentration summarised for both teams</dd>
+          <dt>Context</dt><dd>Rest days, travel, and weather where it is published</dd>
+          <dt>Provenance</dt><dd>Source time and ingest time shown on every row</dd>
+        </dl>
+      </div>
+    </div>
+    <p style="margin-top:14px;font-size:14px;color:var(--soft)">No edge, ROI, win rate or profit
+      figure appears in a brief, because MonsterGPT does not produce one.</p>
+  </div>
+</section>
+
+<!-- Live board. Hidden unless the feed proves freshness and shape. See the script below. -->
+<section id="playoff-board" hidden aria-hidden="true" aria-labelledby="playoff-board-h">
+  <div class="wrap">
+    <p class="eyebrow">Before kickoff</p>
+    <h2 id="playoff-board-h">Live line movement</h2>
+    <p class="board-provenance" data-role="provenance"></p>
+    <div data-role="events"></div>
+    <p style="margin-top:6px">
+      <a class="btn" data-product="monstergpt_weekly"
+         href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic">See the full research — $27 / week</a>
+    </p>
+    <p style="font-size:14px;color:var(--soft)">Lines and movement are shown for information.
+      No outcome is guaranteed and no figure shown here is a payout.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Published league calendar</p>
+    <h2>The dates this season actually runs on.</h2>
+    <div class="cal">
+      <div class="row"><span class="when">Jan 2–3, 2027</span><span class="what">Week 17</span></div>
+      <div class="row"><span class="when">Jan 9–10, 2027</span><span class="what">Week 18 — the regular season ends, and the bracket is set</span></div>
+      <div class="row"><span class="when">From Jan 16, 2027</span><span class="what">Wild Card round — the postseason begins</span></div>
+      <div class="row"><span class="when">Feb 14, 2027</span><span class="what">Super Bowl LXI, SoFi Stadium, Inglewood, California</span></div>
+    </div>
+    <p style="margin-top:14px;font-size:14px;color:var(--soft)">Divisional and Conference
+      Championship dates follow the Wild Card round and are not listed here until the league
+      publishes them.</p>
+  </div>
+</section>
+
+<section id="pricing" style="background:var(--grey);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <p class="eyebrow">Plans</p>
+    <h2>Pick a billing period. Cancel on Whop.</h2>
+    <div class="prices">
+      <div class="price best">
+        <div><span class="amt">$27</span> <span class="per">/ week</span></div>
+        <p class="note">The postseason is a handful of weekends. Weekly fits it.</p>
+        <a class="btn" data-product="monstergpt_weekly"
+           href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic">Get weekly</a>
+      </div>
+      <div class="price">
+        <div><span class="amt">$77</span> <span class="per">/ month</span></div>
+        <p class="note">Covers the run from Week 17 through the Super Bowl.</p>
+        <a class="btn ghost" data-product="monstergpt_monthly"
+           href="https://whop.com/checkout/plan_Ry7eiiyN731pS/?a=xentraffic">Get monthly</a>
+      </div>
+      <div class="price">
+        <div><span class="amt">$770</span> <span class="per">/ year</span></div>
+        <p class="note">For year-round research across seasons.</p>
+        <a class="btn ghost" data-product="monstergpt_yearly"
+           href="https://whop.com/checkout/plan_H6s6AeCBGTVY1/?a=xentraffic">Get yearly</a>
+      </div>
+    </div>
+    <p style="margin-top:14px;font-size:14px;color:var(--soft)">Prices in USD. Fees, taxes and
+      renewal terms are shown and charged by Whop at checkout.</p>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap">
+    <p class="eyebrow">Straight answers</p>
+    <h2>What this is, and what it is not.</h2>
+    <details><summary>Can I place a bet here?</summary>
+      <p>No. This site does not accept or place wagers, does not hold funds, and is not a
+        sportsbook or an exchange. It sells research software.</p></details>
+    <details><summary>Does MonsterGPT tell me who wins?</summary>
+      <p>It returns research — movement, disagreement and context — not a guarantee. Any projection
+        it shows is a model output, not an outcome, and no result is assured.</p></details>
+    <details><summary>Who are you, exactly?</summary>
+      <p>This page is operated by Xentraffic as an independent affiliate of Monster.bet. If you
+        subscribe through a link on this page, we earn a commission. That does not change your
+        price.</p></details>
+    <details><summary>What happens after I click?</summary>
+      <p>Checkout, billing, renewal and cancellation all happen on Whop, which is where your
+        subscription lives. You can cancel it there.</p></details>
+    <details><summary>Is there live playoff data on this page?</summary>
+      <p>Only when the feed is current. If the data is stale or unavailable, the board stays off
+        rather than showing you something out of date.</p></details>
+  </div>
+</section>
+
+</main>
+
+<div class="sticky-cta">
+  <span class="p">$27 / week <small>21+ · research software</small></span>
+  <a class="btn sm" data-product="monstergpt_weekly"
+     href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic">Get MonsterGPT</a>
+</div>
+
+<footer class="disclaimer"><div class="wrap">
+  <p><strong>MonsterGPT · by Monster.bet</strong> <span class="age">21+</span></p>
+  <p><strong>Affiliate disclosure:</strong> this page is operated by Xentraffic, an independent
+    affiliate of Monster.bet. Links to checkout carry an affiliate reference and we may earn a
+    commission on subscriptions purchased through them. Your price is unaffected.</p>
+  <p><strong>Pricing:</strong> $27 / week, $77 / month, $770 / year, in USD. Fees, taxes and
+    renewal terms are presented and charged by Whop at checkout, not here.</p>
+  <p>Research and model outputs do not guarantee outcomes and are not financial advice. This page
+    does not accept or place wagers. Not affiliated with, endorsed by, or sponsored by the
+    National Football League or any of its teams.</p>
+  <p><strong>21+.</strong> Know your local laws, risk only what you can afford to lose, and play
+    responsibly. United States: call or text 1-800-GAMBLER. Ontario, Canada: ConnexOntario,
+    1-866-531-2600.</p>
+</div></footer>
+
+<!-- Shared tracking: the same file the tool pages use, so there is one behaviour and one place
+     to fix it. It reads utm_id/utm_source/utm_medium/utm_campaign/utm_content/utm_term/ad_id,
+     keeps them for the visit, forwards them to the Whop link, and sends whop_cta_click. -->
+<script src="/js/whop-cta.js" defer></script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   Live board, reused from the module validated on 2026-11-28 (9/9 on its
+   freshness suite), translated and scoped to this page.
+
+   IT REFUSES BY DEFAULT. A stale payload is fully schema-valid — the contract
+   protects against nothing here — so the age of the data is checked, not just
+   its shape. Broken fetch, wrong shape, zero playable events, timestamp in the
+   future or older than 20 minutes: the section stays hidden, silently.
+   SOURCE: https://xenarb.xenhive.ai/v1/nfl/board — not answering yet (404 as
+   of 2026-11-28). Until it does, this block shows nothing. That is deliberate:
+   it cannot invent a game.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var SRC = 'https://xenarb.xenhive.ai/v1/nfl/board';
+  var AGE_MAX_MS = 20 * 60 * 1000; /* provider refreshes featured markets every 40-60s */
+  var sec = document.getElementById('playoff-board');
+  if (!sec) return;
+
+  function ageText(ms) {
+    var m = Math.round(ms / 60000);
+    if (m < 1) return 'just now';
+    if (m === 1) return '1 minute ago';
+    if (m < 60) return m + ' minutes ago';
+    var h = Math.round(m / 60);
+    return h === 1 ? '1 hour ago' : h + ' hours ago';
+  }
+  function localTime(iso) {
+    try {
+      return new Date(iso).toLocaleString(undefined, {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+      });
+    } catch (e) { return iso; }
+  }
+  function acceptable(d) {
+    if (!d || d.schemaVersion !== '1.0') return null;
+    if (!d.provider || !d.provider.timestamp) return null;
+    if (!d.xenarb || !d.xenarb.ingestedAt) return null;
+    if (!Array.isArray(d.events) || d.events.length === 0) return null;
+    var tp = Date.parse(d.provider.timestamp), ti = Date.parse(d.xenarb.ingestedAt);
+    if (!isFinite(tp) || !isFinite(ti)) return null;
+    var age = Date.now() - Math.min(tp, ti);
+    /* A timestamp in the future is a broken clock, not fresh data. */
+    if (age < -120000 || age > AGE_MAX_MS) return null;
+    var playable = d.events.filter(function (e) {
+      return e && e.teams && e.teams.home && e.teams.away &&
+             (e.status === 'upcoming' || e.status === 'live') &&
+             e.intelligence && e.markets;
+    });
+    if (!playable.length) return null;
+    return { d: d, age: Math.max(0, age), events: playable };
+  }
+  function marketLine(name, m, openingLabel) {
+    if (!m || m.current === undefined || m.current === null) return '';
+    var dir = m.direction === 'unchanged' ? 'unchanged'
+      : (m.direction === 'up' ? 'up' : 'down');
+    var size = (typeof m.movementSize === 'number' && m.movementSize)
+      ? ' by ' + Math.abs(m.movementSize) : '';
+    return '<li><strong>' + name + '</strong>: ' + m.current +
+      ' &middot; ' + openingLabel + ' ' + m.opening +
+      ' &middot; ' + dir + size +
+      (m.lastChangedAt ? ' &middot; last changed ' + ageText(Date.now() - Date.parse(m.lastChangedAt)) : '') +
+      '</li>';
+  }
+  function render(ok) {
+    var d = ok.d;
+    /* Contract requirement: the column stays "first seen" until the opening
+       price is a licensed provider opener. */
+    var openingLabel = d.openingSource === 'provider_historical' ? 'opened' : 'first seen';
+    sec.querySelector('[data-role="provenance"]').textContent =
+      d.provider.name + ' data from ' + localTime(d.provider.timestamp) +
+      ', read ' + ageText(ok.age) + '. Snapshot ' + d.xenarb.snapshotId +
+      (d.weekLabel ? ' — ' + d.weekLabel : '') + '.';
+    sec.querySelector('[data-role="events"]').innerHTML = ok.events.map(function (e) {
+      var i = e.intelligence || {}, m = e.markets || {};
+      return '<article><h3>' + e.teams.away + ' @ ' + e.teams.home + '</h3>' +
+        '<p>Kickoff ' + localTime(e.kickoff) + (e.status === 'live' ? ' &middot; live' : '') + '</p>' +
+        '<ul>' + marketLine('Spread', m.spread, openingLabel) +
+                 marketLine('Total', m.total, openingLabel) +
+                 marketLine('Moneyline', m.moneyline, openingLabel) + '</ul>' +
+        (i.movementSummary ? '<p>' + i.movementSummary + '</p>' : '') +
+        (i.sportsbookDisagreement ? '<p>Book disagreement: ' + i.sportsbookDisagreement + '</p>' : '') +
+        (i.unusualMovement ? '<p>Unusual movement flagged.</p>' : '') +
+        '</article>';
+    }).join('');
+    sec.hidden = false;
+    sec.setAttribute('aria-hidden', 'false');
+    /* whop-cta.js has already bound the CTAs present at load; this one appears
+       later, so ask it to decorate the new subtree if it exposed the hook. */
+    if (typeof window.decorateAllCtas === 'function') window.decorateAllCtas(sec);
+  }
+  try {
+    fetch(SRC, { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { var ok = acceptable(d); if (ok) render(ok); })
+      .catch(function () { /* closed failure */ });
+  } catch (e) { /* closed failure */ }
+})();
+</script>
+</body>
+</html>

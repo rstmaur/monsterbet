@@ -420,6 +420,103 @@ function checkFile(file, assert) {
     loc18.getItem('mb_campaign_handoff') === null, String(loc18.getItem('mb_campaign_handoff')));
   assert('ad_id-only arrival keeps a=xentraffic', q18.get('a') === 'xentraffic', a18.href);
 
+  /* 19. Multi-tab regression:
+         tab A at t0 with CAMP_A; tab B at +27 min with CAMP_B (relay becomes B, t=t0+27);
+         tab A at +31 min navigates with ad_id=999 only; a new direct tab at +35 min.
+         A keeps its own session campaign, must not inherit B's timestamp and must not
+         overwrite B's relay; the +35 min direct tab must receive B, not A. */
+  var loc19 = store();
+  var sessA19 = store();
+  var sessB19 = store();
+  var a19_A0 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?utm_id=CAMP_A&utm_source=facebook&utm_campaign=camp_a',
+    session: sessA19, local: loc19, links: [a19_A0], now: T0
+  });
+  fresh({
+    url: BASE + '?utm_id=CAMP_B&utm_source=facebook&utm_campaign=camp_b',
+    session: sessB19, local: loc19, links: [link(CHECKOUT)], now: T0 + 27 * MIN
+  });
+  var relayB19 = loc19.getItem('mb_campaign_handoff');
+  var hB19 = JSON.parse(relayB19 || 'null');
+  assert('multi-tab: tab B at +27 min writes relay CAMP_B with t=t0+27',
+    !!hB19 && hB19.t === T0 + 27 * MIN && hB19.c.utm_id === 'CAMP_B', relayB19);
+  var a19_A31 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?ad_id=999',
+    session: sessA19, local: loc19, links: [a19_A31], now: T0 + 31 * MIN
+  });
+  var q19 = new URL(a19_A31.href).searchParams;
+  assert('multi-tab: tab A at +31 min ad_id-only keeps CAMP_A + ad_id 999 and a=xentraffic',
+    q19.get('utm_id') === 'CAMP_A' && q19.get('utm_campaign') === 'camp_a' && q19.get('ad_id') === '999' && q19.get('a') === 'xentraffic',
+    a19_A31.href);
+  assert('multi-tab: tab A at +31 min does not overwrite B relay (still CAMP_B, t=t0+27)',
+    loc19.getItem('mb_campaign_handoff') === relayB19,
+    'expected ' + relayB19 + ' got ' + loc19.getItem('mb_campaign_handoff'));
+  var a19_C35 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc19, links: [a19_C35], now: T0 + 35 * MIN
+  });
+  var q19c = new URL(a19_C35.href).searchParams;
+  var h19c = JSON.parse(loc19.getItem('mb_campaign_handoff') || 'null');
+  assert('multi-tab: new direct tab at +35 min receives CAMP_B intact, not A',
+    q19c.get('utm_id') === 'CAMP_B' && q19c.get('utm_campaign') === 'camp_b' && q19c.get('ad_id') === null
+    && !!h19c && h19c.t === T0 + 27 * MIN && h19c.c.utm_id === 'CAMP_B',
+    a19_C35.href + ' / ' + JSON.stringify(h19c));
+  var a19_C58 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc19, links: [a19_C58], now: T0 + 58 * MIN
+  });
+  assert('multi-tab: new direct tab at +58 min (31 min after B) finds B expired',
+    new URL(a19_C58.href).searchParams.get('utm_id') === null && loc19.getItem('mb_campaign_handoff') === null,
+    a19_C58.href);
+
+  /* 20. Same tab, same campaign: ad_id alone still updates its own relay and keeps the original timestamp. */
+  var loc20 = store();
+  var sess20 = store();
+  fresh({
+    url: BASE + '?utm_id=CAMP_A&utm_source=facebook&utm_campaign=camp_a',
+    session: sess20, local: loc20, links: [link(CHECKOUT)], now: T0
+  });
+  fresh({
+    url: BASE + '?ad_id=999',
+    session: sess20, local: loc20, links: [link(CHECKOUT)], now: T0 + 5 * MIN
+  });
+  var h20 = JSON.parse(loc20.getItem('mb_campaign_handoff') || 'null');
+  assert('same-campaign ad_id at +5 min updates own relay ad_id and keeps t=t0',
+    !!h20 && h20.t === T0 && h20.c.utm_id === 'CAMP_A' && h20.c.ad_id === '999', JSON.stringify(h20));
+
+  /* 21. Multi-tab across pages: tab A session on the homepage script is not visible here, but a
+         tab whose session holds all five UTMs + utm_id + ad_id must keep them when another tab
+         replaced the relay, and ad_id alone must not erase the five UTMs. */
+  var loc21 = store();
+  var sess21 = store();
+  var FIVE = '?utm_id=CAMP_A&utm_source=facebook&utm_medium=paid_social&utm_campaign=camp_a&utm_content=c1&utm_term=nfl&ad_id=111';
+  fresh({ url: BASE + FIVE, session: sess21, local: loc21, links: [link(CHECKOUT)], now: T0 });
+  fresh({
+    url: BASE + '?utm_id=CAMP_B&utm_source=facebook&utm_medium=paid_social&utm_campaign=camp_b&utm_content=c2&utm_term=edge&ad_id=222',
+    session: store(), local: loc21, links: [link(CHECKOUT)], now: T0 + 27 * MIN
+  });
+  var relayB21 = loc21.getItem('mb_campaign_handoff');
+  var a21 = link(CHECKOUT);
+  fresh({ url: BASE + '?ad_id=999', session: sess21, local: loc21, links: [a21], now: T0 + 31 * MIN });
+  var q21 = new URL(a21.href).searchParams;
+  assert('multi-tab: five UTMs + utm_id kept in tab A, ad_id updated to 999',
+    q21.get('utm_id') === 'CAMP_A' && q21.get('utm_source') === 'facebook' && q21.get('utm_medium') === 'paid_social'
+    && q21.get('utm_campaign') === 'camp_a' && q21.get('utm_content') === 'c1' && q21.get('utm_term') === 'nfl'
+    && q21.get('ad_id') === '999' && q21.get('a') === 'xentraffic', a21.href);
+  assert('multi-tab: relay B with five UTMs left untouched by tab A',
+    loc21.getItem('mb_campaign_handoff') === relayB21,
+    'expected ' + relayB21 + ' got ' + loc21.getItem('mb_campaign_handoff'));
+  var a21c = link(CHECKOUT);
+  fresh({ url: BASE, session: store(), local: loc21, links: [a21c], now: T0 + 35 * MIN });
+  var q21c = new URL(a21c.href).searchParams;
+  assert('multi-tab: new direct tab at +35 min receives B with its five UTMs and ad_id 222',
+    q21c.get('utm_id') === 'CAMP_B' && q21c.get('utm_content') === 'c2' && q21c.get('utm_term') === 'edge' && q21c.get('ad_id') === '222',
+    a21c.href);
+
   /* 15. Tool-page and Variant B Whop events carry plan_id, landing_variant and price. */
   if (file === 'js/whop-cta.js' || file === 'b/js/variant-b.js') {
     var a15 = link('https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic');

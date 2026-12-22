@@ -755,7 +755,7 @@ html{scroll-padding-top:85px}
      sessionStorage ne traverse pas ce saut. Ce relais localStorage, borne a 30 min a compter de la capture initiale,
      le traverse — sans jamais prolonger la fenetre lors d une visite directe. */
   var handoffTs=null;
-  try{var h=JSON.parse(localStorage.getItem(HANDOFF)||'null');if(h&&h.t&&(Date.now()-h.t)<HANDOFF_MAX_AGE&&h.c){handoffTs=h.t;if(!Object.keys(campaign).length)campaign=Object.assign({},h.c)}else if(h){localStorage.removeItem(HANDOFF)}}catch(e){}
+  try{var h=JSON.parse(localStorage.getItem(HANDOFF)||'null');if(h&&h.t&&(Date.now()-h.t)<HANDOFF_MAX_AGE&&h.c){/* Multi-onglets : ne reprendre l horodatage du relais que si la session de cet onglet est vide ou porte la meme campagne que le relais. */var sessionEmpty=!Object.keys(campaign).length;var sameAsHandoff=linkKeys.every(function(k){return (campaign[k]||undefined)===(h.c[k]||undefined)});if(sessionEmpty||sameAsHandoff)handoffTs=h.t;if(sessionEmpty)campaign=Object.assign({},h.c)}else if(h){localStorage.removeItem(HANDOFF)}}catch(e){}
   /* Un nouveau contact de campagne (utm_id, utm_campaign ou utm_source) remplace ; une URL qui ne porte qu une
      cle annexe (ad_id seul) COMPLETE au lieu d effacer le reste — c etait le second defaut. */
   var hasUrl=Object.keys(fromUrl).length>0, nouveauContact=false;

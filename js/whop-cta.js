@@ -27,8 +27,14 @@
   try {
     var h = JSON.parse(localStorage.getItem(HANDOFF) || 'null');
     if (h && h.t && (Date.now() - h.t) < HANDOFF_MAX_AGE && h.c) {
-      handoffTs = h.t;
-      if (!Object.keys(campaign).length) campaign = Object.assign({}, h.c);
+      /* Multi-onglets : localStorage est partage entre onglets. On ne reprend l horodatage du
+         relais que si la session de CET onglet est vide ou porte la meme campagne que le relais.
+         Sinon un autre onglet a ecrit une autre campagne : cet onglet ne doit ni heriter de son
+         horodatage ni reecrire son relais lors d une navigation ad_id seul. */
+      var sessionEmpty = !Object.keys(campaign).length;
+      var sameAsHandoff = linkKeys.every(function (k) { return (campaign[k] || undefined) === (h.c[k] || undefined); });
+      if (sessionEmpty || sameAsHandoff) handoffTs = h.t;
+      if (sessionEmpty) campaign = Object.assign({}, h.c);
     } else if (h) {
       localStorage.removeItem(HANDOFF);
     }

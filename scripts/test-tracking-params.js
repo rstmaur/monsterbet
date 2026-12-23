@@ -1,0 +1,606 @@
+#!/usr/bin/env node
+/* Campaign-parameter checks for the three copies of the tracking logic:
+   index.html (inline), js/whop-cta.js and b/js/variant-b.js.
+
+   Why this exists next to test-tracking-browser.js: that one needs Chrome and
+   puppeteer-core, so it cannot run on a machine or a runner without them, and a
+   tracking regression then ships unchallenged. This file needs neither. It loads
+   each real file — not a copy of its logic, which would drift away from what we
+   ship — inside a minimal DOM and reads what GA4 would receive. Off the
+   production hostnames the scripts never load gtag.js and never send; they push
+   to window.mbAnalyticsDebug instead, and that is the probe used here.
+
+   Run: node scripts/test-tracking-params.js        (from the repo root)
+*/
+'use strict';
+var fs = require('fs');
+var path = require('path');
+
+var root = path.join(__dirname, '..');
+var CHECKOUT = 'https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic';
+var BASE = 'https://preview.monsterbet.test/';
+
+/* ---------------------------------------------------------------- harness */
+function store() {
+  var m = {};
+  return {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+    setItem: function (k, v) { m[k] = String(v); },
+    removeItem: function (k) { delete m[k]; }
+  };
+}
+
+function brokenStore() {
+  return {
+    getItem: function () { throw new Error('SecurityError'); },
+    setItem: function () { throw new Error('SecurityError'); },
+    removeItem: function () {}
+  };
+}
+
+/* A CTA link reduced to what the scripts touch. index.html and js/whop-cta.js
+   select a[data-product]; b/js/variant-b.js selects a[data-plan-id]; the stub
+   carries both so one suite covers all three. */
+function link(href) {
+  var a = {
+    href: href,
+    dataset: {
+      product: 'monstergpt_weekly',
+      planId: 'plan_W6g9YbKpUMMMA',
+      billingPeriod: 'weekly',
+      price: '27'
+    },
+    textContent: 'Get MonsterGPT',
+    _handlers: [],
+    closest: function () { return null; },
+    addEventListener: function (type, fn) { a._handlers.push(fn); },
+    click: function () { a._handlers.forEach(function (fn) { fn(); }); }
+  };
+  return a;
+}
+
+function run(opts) {
+  var u = new URL(opts.url);
+  var win = {
+    performance: opts.navType ? {
+      getEntriesByType: function (kind) {
+        return kind === 'navigation' ? [{ type: opts.navType }] : [];
+      }
+    } : undefined,
+    location: { search: u.search, hostname: u.hostname, pathname: u.pathname, href: u.href },
+    dataLayer: undefined,
+    gtag: undefined,
+    mbAnalyticsDebug: undefined
+  };
+  var links = opts.links || [];
+  var doc = {
+    referrer: opts.referrer || '',
+    head: { appendChild: function () {} },
+    createElement: function () { return {}; },
+    getElementById: function () { return null; },
+    addEventListener: function () {},
+    querySelectorAll: function (sel) {
+      return (sel.indexOf('data-product') !== -1 || sel.indexOf('data-plan-id') !== -1)
+        ? links : [];
+    }
+  };
+  /* index.html and b/js/variant-b.js read a bare `location`; js/whop-cta.js reads
+     window.location. Both forms are supplied. */
+  var fn = new Function(
+    'window', 'document', 'location', 'sessionStorage', 'localStorage',
+    'URL', 'URLSearchParams', 'Date',
+    opts.source
+  );
+  var Clock = opts.now !== undefined ? { now: function () { return opts.now; } } : Date;
+  fn(win, doc, win.location, opts.session || store(), opts.local || store(),
+     URL, URLSearchParams, Clock);
+  return { window: win, session: opts.session, local: opts.local, links: links };
+}
+
+function sourceOf(file) {
+  var src = fs.readFileSync(path.join(root, file), 'utf8');
+  if (!/\.html?$/.test(file)) return src;
+  var blocks = src.match(/<script>([\s\S]*?)<\/script>/g) || [];
+  if (!blocks.length) throw new Error('no inline script in ' + file);
+  /* The analytics block is the last inline script on the page. */
+  return blocks[blocks.length - 1].replace(/^<script>/, '').replace(/<\/script>$/, '');
+}
+
+/* ---------------------------------------------------------------- the checks */
+function checkFile(file, assert) {
+  var source = sourceOf(file);
+  var fresh = function (o) { o = o || {}; o.source = source; return run(o); };
+
+  /* 1. utm_id arrives on the URL: read, stored, forwarded, reported. */
+  var a1 = link(CHECKOUT);
+  var sess1 = store();
+  var loc1 = store();
+  var r1 = fresh({
+    url: BASE + '?utm_id=MBPO-US-S1&utm_source=facebook&utm_medium=paid_social'
+       + '&utm_campaign=mb_playoffs&utm_content=s1_tabs&ad_id=123',
+    links: [a1], session: sess1, local: loc1
+  });
+  assert('utm_id reaches the Whop link',
+    new URL(a1.href).searchParams.get('utm_id') === 'MBPO-US-S1', a1.href);
+  assert('utm_id is stored for the visit',
+    JSON.parse(sess1.getItem('mb_campaign') || '{}').utm_id === 'MBPO-US-S1');
+  assert('utm_id is stored in the cross-browser relay',
+    (JSON.parse(loc1.getItem('mb_campaign_handoff') || '{}').c || {}).utm_id === 'MBPO-US-S1');
+  a1.click();
+  var e1 = (r1.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+  assert('whop_cta_click is emitted', !!e1);
+  assert('whop_cta_click carries utm_id', !!e1 && e1[1].utm_id === 'MBPO-US-S1', e1 && e1[1].utm_id);
+
+  /* 2. No utm_id on the URL: "(not set)", never an invented value. */
+  var a2 = link(CHECKOUT);
+  var r2 = fresh({ url: BASE + '?utm_source=facebook&utm_campaign=mb_playoffs', links: [a2] });
+  a2.click();
+  var e2 = (r2.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+  assert('absent utm_id reports "(not set)"', !!e2 && e2[1].utm_id === '(not set)', e2 && e2[1].utm_id);
+  assert('absent utm_id is not added to the Whop link',
+    new URL(a2.href).searchParams.get('utm_id') === null);
+
+  /* 3. The defect that mattered: a URL carrying only an ancillary key used to
+        erase everything collected on landing. The tool-page links do exactly that. */
+  var sess3 = store();
+  sess3.setItem('mb_campaign', JSON.stringify({
+    utm_id: 'MBPO-US-S1', utm_source: 'facebook', utm_medium: 'paid_social',
+    utm_campaign: 'mb_playoffs', utm_content: 's1_tabs'
+  }));
+  var a3 = link(CHECKOUT);
+  fresh({ url: BASE + 'edge-calculator/?ad_id=999', session: sess3, links: [a3] });
+  var kept = JSON.parse(sess3.getItem('mb_campaign') || '{}');
+  assert('ad_id alone completes instead of erasing',
+    kept.utm_id === 'MBPO-US-S1' && kept.utm_campaign === 'mb_playoffs', JSON.stringify(kept));
+  assert('ad_id alone is still recorded', kept.ad_id === '999');
+
+  /* 4. A new campaign touch replaces; it does not blend with the previous one. */
+  var sess4 = store();
+  sess4.setItem('mb_campaign', JSON.stringify({
+    utm_id: 'OLD', utm_source: 'facebook', utm_campaign: 'mgpt_static_test', utm_content: 'homework'
+  }));
+  fresh({ url: BASE + '?utm_id=NEW&utm_source=facebook&utm_campaign=mb_playoffs', session: sess4 });
+  var kept4 = JSON.parse(sess4.getItem('mb_campaign') || '{}');
+  assert('a new campaign touch replaces the old one',
+    kept4.utm_id === 'NEW' && kept4.utm_campaign === 'mb_playoffs', JSON.stringify(kept4));
+  assert('no residue of the previous campaign', kept4.utm_content === undefined, JSON.stringify(kept4));
+
+  /* 5. Meta's in-app browser hands off to the system browser: sessionStorage is
+        empty there, the relay is fresh. */
+  var loc5 = store();
+  loc5.setItem('mb_campaign_handoff', JSON.stringify({
+    t: Date.now() - 60 * 1000,
+    c: { utm_id: 'MBPO-US-S1', utm_source: 'facebook', utm_campaign: 'mb_playoffs' }
+  }));
+  var a5 = link(CHECKOUT);
+  fresh({ url: BASE, local: loc5, links: [a5] });
+  assert('a fresh relay rehydrates the campaign',
+    new URL(a5.href).searchParams.get('utm_id') === 'MBPO-US-S1', a5.href);
+
+  /* 6. A stale relay must not attach a visit to a finished campaign. */
+  var loc6 = store();
+  loc6.setItem('mb_campaign_handoff', JSON.stringify({
+    t: Date.now() - 31 * 60 * 1000,
+    c: { utm_id: 'OLD', utm_source: 'facebook', utm_campaign: 'mgpt_static_test' }
+  }));
+  var a6 = link(CHECKOUT);
+  var r6 = fresh({ url: BASE, local: loc6, links: [a6] });
+  assert('a stale relay is ignored',
+    new URL(a6.href).searchParams.get('utm_id') === null, a6.href);
+  a6.click();
+  var e6 = (r6.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+  assert('a stale relay reports (not set) / (direct)',
+    !!e6 && e6[1].utm_id === '(not set)' && e6[1].utm_source === '(direct)',
+    e6 && e6[1].utm_id + ' / ' + e6[1].utm_source);
+
+  /* 7. Private browsing: storage throws. Nothing may escape. */
+  var threw = null;
+  var a7 = link(CHECKOUT);
+  try {
+    fresh({
+      url: BASE + '?utm_id=MBPO-US-S1&utm_source=facebook',
+      session: brokenStore(), local: brokenStore(), links: [a7]
+    });
+  } catch (err) { threw = err; }
+  assert('broken storage throws nothing', threw === null, threw && threw.message);
+  assert('broken storage still passes utm_id through the URL',
+    new URL(a7.href).searchParams.get('utm_id') === 'MBPO-US-S1', a7.href);
+
+  /* 8. Oversized value is capped like every other key. */
+  var a8 = link(CHECKOUT);
+  fresh({ url: BASE + '?utm_id=' + new Array(251).join('x') + '&utm_source=facebook', links: [a8] });
+  assert('utm_id is capped at 100 characters',
+    (new URL(a8.href).searchParams.get('utm_id') || '').length === 100,
+    String((new URL(a8.href).searchParams.get('utm_id') || '').length));
+
+  /* 9. Everything the paid funnel depends on reaches the checkout link together,
+        and the affiliate reference survives untouched — it is what carries the
+        commission, and no campaign parameter may displace or duplicate it. */
+  var a9 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?utm_id=MBPO-US-S1&utm_source=facebook&utm_medium=paid_social'
+       + '&utm_campaign=mb_playoffs_us&utm_content=s1_tabs&utm_term=nfl+research&ad_id=120999',
+    links: [a9]
+  });
+  var q9 = new URL(a9.href).searchParams;
+  var want = {
+    utm_id: 'MBPO-US-S1', utm_source: 'facebook', utm_medium: 'paid_social',
+    utm_campaign: 'mb_playoffs_us', utm_content: 's1_tabs', utm_term: 'nfl research',
+    ad_id: '120999'
+  };
+  var missing = Object.keys(want).filter(function (k) { return q9.get(k) !== want[k]; });
+  assert('five UTMs, utm_id and ad_id all reach the Whop link', missing.length === 0, missing.join(', '));
+  assert('a=xentraffic is preserved', q9.get('a') === 'xentraffic', a9.href);
+  assert('a=xentraffic is not duplicated', (a9.href.match(/[?&]a=/g) || []).length === 1, a9.href);
+  assert('the plan path is untouched',
+    new URL(a9.href).pathname === '/checkout/plan_W6g9YbKpUMMMA/', new URL(a9.href).pathname);
+
+  /* 10. With no campaign at all, the affiliate reference still survives. */
+  var a10 = link(CHECKOUT);
+  fresh({ url: BASE, links: [a10] });
+  assert('a=xentraffic survives with no campaign parameters',
+    new URL(a10.href).searchParams.get('a') === 'xentraffic', a10.href);
+
+  /* 11. A landing URL carrying its own `a=` must not divert the commission:
+         `a` is not a campaign key and is never copied from the page URL. */
+  var a11 = link(CHECKOUT);
+  fresh({ url: BASE + '?a=someone-else&utm_source=facebook', links: [a11] });
+  assert('a= on the landing URL cannot divert the commission',
+    new URL(a11.href).searchParams.get('a') === 'xentraffic', a11.href);
+
+  /* 12. GA4 receives all seven, not just the link. */
+  var a12 = link(CHECKOUT);
+  var r12 = fresh({
+    url: BASE + '?utm_id=MBPO-CA-V2&utm_source=facebook&utm_medium=paid_social'
+       + '&utm_campaign=mb_playoffs_ca&utm_content=v2_linemove&utm_term=line+movement&ad_id=120888',
+    links: [a12]
+  });
+  a12.click();
+  var e12 = (r12.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+  var want12 = {
+    utm_id: 'MBPO-CA-V2', utm_source: 'facebook', utm_medium: 'paid_social',
+    utm_campaign: 'mb_playoffs_ca', utm_content: 'v2_linemove', utm_term: 'line movement',
+    ad_id: '120888'
+  };
+  var wrong = !e12 ? ['event missing']
+    : Object.keys(want12).filter(function (k) { return e12[1][k] !== want12[k]; });
+  assert('whop_cta_click carries five UTMs, utm_id and ad_id', wrong.length === 0, wrong.join(', '));
+  assert('whop_cta_click carries billing_period',
+    !!e12 && e12[1].billing_period === 'weekly', e12 && e12[1].billing_period);
+
+  /* 13. Regression: fixed 30-min handoff TTL. A direct visit at +29 min in a new
+         session may still inherit the initial campaign, but MUST NOT reset the
+         localStorage timestamp so that a later new-session direct visit at +55 min
+         inherits it. */
+  var T0 = 1797868800000; /* 2026-12-21T16:00:00Z */
+  var MIN = 60 * 1000;
+  var loc13 = store();
+  var a13_0 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?utm_id=MBPO-US-S1&utm_source=facebook&utm_medium=paid_social'
+       + '&utm_campaign=mb_playoffs_us&utm_content=s1_tabs&utm_term=nfl&ad_id=120777',
+    session: store(), local: loc13, links: [a13_0], now: T0
+  });
+  var a13_29 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc13, links: [a13_29], now: T0 + 29 * MIN
+  });
+  var h29 = JSON.parse(loc13.getItem('mb_campaign_handoff') || 'null');
+  assert('direct visit at +29 min still inherits initial campaign',
+    new URL(a13_29.href).searchParams.get('utm_id') === 'MBPO-US-S1', a13_29.href);
+  assert('direct visit at +29 min does not refresh handoff timestamp',
+    !!h29 && h29.t === T0, h29 && String(h29.t - T0));
+
+  var a13_55 = link(CHECKOUT);
+  var r13_55 = fresh({
+    url: BASE,
+    session: store(), local: loc13, links: [a13_55], now: T0 + 55 * MIN
+  });
+  assert('new session direct visit at +55 min does not inherit expired campaign',
+    new URL(a13_55.href).searchParams.get('utm_id') === null
+    && new URL(a13_55.href).searchParams.get('utm_source') === null, a13_55.href);
+  assert('a=xentraffic still preserved after handoff expires at +55 min',
+    new URL(a13_55.href).searchParams.get('a') === 'xentraffic', a13_55.href);
+  a13_55.click();
+  var e13_55 = (r13_55.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+  assert('GA4 payload at +55 min reports (not set) / (direct)',
+    !!e13_55 && e13_55[1].utm_id === '(not set)' && e13_55[1].utm_source === '(direct)',
+    e13_55 && e13_55[1].utm_id + ' / ' + e13_55[1].utm_source);
+
+  /* 14. Regression: ad_id alone at +29 min must not extend the handoff TTL either. */
+  var loc14 = store();
+  fresh({
+    url: BASE + '?utm_id=MBPO-US-S1&utm_source=facebook&utm_campaign=mb_playoffs_us',
+    session: store(), local: loc14, links: [link(CHECKOUT)], now: T0
+  });
+  var a14_29 = link(CHECKOUT);
+  fresh({
+    url: BASE + 'edge-calculator/?ad_id=999',
+    session: store(), local: loc14, links: [a14_29], now: T0 + 29 * MIN
+  });
+  var h14_29 = JSON.parse(loc14.getItem('mb_campaign_handoff') || 'null');
+  assert('ad_id alone at +29 min keeps UTMs and does not refresh handoff timestamp',
+    !!h14_29 && h14_29.t === T0 && h14_29.c.utm_id === 'MBPO-US-S1' && h14_29.c.ad_id === '999',
+    JSON.stringify(h14_29));
+  var a14_55 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc14, links: [a14_55], now: T0 + 55 * MIN
+  });
+  assert('after ad_id at +29 min, new session at +55 min is still expired',
+    new URL(a14_55.href).searchParams.get('utm_id') === null, a14_55.href);
+
+  /* 16. Regression reported by Remi:
+         T+0 arrival with utm_id=OLD&utm_source=facebook,
+         T+31 same session navigates with ad_id=999 only,
+         T+55 new direct session.
+         The current session at T+31 must keep OLD + facebook + ad_id=999,
+         but ad_id alone must not resurrect the expired localStorage handoff. */
+  var loc16 = store();
+  var sess16 = store();
+  fresh({
+    url: BASE + '?utm_id=OLD&utm_source=facebook',
+    session: sess16, local: loc16, links: [link(CHECKOUT)], now: T0
+  });
+  var a16_31 = link(CHECKOUT);
+  fresh({
+    url: BASE + 'edge-calculator/?ad_id=999',
+    session: sess16, local: loc16, links: [a16_31], now: T0 + 31 * MIN
+  });
+  var q16_31 = new URL(a16_31.href).searchParams;
+  assert('T+31 same session with ad_id only keeps current-session attribution',
+    q16_31.get('utm_id') === 'OLD' && q16_31.get('utm_source') === 'facebook' && q16_31.get('ad_id') === '999',
+    a16_31.href);
+  assert('T+31 same session with ad_id only keeps a=xentraffic',
+    q16_31.get('a') === 'xentraffic', a16_31.href);
+  var sessKept16 = JSON.parse(sess16.getItem('mb_campaign') || '{}');
+  assert('T+31 sessionStorage keeps OLD, facebook and ad_id=999',
+    sessKept16.utm_id === 'OLD' && sessKept16.utm_source === 'facebook' && sessKept16.ad_id === '999',
+    JSON.stringify(sessKept16));
+  assert('T+31 ad_id alone does not resurrect the expired handoff',
+    loc16.getItem('mb_campaign_handoff') === null, String(loc16.getItem('mb_campaign_handoff')));
+
+  var a16_55 = link(CHECKOUT);
+  var r16_55 = fresh({
+    url: BASE,
+    session: store(), local: loc16, links: [a16_55], now: T0 + 55 * MIN
+  });
+  var q16_55 = new URL(a16_55.href).searchParams;
+  assert('T+55 new direct session does not receive the expired campaign',
+    q16_55.get('utm_id') === null && q16_55.get('utm_source') === null && q16_55.get('ad_id') === null,
+    a16_55.href);
+  assert('T+55 new direct session still keeps a=xentraffic',
+    q16_55.get('a') === 'xentraffic', a16_55.href);
+  a16_55.click();
+  var e16_55 = (r16_55.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+  assert('T+55 GA4 payload reports (not set) / (direct)',
+    !!e16_55 && e16_55[1].utm_id === '(not set)' && e16_55[1].utm_source === '(direct)',
+    e16_55 && e16_55[1].utm_id + ' / ' + e16_55[1].utm_source);
+
+  /* 17. A fresh campaign touch at T+31 in the same session starts a new 30-min window. */
+  var loc17 = store();
+  var sess17 = store();
+  fresh({
+    url: BASE + '?utm_id=OLD&utm_source=facebook',
+    session: sess17, local: loc17, links: [link(CHECKOUT)], now: T0
+  });
+  var a17_31 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?utm_id=NEW&utm_source=google',
+    session: sess17, local: loc17, links: [a17_31], now: T0 + 31 * MIN
+  });
+  var h17 = JSON.parse(loc17.getItem('mb_campaign_handoff') || 'null');
+  assert('fresh campaign at T+31 replaces the session and starts a new handoff',
+    new URL(a17_31.href).searchParams.get('utm_id') === 'NEW'
+    && new URL(a17_31.href).searchParams.get('utm_source') === 'google'
+    && !!h17 && h17.t === T0 + 31 * MIN && h17.c.utm_id === 'NEW',
+    JSON.stringify(h17));
+  var a17_55 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc17, links: [a17_55], now: T0 + 55 * MIN
+  });
+  assert('new session at T+55 inherits the fresh T+31 campaign, not OLD',
+    new URL(a17_55.href).searchParams.get('utm_id') === 'NEW'
+    && new URL(a17_55.href).searchParams.get('utm_source') === 'google',
+    a17_55.href);
+
+  /* 18. Direct arrival with ad_id only and no prior campaign must not revive an expired handoff. */
+  var loc18 = store();
+  loc18.setItem('mb_campaign_handoff', JSON.stringify({
+    t: T0,
+    c: { utm_id: 'OLD', utm_source: 'facebook' }
+  }));
+  var a18 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?ad_id=999',
+    session: store(), local: loc18, links: [a18], now: T0 + 31 * MIN
+  });
+  var q18 = new URL(a18.href).searchParams;
+  assert('ad_id-only arrival after expiry does not revive OLD',
+    q18.get('utm_id') === null && q18.get('utm_source') === null && q18.get('ad_id') === '999',
+    a18.href);
+  assert('ad_id-only arrival after expiry does not rewrite the handoff',
+    loc18.getItem('mb_campaign_handoff') === null, String(loc18.getItem('mb_campaign_handoff')));
+  assert('ad_id-only arrival keeps a=xentraffic', q18.get('a') === 'xentraffic', a18.href);
+
+  /* 19. Multi-tab regression:
+         tab A at t0 with CAMP_A; tab B at +27 min with CAMP_B (relay becomes B, t=t0+27);
+         tab A at +31 min navigates with ad_id=999 only; a new direct tab at +35 min.
+         A keeps its own session campaign, must not inherit B's timestamp and must not
+         overwrite B's relay; the +35 min direct tab must receive B, not A. */
+  var loc19 = store();
+  var sessA19 = store();
+  var sessB19 = store();
+  var a19_A0 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?utm_id=CAMP_A&utm_source=facebook&utm_campaign=camp_a',
+    session: sessA19, local: loc19, links: [a19_A0], now: T0
+  });
+  fresh({
+    url: BASE + '?utm_id=CAMP_B&utm_source=facebook&utm_campaign=camp_b',
+    session: sessB19, local: loc19, links: [link(CHECKOUT)], now: T0 + 27 * MIN
+  });
+  var relayB19 = loc19.getItem('mb_campaign_handoff');
+  var hB19 = JSON.parse(relayB19 || 'null');
+  assert('multi-tab: tab B at +27 min writes relay CAMP_B with t=t0+27',
+    !!hB19 && hB19.t === T0 + 27 * MIN && hB19.c.utm_id === 'CAMP_B', relayB19);
+  var a19_A31 = link(CHECKOUT);
+  fresh({
+    url: BASE + '?ad_id=999',
+    session: sessA19, local: loc19, links: [a19_A31], now: T0 + 31 * MIN
+  });
+  var q19 = new URL(a19_A31.href).searchParams;
+  assert('multi-tab: tab A at +31 min ad_id-only keeps CAMP_A + ad_id 999 and a=xentraffic',
+    q19.get('utm_id') === 'CAMP_A' && q19.get('utm_campaign') === 'camp_a' && q19.get('ad_id') === '999' && q19.get('a') === 'xentraffic',
+    a19_A31.href);
+  assert('multi-tab: tab A at +31 min does not overwrite B relay (still CAMP_B, t=t0+27)',
+    loc19.getItem('mb_campaign_handoff') === relayB19,
+    'expected ' + relayB19 + ' got ' + loc19.getItem('mb_campaign_handoff'));
+  var a19_C35 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc19, links: [a19_C35], now: T0 + 35 * MIN
+  });
+  var q19c = new URL(a19_C35.href).searchParams;
+  var h19c = JSON.parse(loc19.getItem('mb_campaign_handoff') || 'null');
+  assert('multi-tab: new direct tab at +35 min receives CAMP_B intact, not A',
+    q19c.get('utm_id') === 'CAMP_B' && q19c.get('utm_campaign') === 'camp_b' && q19c.get('ad_id') === null
+    && !!h19c && h19c.t === T0 + 27 * MIN && h19c.c.utm_id === 'CAMP_B',
+    a19_C35.href + ' / ' + JSON.stringify(h19c));
+  var a19_C58 = link(CHECKOUT);
+  fresh({
+    url: BASE,
+    session: store(), local: loc19, links: [a19_C58], now: T0 + 58 * MIN
+  });
+  assert('multi-tab: new direct tab at +58 min (31 min after B) finds B expired',
+    new URL(a19_C58.href).searchParams.get('utm_id') === null && loc19.getItem('mb_campaign_handoff') === null,
+    a19_C58.href);
+
+  /* 20. Same tab, same campaign: ad_id alone still updates its own relay and keeps the original timestamp. */
+  var loc20 = store();
+  var sess20 = store();
+  fresh({
+    url: BASE + '?utm_id=CAMP_A&utm_source=facebook&utm_campaign=camp_a',
+    session: sess20, local: loc20, links: [link(CHECKOUT)], now: T0
+  });
+  fresh({
+    url: BASE + '?ad_id=999',
+    session: sess20, local: loc20, links: [link(CHECKOUT)], now: T0 + 5 * MIN
+  });
+  var h20 = JSON.parse(loc20.getItem('mb_campaign_handoff') || 'null');
+  assert('same-campaign ad_id at +5 min updates own relay ad_id and keeps t=t0',
+    !!h20 && h20.t === T0 && h20.c.utm_id === 'CAMP_A' && h20.c.ad_id === '999', JSON.stringify(h20));
+
+  /* 21. Multi-tab across pages: tab A session on the homepage script is not visible here, but a
+         tab whose session holds all five UTMs + utm_id + ad_id must keep them when another tab
+         replaced the relay, and ad_id alone must not erase the five UTMs. */
+  var loc21 = store();
+  var sess21 = store();
+  var FIVE = '?utm_id=CAMP_A&utm_source=facebook&utm_medium=paid_social&utm_campaign=camp_a&utm_content=c1&utm_term=nfl&ad_id=111';
+  fresh({ url: BASE + FIVE, session: sess21, local: loc21, links: [link(CHECKOUT)], now: T0 });
+  fresh({
+    url: BASE + '?utm_id=CAMP_B&utm_source=facebook&utm_medium=paid_social&utm_campaign=camp_b&utm_content=c2&utm_term=edge&ad_id=222',
+    session: store(), local: loc21, links: [link(CHECKOUT)], now: T0 + 27 * MIN
+  });
+  var relayB21 = loc21.getItem('mb_campaign_handoff');
+  var a21 = link(CHECKOUT);
+  fresh({ url: BASE + '?ad_id=999', session: sess21, local: loc21, links: [a21], now: T0 + 31 * MIN });
+  var q21 = new URL(a21.href).searchParams;
+  assert('multi-tab: five UTMs + utm_id kept in tab A, ad_id updated to 999',
+    q21.get('utm_id') === 'CAMP_A' && q21.get('utm_source') === 'facebook' && q21.get('utm_medium') === 'paid_social'
+    && q21.get('utm_campaign') === 'camp_a' && q21.get('utm_content') === 'c1' && q21.get('utm_term') === 'nfl'
+    && q21.get('ad_id') === '999' && q21.get('a') === 'xentraffic', a21.href);
+  assert('multi-tab: relay B with five UTMs left untouched by tab A',
+    loc21.getItem('mb_campaign_handoff') === relayB21,
+    'expected ' + relayB21 + ' got ' + loc21.getItem('mb_campaign_handoff'));
+  var a21c = link(CHECKOUT);
+  fresh({ url: BASE, session: store(), local: loc21, links: [a21c], now: T0 + 35 * MIN });
+  var q21c = new URL(a21c.href).searchParams;
+  assert('multi-tab: new direct tab at +35 min receives B with its five UTMs and ad_id 222',
+    q21c.get('utm_id') === 'CAMP_B' && q21c.get('utm_content') === 'c2' && q21c.get('utm_term') === 'edge' && q21c.get('ad_id') === '222',
+    a21c.href);
+
+  /* Replaying an existing entry is not a new ad click. The URL still has its UTMs. */
+  ['reload', 'back_forward'].forEach(function (navType) {
+    var local = store(), tabA = store();
+    function visit(session, query, minute, type) {
+      var cta = link(CHECKOUT);
+      fresh({ url: BASE + query, session: session, local: local, links: [cta],
+        now: T0 + minute * MIN, navType: type || 'navigate' });
+      return new URL(cta.href).searchParams;
+    }
+    visit(tabA, FIVE, 0);
+    visit(store(), '?utm_id=CAMP_B&utm_campaign=camp_b&ad_id=222', 27);
+    var relay = local.getItem('mb_campaign_handoff');
+    var own = visit(tabA, FIVE, 31, navType);
+    assert(navType + ': A retains its own CTA', own.get('utm_id') === 'CAMP_A'
+      && own.get('ad_id') === '111' && own.get('a') === 'xentraffic');
+    assert(navType + ': shared relay still B at +27', local.getItem('mb_campaign_handoff') === relay);
+    var direct = visit(store(), '', 35);
+    assert(navType + ': direct +35 receives B', direct.get('utm_id') === 'CAMP_B'
+      && direct.get('ad_id') === '222' && direct.get('a') === 'xentraffic', direct.toString());
+    var expired = visit(store(), '', 57);
+    assert(navType + ': B expires at +57', !expired.has('utm_id') && !expired.has('ad_id')
+      && expired.get('a') === 'xentraffic' && !local.getItem('mb_campaign_handoff'));
+    visit(tabA, FIVE, 58, navType);
+    assert(navType + ': no resurrection', !local.getItem('mb_campaign_handoff'));
+    visit(tabA, FIVE, 60, 'navigate');
+    var reentry = visit(store(), '', 89);
+    assert(navType + ': new click to same URL opens a new window', reentry.get('utm_id') === 'CAMP_A'
+      && reentry.get('ad_id') === '111' && reentry.get('utm_term') === 'nfl');
+    visit(tabA, FIVE, 89, navType);
+    assert(navType + ': replay at +29 cannot extend lifetime', !visit(store(), '', 90).has('utm_id'));
+  });
+
+  /* 15. Tool-page and Variant B Whop events carry plan_id, landing_variant and price. */
+  if (file === 'js/whop-cta.js' || file === 'b/js/variant-b.js') {
+    var a15 = link('https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic');
+    a15.dataset = { product: 'arbitrage_pro_weekly', planId: 'plan_doi8pWTmGnEFr', billingPeriod: 'weekly', price: '34', currency: 'USD' };
+    var r15 = fresh({
+      url: BASE + 'edge-calculator/?utm_id=MBPO-US-01&utm_source=facebook&utm_campaign=mb_playoffs_us&ad_id=555',
+      links: [a15]
+    });
+    a15.click();
+    var e15 = (r15.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+    assert('whop_cta_click carries plan_id', !!e15 && e15[1].plan_id === 'plan_doi8pWTmGnEFr', e15 && e15[1].plan_id);
+    assert('whop_cta_click carries numeric price', !!e15 && e15[1].price === 34, e15 && String(e15[1].price));
+    var expectedVariant = file === 'b/js/variant-b.js' ? 'variant_b' : 'tool_edge_calculator';
+    assert('whop_cta_click carries landing_variant', !!e15 && e15[1].landing_variant === expectedVariant, e15 && e15[1].landing_variant);
+  }
+  if (file === 'js/whop-cta.js') {
+    /* Fallback extraction when data-plan-id / data-price are omitted on a tool link. */
+    var a16 = link('https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic');
+    a16.dataset = { product: 'arbitrage_pro_weekly' };
+    var r16 = fresh({
+      url: BASE + 'verify-an-edge/?utm_id=MBPO-CA-01&utm_source=facebook&utm_campaign=mb_playoffs_ca&ad_id=777',
+      links: [a16]
+    });
+    a16.click();
+    var e16 = (r16.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
+    assert('tool fallback derives plan_id from Whop URL', !!e16 && e16[1].plan_id === 'plan_doi8pWTmGnEFr', e16 && e16[1].plan_id);
+    assert('tool fallback derives numeric price from plan map', !!e16 && e16[1].price === 34, e16 && String(e16[1].price));
+    assert('tool fallback resolves verify-an-edge landing_variant', !!e16 && e16[1].landing_variant === 'tool_verify_an_edge', e16 && e16[1].landing_variant);
+  }
+}
+
+/* ---------------------------------------------------------------- main */
+var FILES = ['index.html', 'js/whop-cta.js', 'b/js/variant-b.js'];
+var failed = 0;
+var passed = 0;
+
+FILES.forEach(function (file) {
+  console.log('\n' + file);
+  checkFile(file, function (name, cond, detail) {
+    if (cond) { passed += 1; console.log('  ok  ' + name); }
+    else { failed += 1; console.log('  FAIL  ' + name + (detail ? ' — ' + detail : '')); }
+  });
+});
+
+console.log('\n' + passed + ' passed, ' + failed + ' failed, across ' + FILES.length + ' copies');
+if (failed) {
+  console.log('The same logic lives in all three files; a failure in one is a drift between them.');
+  process.exit(1);
+}
+process.exit(0);

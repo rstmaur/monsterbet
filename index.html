@@ -746,13 +746,27 @@ html{scroll-padding-top:85px}
   'use strict';
   var GA='G-5VBBKZWLYL', host=location.hostname, production=host==='monsterbet.ai'||host==='www.monsterbet.ai', enabled=production&&/^G-[A-Z0-9]+$/i.test(GA), query=new URLSearchParams(location.search), ref='(direct)';
   try{if(document.referrer)ref=new URL(document.referrer).origin}catch(e){}
-  var campaignKeys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'], linkKeys=campaignKeys.concat(['ad_id']), STORE='mb_campaign', campaign={}, fromUrl={};
+  var campaignKeys=['utm_id','utm_source','utm_medium','utm_campaign','utm_content','utm_term'], linkKeys=campaignKeys.concat(['ad_id']), STORE='mb_campaign', HANDOFF='mb_campaign_handoff', HANDOFF_MAX_AGE=1800000, campaign={}, fromUrl={};
   /* Real GA4 only on the production hosts; local copies and tests log to window.mbAnalyticsDebug and send nothing. */
   /* Keep the ad's UTMs for the visit, so tool pages opened from here still pass them to Whop (js/whop-cta.js reads the same key). */
   try{campaign=JSON.parse(sessionStorage.getItem(STORE)||'{}')||{}}catch(e){campaign={}}
-  campaignKeys.concat(['ad_id']).forEach(function(k){var v=query.get(k);if(v)fromUrl[k]=v.slice(0,100)});
-  if(Object.keys(fromUrl).length){campaign=fromUrl;try{sessionStorage.setItem(STORE,JSON.stringify(campaign))}catch(e){}}
-  var context={page_path:location.pathname,utm_source:campaign.utm_source||'(direct)',utm_medium:campaign.utm_medium||'(none)',utm_campaign:campaign.utm_campaign||'(not set)',utm_content:campaign.utm_content||'(not set)',utm_term:campaign.utm_term||'(not set)',ad_id:campaign.ad_id||'(not set)',referrer:ref};
+  linkKeys.forEach(function(k){var v=query.get(k);if(v)fromUrl[k]=v.slice(0,100)});
+  /* Meta ouvre la page dans son navigateur in-app, puis la caisse Whop part souvent dans le navigateur systeme :
+     sessionStorage ne traverse pas ce saut. Ce relais localStorage, borne a 30 min a compter de la capture initiale,
+     le traverse — sans jamais prolonger la fenetre lors d une visite directe. */
+  var handoffTs=null;
+  try{var h=JSON.parse(localStorage.getItem(HANDOFF)||'null');if(h&&h.t&&(Date.now()-h.t)<HANDOFF_MAX_AGE&&h.c){/* Multi-onglets : ne reprendre l horodatage du relais que si la session de cet onglet est vide ou porte la meme campagne que le relais. */var sessionEmpty=!Object.keys(campaign).length;var sameAsHandoff=linkKeys.every(function(k){return (campaign[k]||undefined)===(h.c[k]||undefined)});if(sessionEmpty||sameAsHandoff)handoffTs=h.t;if(sessionEmpty)campaign=Object.assign({},h.c)}else if(h){localStorage.removeItem(HANDOFF)}}catch(e){}
+  /* Un nouveau contact de campagne (utm_id, utm_campaign ou utm_source) remplace ; une URL qui ne porte qu une
+     cle annexe (ad_id seul) COMPLETE au lieu d effacer le reste — c etait le second defaut. */
+  var hasUrl=Object.keys(fromUrl).length>0, nouveauContact=false;
+  if(hasUrl){nouveauContact=('utm_id' in fromUrl)||('utm_campaign' in fromUrl)||('utm_source' in fromUrl);campaign=nouveauContact?fromUrl:Object.assign({},campaign,fromUrl)}
+  if(Object.keys(campaign).length){try{sessionStorage.setItem(STORE,JSON.stringify(campaign))}catch(e){}
+    /* Une URL rejouée ne doit ni remplacer ni prolonger le relais partagé. */
+    var perf = window.performance;
+    var nav = perf && perf.getEntriesByType && perf.getEntriesByType('navigation')[0];
+    var replay = nav && (nav.type === 'reload' || nav.type === 'back_forward');
+    if (hasUrl && !replay) {if(nouveauContact){try{localStorage.setItem(HANDOFF,JSON.stringify({t:Date.now(),c:campaign}))}catch(e){}}else if(handoffTs){try{localStorage.setItem(HANDOFF,JSON.stringify({t:handoffTs,c:campaign}))}catch(e){}}}}
+  var context={page_path:location.pathname,utm_id:campaign.utm_id||'(not set)',utm_source:campaign.utm_source||'(direct)',utm_medium:campaign.utm_medium||'(none)',utm_campaign:campaign.utm_campaign||'(not set)',utm_content:campaign.utm_content||'(not set)',utm_term:campaign.utm_term||'(not set)',ad_id:campaign.ad_id||'(not set)',referrer:ref};
   if(enabled){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA);var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA);document.head.appendChild(s)}
   function send(name,params){var payload=Object.assign({},context,params,{transport_type:'beacon'});if(!enabled){(window.mbAnalyticsDebug=window.mbAnalyticsDebug||[]).push([name,payload]);return}if(typeof gtag==='function')gtag('event',name,payload)}
   function label(a){return a.textContent.replace(/\s+/g,' ').trim().slice(0,100)}

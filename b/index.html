@@ -298,6 +298,23 @@ footer p+p{margin-top:8px}
   .hero-grid{grid-template-columns:0.95fr 1.15fr;gap:34px}
   .quick-grid{grid-template-columns:repeat(6,1fr)}
 }
+
+/* Tap-to-enlarge preview */
+.demo-zoom{appearance:none;border:0;padding:0;margin:0;background:transparent;display:block;width:100%;position:relative;cursor:zoom-in;border-radius:12px}
+.demo-zoom:focus-visible{outline:3px solid var(--purple-bright);outline-offset:2px}
+.demo-zoom img{width:100%;height:auto;display:block}
+.demo-zoom-hint{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(10,10,18,0.78);border:1px solid rgba(255,255,255,0.18);padding:4px 9px;border-radius:999px;pointer-events:none}
+.propfirm-note{margin:14px 0 6px;padding:10px 14px;border-radius:12px;border:1px solid rgba(167,139,250,0.35);background:rgba(139,92,246,0.08);color:var(--text-soft);font-size:13.5px}
+.propfirm-note strong{color:#fff}
+.demo-lightbox{position:fixed;inset:0;z-index:1000;background:rgba(3,3,8,0.94);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:56px 8px 16px;overflow:auto;-webkit-overflow-scrolling:touch}
+.demo-lightbox[hidden]{display:none}
+.demo-lightbox img{display:block;width:100%;max-width:1400px;height:auto;margin:auto;border-radius:10px}
+.demo-lightbox.zoomed{align-items:flex-start}
+.demo-lightbox.zoomed img{width:200%;max-width:none;margin:0;cursor:zoom-out}
+.demo-lightbox img{cursor:zoom-in}
+.demo-lightbox-close{position:fixed;top:10px;right:12px;z-index:1001;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(20,20,34,0.95);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.demo-lightbox-cap{color:var(--text-soft);font-size:12.5px;text-align:center;margin:10px 4px 0;max-width:900px}
+body.lightbox-open{overflow:hidden}
 </style>
 </head>
 <body>
@@ -306,7 +323,7 @@ footer p+p{margin-top:8px}
   <div class="wrap nav">
     <a class="brand" href="#hero"><span class="brand-dot"></span>MonsterBet</a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#hero">Live Demo</a>
+      <a href="#hero">Product Preview</a>
       <a href="#pricing">Plans &amp; Pricing</a>
       <a href="#workflow">How It Works</a>
       <a href="#free-tools">Free Tools</a>
@@ -337,49 +354,61 @@ footer p+p{margin-top:8px}
       <!-- Interactive 4-Tab Real Product Demo -->
       <div class="demo-shell" aria-label="Interactive Monster.bet Product Demo">
         <div class="demo-tabs" role="tablist" aria-label="Product screens">
-          <button type="button" class="demo-tab active" role="tab" aria-selected="true" data-demo="monstergpt">MonsterGPT NFL</button>
-          <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="thelab">The Lab</button>
+          <button type="button" class="demo-tab active" role="tab" aria-selected="true" data-demo="thelab">The Lab</button>
+          <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="monstergpt">MonsterGPT NFL</button>
           <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="aipicks">AI Picks</button>
           <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="simulator">3D Simulator</button>
         </div>
         <div class="demo-stage">
-          <div class="demo-panel active" data-demo-panel="monstergpt">
+          <div class="demo-panel active" data-demo-panel="thelab">
             <div class="demo-img-wrap">
-              <img src="img/demo-monstergpt-nfl.png" alt="Real MonsterGPT NFL response comparing Monster probability vs market probability across NFL player props" width="910" height="770">
-            </div>
-            <div class="demo-caption">
-              <span>Ask any NFL matchup or prop question — get model probability vs. market implied odds &amp; reasoning.</span>
-              <span class="tag">LIVE CAPTURE</span>
-            </div>
-          </div>
-
-          <div class="demo-panel" data-demo-panel="thelab">
-            <div class="demo-img-wrap">
+              <button type="button" class="demo-zoom" data-zoom aria-label="Enlarge: Real Monster Lab NFL dashboard showing projected scores, win percentages, spreads and totals">
               <img src="img/demo-the-lab-nfl.png" alt="Real Monster Lab NFL dashboard showing projected scores, win percentages, spreads and totals" width="1200" height="793" loading="lazy">
+              <span class="demo-zoom-hint" aria-hidden="true">Tap to enlarge</span>
+            </button>
             </div>
             <div class="demo-caption">
               <span>Full NFL weekly board with Monster projected scores, win probabilities, moneyline, spread &amp; totals.</span>
-              <span class="tag">LIVE CAPTURE</span>
+              <span class="tag">Example screenshot</span>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-demo-panel="monstergpt">
+            <div class="demo-img-wrap">
+              <button type="button" class="demo-zoom" data-zoom aria-label="Enlarge: Real MonsterGPT NFL response comparing Monster probability vs market probability across NFL player props">
+              <img src="img/demo-monstergpt-nfl.png" alt="Real MonsterGPT NFL response comparing Monster probability vs market probability across NFL player props" width="830" height="747">
+              <span class="demo-zoom-hint" aria-hidden="true">Tap to enlarge</span>
+            </button>
+            </div>
+            <div class="demo-caption">
+              <span>Ask any NFL matchup or prop question — get model probability vs. market implied odds &amp; reasoning.</span>
+              <span class="tag">Example screenshot</span>
             </div>
           </div>
 
           <div class="demo-panel" data-demo-panel="aipicks">
             <div class="demo-img-wrap">
+              <button type="button" class="demo-zoom" data-zoom aria-label="Enlarge: Real MonsterBet AI Picks filtered to NFL showing Monster score, EV percentage, units and sportsbook lines">
               <img src="img/demo-ai-picks-nfl.png" alt="Real MonsterBet AI Picks filtered to NFL showing Monster score, EV percentage, units and sportsbook lines" width="1200" height="655" loading="lazy">
+              <span class="demo-zoom-hint" aria-hidden="true">Tap to enlarge</span>
+            </button>
             </div>
             <div class="demo-caption">
               <span>Filter NFL props by Monster Score, expected value (EV), suggested units &amp; book pricing.</span>
-              <span class="tag">LIVE CAPTURE</span>
+              <span class="tag">Example screenshot</span>
             </div>
           </div>
 
           <div class="demo-panel" data-demo-panel="simulator">
             <div class="demo-img-wrap">
+              <button type="button" class="demo-zoom" data-zoom aria-label="Enlarge: Real MonsterBet 3D NFL Game Simulator showing 49ers vs Chiefs live win probability">
               <img src="img/demo-simulator-nfl.png" alt="Real MonsterBet 3D NFL Game Simulator showing 49ers vs Chiefs live win probability" width="1100" height="914" loading="lazy">
+              <span class="demo-zoom-hint" aria-hidden="true">Tap to enlarge</span>
+            </button>
             </div>
             <div class="demo-caption">
               <span>Watch 3D NFL game simulations play out with live win-probability swings and What-If scenarios.</span>
-              <span class="tag">LIVE CAPTURE</span>
+              <span class="tag">Example screenshot</span>
             </div>
           </div>
         </div>
@@ -457,6 +486,7 @@ footer p+p{margin-top:8px}
         <a class="quick-link" href="https://whop.com/checkout/plan_kzlFQg0cGQdWn/?a=xentraffic" target="_blank" rel="noopener" data-product="monster_pro" data-plan-id="plan_kzlFQg0cGQdWn" data-billing-period="monthly" data-price="300" data-currency="USD" data-cta-location="pricing_table"><strong>Monster Pro Mo</strong><span>$300</span><small>2,000 cr/mo</small></a>
         <a class="quick-link" href="https://whop.com/checkout/plan_1q8i0KM5ieJQ1/?a=xentraffic" target="_blank" rel="noopener" data-product="monster_pro" data-plan-id="plan_1q8i0KM5ieJQ1" data-billing-period="yearly" data-price="3000" data-currency="USD" data-cta-location="pricing_table"><strong>Monster Pro Yr</strong><span>$3,000</span><small>24,000 cr/yr</small></a>
       </div>
+      <p class="propfirm-note" id="propFirmNote"><strong>Prop Firm Challenges</strong> are paid separately and require Monster Pro. They are not included in the MonsterGPT or Monster Pro subscription price.</p>
       <p class="whop-note">Recurring subscriptions billed in USD via Whop. Manage or cancel anytime from your Whop dashboard. Research software only — no guaranteed outcomes.</p>
     </div>
   </section>
@@ -578,6 +608,12 @@ footer p+p{margin-top:8px}
   <a class="btn btn-purple" href="https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt" data-plan-id="plan_zRyg7Gq4PH7X6" data-billing-period="weekly" data-price="27" data-currency="USD" data-cta-location="mobile_sticky">Start $27/wk</a>
 </div>
 
+
+<div id="demoLightbox" class="demo-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged example screenshot" hidden>
+  <button type="button" class="demo-lightbox-close" id="demoLightboxClose" aria-label="Close enlarged screenshot">&times;</button>
+  <img id="demoLightboxImg" src="" alt="">
+  <p class="demo-lightbox-cap" id="demoLightboxCap">Example screenshot &middot; tap the image to zoom in or out &middot; tap outside or press Esc to close</p>
+</div>
 <script src="js/variant-b.js" defer></script>
 </body>
 </html>

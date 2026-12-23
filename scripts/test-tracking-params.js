@@ -62,6 +62,11 @@ function link(href) {
 function run(opts) {
   var u = new URL(opts.url);
   var win = {
+    performance: opts.navType ? {
+      getEntriesByType: function (kind) {
+        return kind === 'navigation' ? [{ type: opts.navType }] : [];
+      }
+    } : undefined,
     location: { search: u.search, hostname: u.hostname, pathname: u.pathname, href: u.href },
     dataLayer: undefined,
     gtag: undefined,
@@ -516,6 +521,38 @@ function checkFile(file, assert) {
   assert('multi-tab: new direct tab at +35 min receives B with its five UTMs and ad_id 222',
     q21c.get('utm_id') === 'CAMP_B' && q21c.get('utm_content') === 'c2' && q21c.get('utm_term') === 'edge' && q21c.get('ad_id') === '222',
     a21c.href);
+
+  /* Replaying an existing entry is not a new ad click. The URL still has its UTMs. */
+  ['reload', 'back_forward'].forEach(function (navType) {
+    var local = store(), tabA = store();
+    function visit(session, query, minute, type) {
+      var cta = link(CHECKOUT);
+      fresh({ url: BASE + query, session: session, local: local, links: [cta],
+        now: T0 + minute * MIN, navType: type || 'navigate' });
+      return new URL(cta.href).searchParams;
+    }
+    visit(tabA, FIVE, 0);
+    visit(store(), '?utm_id=CAMP_B&utm_campaign=camp_b&ad_id=222', 27);
+    var relay = local.getItem('mb_campaign_handoff');
+    var own = visit(tabA, FIVE, 31, navType);
+    assert(navType + ': A retains its own CTA', own.get('utm_id') === 'CAMP_A'
+      && own.get('ad_id') === '111' && own.get('a') === 'xentraffic');
+    assert(navType + ': shared relay still B at +27', local.getItem('mb_campaign_handoff') === relay);
+    var direct = visit(store(), '', 35);
+    assert(navType + ': direct +35 receives B', direct.get('utm_id') === 'CAMP_B'
+      && direct.get('ad_id') === '222' && direct.get('a') === 'xentraffic', direct.toString());
+    var expired = visit(store(), '', 57);
+    assert(navType + ': B expires at +57', !expired.has('utm_id') && !expired.has('ad_id')
+      && expired.get('a') === 'xentraffic' && !local.getItem('mb_campaign_handoff'));
+    visit(tabA, FIVE, 58, navType);
+    assert(navType + ': no resurrection', !local.getItem('mb_campaign_handoff'));
+    visit(tabA, FIVE, 60, 'navigate');
+    var reentry = visit(store(), '', 89);
+    assert(navType + ': new click to same URL opens a new window', reentry.get('utm_id') === 'CAMP_A'
+      && reentry.get('ad_id') === '111' && reentry.get('utm_term') === 'nfl');
+    visit(tabA, FIVE, 89, navType);
+    assert(navType + ': replay at +29 cannot extend lifetime', !visit(store(), '', 90).has('utm_id'));
+  });
 
   /* 15. Tool-page and Variant B Whop events carry plan_id, landing_variant and price. */
   if (file === 'js/whop-cta.js' || file === 'b/js/variant-b.js') {

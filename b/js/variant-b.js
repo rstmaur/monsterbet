@@ -50,7 +50,11 @@
   }
   if (Object.keys(campaign).length) {
     try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
-    if (hasUrl) {
+    /* Une URL rejouée ne doit ni remplacer ni prolonger le relais partagé. */
+    var perf = window.performance;
+    var nav = perf && perf.getEntriesByType && perf.getEntriesByType('navigation')[0];
+    var replay = nav && (nav.type === 'reload' || nav.type === 'back_forward');
+    if (hasUrl && !replay) {
       /* Un nouveau contact de campagne ouvre une nouvelle fenetre de 30 min.
          Une cle annexe (ad_id seul) ne met a jour le relais que s il est encore actif,
          en gardant son horodatage initial ; elle ne ressuscite jamais un relais expire. */

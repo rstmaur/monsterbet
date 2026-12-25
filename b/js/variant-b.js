@@ -361,4 +361,72 @@
       new IntersectionObserver(function (es) { pricingVisible = es[0].isIntersecting; syncBar(); }, { threshold: 0.12 }).observe(pricing);
     }
   }
+
+  /* ── 5. Interactive Product Preview Tabs (each tab selection measured once per page load) ── */
+  var demoTabs = document.querySelectorAll('.demo-tab');
+  var demoPanels = document.querySelectorAll('.demo-panel');
+  var reportedTabs = {};
+  demoTabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.dataset.demo;
+      demoTabs.forEach(function (t) {
+        var on = t.dataset.demo === target;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      demoPanels.forEach(function (p) {
+        p.classList.toggle('active', p.dataset.demoPanel === target);
+      });
+      /* Only a user selection is measured; the default tab shown on load is not.
+         Repeat selections of the same tab in the same page load are not re-sent. */
+      if (target && !reportedTabs[target]) {
+        reportedTabs[target] = true;
+        send('demo_tab_select', {
+          tab_id: String(target),
+          tab_label: (btn.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+          cta_location: 'product_preview'
+        });
+      }
+    });
+  });
+
+  /* ── 6. Tap-to-enlarge preview screenshots (lightbox) ── */
+  var lightbox = document.getElementById('demoLightbox');
+  var lightboxImg = document.getElementById('demoLightboxImg');
+  var lightboxClose = document.getElementById('demoLightboxClose');
+  var lastZoomTrigger = null;
+  function openLightbox(trigger) {
+    var img = trigger.querySelector('img');
+    if (!lightbox || !lightboxImg || !img) return;
+    lastZoomTrigger = trigger;
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt || '';
+    lightbox.classList.remove('zoomed');
+    lightbox.hidden = false;
+    document.body.classList.add('lightbox-open');
+    if (lightboxClose) lightboxClose.focus();
+  }
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    lightbox.classList.remove('zoomed');
+    document.body.classList.remove('lightbox-open');
+    if (lightboxImg) lightboxImg.removeAttribute('src');
+    if (lastZoomTrigger && lastZoomTrigger.focus) lastZoomTrigger.focus();
+  }
+  document.querySelectorAll('[data-zoom]').forEach(function (trigger) {
+    trigger.addEventListener('click', function () { openLightbox(trigger); });
+  });
+  if (lightbox) {
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+    if (lightboxImg) {
+      lightboxImg.addEventListener('click', function () { lightbox.classList.toggle('zoomed'); });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') closeLightbox();
+    });
+  }
 })();

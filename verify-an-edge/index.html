@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How to verify an edge before you trust it — free guide | Monsterbet.ai</title>
-<meta name="description" content="A free 8-page checklist on total cost, fees, liquidity, contract equivalence and capital lock. Direct download, no email required.">
+<meta name="description" content="A free 8-page checklist on total cost, fees, liquidity, contract equivalence and capital lock. Free with your email.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#171023">
 <link rel="canonical" href="https://monsterbet.ai/verify-an-edge/">
@@ -39,7 +39,7 @@
 <div class="wrap">
 <span class="eyebrow">Free research guide <i class="pill">PDF</i></span>
 <h1>How to verify an edge <em>before you trust it.</em></h1>
-<p class="hero-sub">An 8-page checklist on what an arbitrage edge actually is — and the checks that turn a headline gap into noise. No promised returns. No tips. Direct download, no email required.</p>
+<p class="hero-sub">An 8-page checklist on what an arbitrage edge actually is — and the checks that turn a headline gap into noise. No promised returns. No tips. Free with your email.</p>
 <div class="hero-cta">
 <a class="btn btn-primary" href="#guide-download">Download the free guide</a>
 <a class="hero-secondary" href="/edge-calculator/">Open the calculator</a>
@@ -68,9 +68,27 @@
 <li><h3>Include the fees.</h3><p>Commission and other costs can erase a thin gap. Always look at the net number.</p></li>
 <li><h3>Verify the contracts.</h3><p>The two sides must be exact opposites: same event, rules, and resolution source.</p></li>
 </ul>
-<div class="guide-download">
-<a class="btn btn-primary btn-lg" href="/guides/how-to-verify-an-edge.pdf" download>Download the free guide (PDF)</a>
-<p class="hint">Direct download. No email required. 21+.</p>
+<div class="guide-download" id="guide-form">
+<form class="guide-signup" id="guideForm" data-source="verify-an-edge" novalidate>
+<p class="guide-form-title">Get the free guide (PDF)</p>
+<div class="guide-fields">
+<label class="guide-field" for="guideFirstName">First name
+<input id="guideFirstName" name="firstname" type="text" autocomplete="given-name" maxlength="255" required>
+</label>
+<label class="guide-field" for="guideEmail">Email
+<input id="guideEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+</label>
+</div>
+<div class="guide-hp" aria-hidden="true"><label for="guideWebsite">Website</label><input id="guideWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<label class="guide-consent" for="guideConsent"><input id="guideConsent" name="consent" type="checkbox" value="1" required> <span>I agree to receive MonsterBet emails and can unsubscribe at any time.</span></label>
+<button class="btn btn-primary btn-lg" type="submit">Send me the free guide (PDF)</button>
+<p class="lead-status" id="guideStatus" role="status" aria-live="polite"></p>
+<p class="hint">Free 8-page PDF. 21+.</p>
+</form>
+<div class="guide-thanks" id="guideThanks" hidden>
+<p class="lead-status ok" role="status">Thank you! Your guide is downloading now.</p>
+<a class="btn btn-primary guide-pdf-link" href="/guides/how-to-verify-an-edge.pdf" download>Download the PDF again</a>
+</div>
 </div>
 <div class="sec-head">
 <span class="kicker">What’s inside</span>
@@ -111,5 +129,7 @@
 </div>
 <script src="/js/sticky-cta.js"></script>
 <script src="/js/whop-cta.js"></script>
+<script>window.MONSTERBET_GUIDE_SIGNUP = { endpoint: 'https://signup.monsterbet.ai/' };</script>
+<script src="/js/guide-signup.js"></script>
 </body>
 </html>

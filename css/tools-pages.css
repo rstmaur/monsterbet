@@ -228,7 +228,7 @@ img{max-width:100%; display:block}
 .hero-visual svg,.hero-visual img{width:100%;height:auto;display:block;border-radius:16px}
 .hero-visual figcaption{color:#9DB2CE;font-size:12.5px;line-height:1.45;margin-top:8px}
 
-/* Guide preview (direct download, no email form) */
+/* Guide preview + email form before the PDF download */
 .guide-showcase{display:grid;gap:22px}
 .guide-spread{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;align-items:end}
 .guide-spread figure{margin:0}
@@ -253,4 +253,27 @@ img{max-width:100%; display:block}
   .benefit-row,.guide-spread{grid-template-columns:1fr}
   .guide-spread img{max-width:320px;margin:0 auto}
   .guide-download .btn{width:100%}
+}
+
+/* Email capture before the PDF guide download */
+.guide-download{width:100%}
+.guide-signup{display:grid;gap:12px;width:100%;max-width:560px;padding:20px;border:1px solid #dfd5f3;
+  border-radius:14px;background:linear-gradient(150deg,#faf7ff,#fff);box-shadow:var(--shadow)}
+.guide-form-title{font-family:var(--ui);font-weight:800;font-size:19px;color:var(--navy)}
+.guide-fields{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.guide-field{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--mid)}
+.guide-field input{width:100%;padding:12px 13px;border:1px solid var(--line-2);border-radius:10px;
+  font:inherit;font-size:16px;font-weight:400;color:var(--navy);background:#fff}
+.guide-field input:focus{outline:3px solid #8751ed;outline-offset:0;border-color:transparent}
+.guide-field input[aria-invalid="true"]{border-color:var(--danger)}
+.guide-consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--mid);cursor:pointer}
+.guide-consent input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--purple)}
+.guide-signup .btn{justify-self:start}
+.guide-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.guide-thanks{display:grid;gap:12px;justify-items:start;width:100%;max-width:560px;padding:20px;
+  border:1px solid #dfd5f3;border-radius:14px;background:linear-gradient(150deg,#faf7ff,#fff)}
+.guide-thanks[hidden],.guide-signup[hidden]{display:none}
+@media (max-width:860px){
+  .guide-fields{grid-template-columns:1fr}
+  .guide-signup .btn,.guide-thanks .btn{width:100%;justify-self:stretch}
 }

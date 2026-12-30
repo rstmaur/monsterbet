@@ -5,9 +5,10 @@ name = "monsterbet-guide-signup"
 main = "worker.js"
 compatibility_date = "2026-11-29"
 
-# [vars]
-# ALLOWED_ORIGIN = "https://monsterbet.ai"
+[vars]
+CYBERIMPACT_GROUP_ID = "143"
+# ALLOWED_ORIGINS = ""
+# ALLOW_LOCALHOST = "1"   # local previews only, never in production
 
-# [[kv_namespaces]]
-# binding = "LEADS"
-# id = "replace-me"
+# Secret (never commit it):
+#   npx wrangler secret put CYBERIMPACT_API_KEY

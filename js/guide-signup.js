@@ -1,6 +1,7 @@
 /* Email capture in front of the free PDF guide "How to verify an edge".
-   The form POSTs first name, email and consent to the signup endpoint
-   (workers/guide-signup, which holds the CyberImpact key server-side).
+   The form POSTs first name, email and consent to https://api.goechoxen.com/subscribe
+   (the same endpoint as buyechoxen.com/vsl), adding the contact to CyberImpact group 143.
+   The endpoint holds the CyberImpact key server-side.
    The PDF is offered only after the endpoint confirms the contact was saved.
    GA4: fires generate_lead on success; the automatic PDF download clicks a
    real <a href="...pdf"> so the existing guide_pdf_download listener fires. */
@@ -81,17 +82,22 @@
         return;
       }
 
+      /* Honeypot: a filled hidden field sends nothing and releases no PDF. */
+      if (honey && honey.value) return;
+
       btn.disabled = true;
       setStatus(form, '', 'Sending…');
       fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
-          firstname: firstVal,
           email: emailVal,
+          firstname: firstVal,
+          groupId: '143',
           consent: true,
-          source: source,
-          website: honey ? honey.value : ''
+          source: 'monsterbet-guide',
+          submittedAt: new Date().toISOString(),
+          page: location.href
         })
       }).then(function (res) {
         return res.json().then(function (b) { return { res: res, body: b }; }, function () { return { res: res, body: {} }; });

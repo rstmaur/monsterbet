@@ -171,6 +171,11 @@ function serve() {
     assert('guide Whop link keeps a=xentraffic, utm_medium and ad_id',
       guideLink.a === 'xentraffic' && guideLink.utm_medium === 'qa_med' && guideLink.ad_id === 'qa_ad');
     var beforePdf = await count('guide_pdf_download');
+    /* The PDF link now lives in the thank-you state shown after a successful signup. */
+    await page.evaluate(function () {
+      document.getElementById('guideForm').hidden = true;
+      document.getElementById('guideThanks').hidden = false;
+    });
     await page.click('a[href="/guides/how-to-verify-an-edge.pdf"]');
     assert('one guide_pdf_download', (await count('guide_pdf_download')) === beforePdf + 1);
     await page.click('a[href="/guides/how-to-verify-an-edge.pdf"]');

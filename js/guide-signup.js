@@ -1,102 +1,125 @@
-/* Unreferenced in this version: the guide page is a direct download with no email form. Kept for a later signup option. */
-/* Email capture for the "How to verify an edge" guide.
-   No email is sent from this static site. If an endpoint is configured
-   (see workers/guide-signup), the form POSTs the address there. In every
-   case a valid submission also offers the local PDF download, so the
-   guide is delivered even before a mail backend is wired.
-*/
+/* Email capture in front of the free PDF guide "How to verify an edge".
+   The form POSTs first name, email and consent to https://api.goechoxen.com/subscribe
+   (the same endpoint as buyechoxen.com/vsl), adding the contact to CyberImpact group 143.
+   The endpoint holds the CyberImpact key server-side.
+   The PDF is offered only after the endpoint confirms the contact was saved.
+   GA4: fires generate_lead on success; the automatic PDF download clicks a
+   real <a href="...pdf"> so the existing guide_pdf_download listener fires. */
 (function () {
   'use strict';
   var cfg = window.MONSTERBET_GUIDE_SIGNUP || {};
-  var form = document.getElementById('guideForm');
-  if (!form) return;
-  var status = document.getElementById('guideStatus');
-  var submitBtn = form.querySelector('[type="submit"]');
-  var emailInput = form.querySelector('#guideEmail');
-  var consent = form.querySelector('#guideConsent');
-  var age = form.querySelector('#guideAge');
+  var forms = document.querySelectorAll('form.guide-signup');
+  if (!forms.length) return;
   var pdfUrl = cfg.pdfUrl || '/guides/how-to-verify-an-edge.pdf';
-  var endpoint = (cfg.endpoint || '').trim();
-
-  function setStatus(kind, message) {
-    status.className = 'lead-status' + (kind ? ' ' + kind : '');
-    status.textContent = message;
-  }
+  var endpoint = String(cfg.endpoint || '').trim();
+  var host = location.hostname;
+  var production = host === 'monsterbet.ai' || host === 'www.monsterbet.ai';
 
   function validEmail(value) {
     var v = String(value || '').trim();
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 254;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254;
   }
 
-  function downloadPdf() {
-    var a = document.createElement('a');
-    a.href = pdfUrl;
-    a.setAttribute('download', 'how-to-verify-an-edge.pdf');
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  function track(name, params) {
+    var payload = Object.assign({ page_path: location.pathname, transport_type: 'beacon' }, params || {});
+    if (!production) { (window.mbAnalyticsDebug = window.mbAnalyticsDebug || []).push([name, payload]); return; }
+    if (typeof window.gtag === 'function') window.gtag('event', name, payload);
   }
 
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var email = emailInput.value.trim();
-    if (!validEmail(email)) {
-      setStatus('err', 'Enter a valid email address.');
-      emailInput.focus();
-      return;
-    }
-    if (!consent.checked) {
-      setStatus('err', 'Please confirm we may use this address to send the guide.');
-      return;
-    }
-    if (!age.checked) {
-      setStatus('err', 'Please confirm you are 21 or older.');
-      return;
-    }
+  function setStatus(form, kind, message) {
+    var status = form.querySelector('.lead-status');
+    if (!status) return;
+    status.className = 'lead-status' + (kind ? ' ' + kind : '');
+    status.textContent = message || '';
+  }
 
-    submitBtn.disabled = true;
-    var payload = {
-      email: email,
-      source: 'verify-an-edge',
-      consent: true,
-      ageConfirmed: true,
-      ts: new Date().toISOString()
-    };
-
-    var fallback = function (extra) {
-      try { localStorage.setItem('monsterbet_guide_lead', JSON.stringify({ email: email, ts: payload.ts, pending: true })); } catch (e) {}
-      downloadPdf();
-      setStatus('ok', extra || 'Your guide is downloading now. Email delivery is not connected yet, so nothing was sent to your inbox. We stored this request only in your browser.');
-      submitBtn.disabled = false;
-    };
-
-    if (!endpoint) {
-      fallback();
-      return;
+  function startDownload(form) {
+    var link = form.parentNode.querySelector('a.guide-pdf-link');
+    if (!link) {
+      link = document.createElement('a');
+      link.href = pdfUrl;
+      link.className = 'guide-pdf-link';
+      link.setAttribute('download', 'how-to-verify-an-edge.pdf');
+      form.parentNode.appendChild(link);
     }
+    link.click();
+  }
 
-    setStatus('', 'Sending…');
-    fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function (res) {
-      return res.json().then(function (body) { return { res: res, body: body }; }, function () { return { res: res, body: {} }; });
-    }).then(function (r) {
-      if (r.res.ok && r.body && r.body.ok) {
-        downloadPdf();
-        var mailed = r.body.delivery === 'queued' || r.body.delivery === 'sent';
-        setStatus('ok', mailed
-          ? 'Thanks. Your guide is downloading, and we will also email a copy to ' + email + '.'
-          : 'Thanks. Your guide is downloading now. Email delivery is not fully configured yet, so please keep the downloaded PDF.');
-      } else {
-        fallback('Your guide is downloading now. We could not store the email on the server yet, so nothing was sent to your inbox.');
+  Array.prototype.forEach.call(forms, function (form) {
+    var first = form.querySelector('[name="firstname"]');
+    var email = form.querySelector('[name="email"]');
+    var consent = form.querySelector('[name="consent"]');
+    var honey = form.querySelector('[name="website"]');
+    var btn = form.querySelector('[type="submit"]');
+    var source = form.getAttribute('data-source') || 'guide';
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var firstVal = first.value.trim();
+      var emailVal = email.value.trim();
+      first.removeAttribute('aria-invalid');
+      email.removeAttribute('aria-invalid');
+
+      if (!firstVal) {
+        first.setAttribute('aria-invalid', 'true');
+        setStatus(form, 'err', 'Please enter your first name.');
+        first.focus();
+        return;
       }
-      submitBtn.disabled = false;
-    }).catch(function () {
-      fallback('Your guide is downloading now. The signup service was unreachable, so nothing was sent to your inbox.');
-      submitBtn.disabled = false;
+      if (!validEmail(emailVal)) {
+        email.setAttribute('aria-invalid', 'true');
+        setStatus(form, 'err', 'Please enter a valid email address.');
+        email.focus();
+        return;
+      }
+      if (!consent.checked) {
+        setStatus(form, 'err', 'Please tick the box to agree to receive MonsterBet emails.');
+        consent.focus();
+        return;
+      }
+      if (!endpoint) {
+        setStatus(form, 'err', 'Signup is not available right now. Please try again later.');
+        return;
+      }
+
+      /* Honeypot: a filled hidden field sends nothing and releases no PDF. */
+      if (honey && honey.value) return;
+
+      btn.disabled = true;
+      setStatus(form, '', 'Sending…');
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          email: emailVal,
+          firstname: firstVal,
+          groupId: '143',
+          consent: true,
+          source: 'monsterbet-guide',
+          submittedAt: new Date().toISOString(),
+          page: location.href
+        })
+      }).then(function (res) {
+        return res.json().then(function (b) { return { res: res, body: b }; }, function () { return { res: res, body: {} }; });
+      }).then(function (r) {
+        btn.disabled = false;
+        if (!(r.res.ok && r.body && r.body.ok)) {
+          setStatus(form, 'err', 'We could not save your email right now. Please try again in a moment.');
+          return;
+        }
+        track('generate_lead', { lead_source: 'guide_pdf', form_location: source });
+        var thanks = form.parentNode.querySelector('.guide-thanks');
+        form.hidden = true;
+        if (thanks) {
+          thanks.hidden = false;
+          var focusTarget = thanks.querySelector('a, [tabindex]');
+          if (focusTarget) focusTarget.focus();
+        }
+        startDownload(form);
+      }).catch(function () {
+        btn.disabled = false;
+        setStatus(form, 'err', 'We could not reach the signup service. Please check your connection and try again.');
+      });
     });
   });
 })();

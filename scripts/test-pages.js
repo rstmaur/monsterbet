@@ -12,11 +12,13 @@ assert(!/\b18\+/.test(calc), 'calculator has no 18+');
 assert(calc.includes('21+'), 'calculator says 21+');
 
 const guide = read('verify-an-edge/index.html');
-assert(!guide.includes('guideEmail'), 'guide page has no email field');
-assert(!guide.includes('guide-signup.js'), 'guide page does not load signup JS');
-assert(!guide.includes('Leave your email'), 'guide page does not ask for email');
-assert(guide.includes('/guides/how-to-verify-an-edge.pdf'), 'guide page links the PDF');
-assert(guide.includes('No email required'), 'guide page states no email required');
+assert(guide.includes('id="guideFirstName"') && guide.includes('id="guideEmail"'), 'guide page asks for first name and email');
+assert(guide.includes('guide-signup.js'), 'guide page loads signup JS');
+assert(/id="guideConsent"[^>]*type="checkbox"/.test(guide) && !/id="guideConsent"[^>]*\schecked/.test(guide), 'guide consent checkbox exists and is unchecked by default');
+assert(guide.includes('I agree to receive MonsterBet emails and can unsubscribe at any time.'), 'guide consent text mentions MonsterBet emails and unsubscribe');
+assert(!guide.includes('Leave your email'), 'guide page has no legacy email wording');
+assert(guide.includes('href="/guides/how-to-verify-an-edge.pdf" download>Download the PDF again'), 'guide thank-you state links the PDF');
+assert(!/no email required/i.test(guide), 'guide page no longer says no email required');
 assert(guide.includes('Check the prices.'), 'guide page has the three benefits');
 assert(guide.includes('guide-cover.webp') && guide.includes('guide-page-2.webp') && guide.includes('guide-page-4.webp'), 'guide page shows real page previews');
 assert(!/\b18\+/.test(guide), 'guide page has no 18+');
@@ -25,7 +27,7 @@ assert(guide.includes('21+'), 'guide page says 21+');
 const home = read('index.html');
 assert(!home.includes('Leave your email'), 'homepage has no email wording');
 assert(home.includes('calculator-preview.webp') && home.includes('guide-mockup.webp'), 'homepage tool cards have real preview images');
-assert(home.includes('no email required'), 'homepage guide card says no email required');
+assert(!/no email required/i.test(home), 'homepage guide card no longer says no email required');
 assert(!/\b18\+/.test(home), 'homepage has no 18+');
 
 const cta = read('js/whop-cta.js');

@@ -50,6 +50,16 @@ for (const file of ['index.html', 'edge-calculator/index.html', 'verify-an-edge/
 assert(!cta.includes('G-Q0M3Q5M1GZ'), 'tool script has no stray measurement ID');
 assert(home.includes('a=xentraffic') && calc.includes('a=xentraffic') && guide.includes('a=xentraffic'), 'Whop links keep a=xentraffic');
 
+const thanksPage = read('thank-you/index.html');
+const thanksJs = read('js/thank-you.js');
+assert(thanksPage.includes('<html lang="en">') && thanksPage.includes('21+') && !/\b18\+/.test(thanksPage), 'thank-you page is in English and 21+');
+assert(thanksPage.includes('subscription is confirmed') && thanksPage.includes('Check your email for Whop access'), 'thank-you page confirms subscription and Whop access');
+assert(thanksPage.includes('/css/tools-pages.css') && thanksPage.includes('/js/thank-you.js'), 'thank-you page uses site styles and analytics');
+assert(thanksPage.includes('content="noindex,follow"'), 'thank-you page is not indexed');
+assert(thanksJs.includes("G-5VBBKZWLYL") && thanksJs.includes('whop_thank_you_view'), 'thank-you page fires its GA4 event');
+assert(/production\s*=\s*host\s*===\s*'monsterbet\.ai'\s*\|\|\s*host\s*===\s*'www\.monsterbet\.ai'/.test(thanksJs), 'thank-you analytics run only on production');
+assert(!/['"]purchase['"]|\bvalue\s*:/.test(thanksJs), 'thank-you page sends no purchase or revenue value');
+
 const pdf = fs.readFileSync(path.join(root, 'guides/how-to-verify-an-edge.pdf'));
 assert(pdf.slice(0, 5).toString() === '%PDF-', 'PDF starts with %PDF-');
 assert(pdf.length > 50000 && pdf.length < 400000, 'PDF is present and reasonably light (' + pdf.length + ' bytes)');

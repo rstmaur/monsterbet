@@ -107,6 +107,13 @@
           setStatus(form, 'err', 'We could not save your email right now. Please try again in a moment.');
           return;
         }
+        /* Remember the email only to prefill Whop checkout on this site. */
+        try { localStorage.setItem('mb_guide_email', emailVal); } catch (e) {}
+        try {
+          if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('mb:guide-email', { detail: emailVal }));
+          }
+        } catch (e) {}
         track('generate_lead', { lead_source: 'guide_pdf', form_location: source });
         var thanks = form.parentNode.querySelector('.guide-thanks');
         form.hidden = true;

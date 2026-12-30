@@ -129,6 +129,76 @@
     if (typeof gtag === 'function') gtag('event', name, payload);
   }
 
+  /* Checkout email prefill. Saved by js/guide-signup.js only after a successful
+     guide signup. The email is editable at checkout and is never sent to GA4. */
+  var signupEmail = '';
+  function validPrefillEmail(value) {
+    var v = String(value || '').trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254;
+  }
+  function savedEmail() {
+    var stored = '';
+    try { stored = String(localStorage.getItem('mb_guide_email') || '').trim(); } catch (e) {}
+    var v = signupEmail || stored;
+    return validPrefillEmail(v) ? v : '';
+  }
+  function prefillEmail(href) {
+    var email = savedEmail();
+    if (!email) return href;
+    try {
+      var u = new URL(href, window.location.href);
+      if (u.protocol !== 'https:' || (u.hostname !== 'whop.com' && u.hostname !== 'www.whop.com')
+          || u.pathname.indexOf('/checkout/') !== 0) return href;
+      var full = u.toString();
+      var hashAt = full.indexOf('#');
+      var hash = hashAt === -1 ? '' : full.slice(hashAt);
+      var rest = hashAt === -1 ? full : full.slice(0, hashAt);
+      var qAt = rest.indexOf('?');
+      var pathPart = qAt === -1 ? rest : rest.slice(0, qAt);
+      var queryPart = qAt === -1 ? '' : rest.slice(qAt + 1);
+      var kept = queryPart ? queryPart.split('&').filter(function (part) {
+        if (!part) return false;
+        var key = part.split('=')[0];
+        try { key = decodeURIComponent(key.replace(/\+/g, ' ')); } catch (e) {}
+        return key !== 'email';
+      }) : [];
+      kept.push('email=' + encodeURIComponent(email));
+      return pathPart + '?' + kept.join('&') + hash;
+    } catch (e) { return href; }
+  }
+  var prefillLinks = [];
+  function refreshPrefill() {
+    prefillLinks.forEach(function (a) {
+      var next = prefillEmail(a.href);
+      if (next !== a.href) a.href = next;
+    });
+  }
+  function bindPrefill(a) {
+    prefillLinks.push(a);
+    var next = prefillEmail(a.href);
+    if (next !== a.href) a.href = next;
+    ['click', 'auxclick', 'contextmenu'].forEach(function (type) {
+      a.addEventListener(type, function () {
+        var updated = prefillEmail(a.href);
+        if (updated !== a.href) a.href = updated;
+      });
+    });
+  }
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('mb:guide-email', function (ev) {
+      var value = ev && typeof ev.detail === 'string' ? ev.detail.trim() : '';
+      if (validPrefillEmail(value)) signupEmail = value;
+      refreshPrefill();
+    });
+    window.addEventListener('storage', function (ev) {
+      if (!ev || !ev.key || ev.key === 'mb_guide_email') {
+        signupEmail = '';
+        refreshPrefill();
+      }
+    });
+    window.addEventListener('pageshow', refreshPrefill);
+  }
+
   /* data-product is e.g. monstergpt_weekly or arbitrage_pro_weekly. */
   function decorateCta(a) {
     if (!a || a.dataset.ctaBound === '1') return a;
@@ -136,6 +206,7 @@
     var destination = new URL(a.href);
     linkKeys.forEach(function (key) { if (campaign[key]) destination.searchParams.set(key, campaign[key]); });
     a.href = destination.toString();
+    bindPrefill(a);
     a.addEventListener('click', function () {
       var p = String(a.dataset.product || '');
       var cut = p.lastIndexOf('_');

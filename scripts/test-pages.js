@@ -75,8 +75,18 @@ const pdf = fs.readFileSync(path.join(root, 'guides/how-to-verify-an-edge.pdf'))
 assert(pdf.slice(0, 5).toString() === '%PDF-', 'PDF starts with %PDF-');
 assert(pdf.length > 50000 && pdf.length < 400000, 'PDF is present and reasonably light (' + pdf.length + ' bytes)');
 
-for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html', 'thank-you/index.html']) {
+for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html', 'thank-you/index.html', 'confidentialite/index.html', 'privacy/index.html']) {
   assert(read(file).split('/js/funnel-tracking.js').length === 2, file + ' loads shared funnel tracking once');
 }
 
+for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html', 'thank-you/index.html', 'confidentialite/index.html', 'privacy/index.html']) {
+  const footer = (read(file).match(/<footer\b[^>]*>[\s\S]*?<\/footer>/) || [''])[0];
+  const target = file.startsWith('confidentialite/') ? '/confidentialite/' : '/privacy/';
+  assert(footer.includes('href="' + target + '"'), file + ' footer links to privacy policy');
+}
+for (const file of ['confidentialite/index.html', 'privacy/index.html']) {
+  const html = read(file);
+  assert(html.includes('Draft for legal review / Brouillon pour revue juridique'), file + ' is marked as draft');
+  assert(/mbFunnel\.whenGranted/.test(html) && html.includes('G-5VBBKZWLYL'), file + ' starts GA4 only after consent');
+}
 console.log('ok', checks.length, 'checks');

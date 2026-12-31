@@ -484,6 +484,8 @@
     '#mb-consent *{box-sizing:border-box}' +
     '#mb-consent .mbc-row{display:flex;align-items:center;gap:16px}' +
     '#mb-consent p{margin:0;flex:1;color:#f3edff;font-size:13px;line-height:1.45}' +
+    '#mb-consent .mbc-banner-privacy{color:#c4ff43;text-decoration:underline;text-underline-offset:2px;font-weight:700;white-space:nowrap}' +
+    '.mbc-privacy{color:inherit;text-decoration:underline;text-underline-offset:2px;font-size:12px}' +
     '#mb-consent .mbc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 0 240px}' +
     '#mb-consent button{min-height:42px;padding:8px 14px;border:1px solid #b69cff;border-radius:9px;background:#6d3df0;color:#fff;font:700 14px Inter,Archivo,"Public Sans",Arial,sans-serif;cursor:pointer}' +
     '#mb-consent button:hover{background:#7c4dff}' +
@@ -593,6 +595,10 @@
     }
   }
 
+  var english = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  var privacyPath = english ? '/privacy/' : '/confidentialite/';
+  var privacyLabel = english ? 'Privacy Policy' : 'Politique de confidentialité';
+
   function showBanner(reopened) {
     if (banner || !document.body) return;
     returnFocus = reopened ? document.activeElement : null;
@@ -606,6 +612,13 @@
     row.className = 'mbc-row';
     var text = document.createElement('p');
     text.textContent = 'Nous utilisons des cookies de Google Analytics et de Meta pour mesurer l’audience et nos publicités. Vous pouvez utiliser le site quel que soit votre choix.';
+    var privacy = document.createElement('a');
+    privacy.href = privacyPath;
+    privacy.className = 'mbc-banner-privacy';
+    privacy.lang = english ? 'en' : 'fr';
+    privacy.textContent = privacyLabel;
+    text.appendChild(document.createTextNode(' '));
+    text.appendChild(privacy);
     var actions = document.createElement('div');
     actions.className = 'mbc-actions';
 
@@ -638,6 +651,21 @@
     pref.textContent = 'Préférences cookies';
     pref.style.margin = '0';
     pref.addEventListener('click', function () { showBanner(true); });
+    var links = footer ? footer.querySelectorAll('.mbc-privacy') : [];
+    if (links.length) {
+      var firstLink = links[0];
+      var parent = firstLink.parentNode;
+      while (parent.firstChild) wrap.appendChild(parent.firstChild);
+      parent.parentNode.removeChild(parent);
+      wrap.appendChild(document.createTextNode(' · '));
+    } else {
+      var fallback = document.createElement('a');
+      fallback.href = privacyPath;
+      fallback.className = 'mbc-privacy';
+      fallback.textContent = privacyLabel;
+      wrap.appendChild(fallback);
+      wrap.appendChild(document.createTextNode(' · '));
+    }
     wrap.appendChild(pref);
     if (footer) (footer.querySelector('.wrap') || footer).appendChild(wrap);
     else if (document.body) document.body.appendChild(wrap);

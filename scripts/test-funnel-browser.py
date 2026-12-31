@@ -370,5 +370,76 @@ with sync_playwright() as p:
  ok(len(ev(st,'generate_lead'))==1 and len(ev(st,'Lead','meta'))==1,'changed refusal to acceptance: guide lead works')
  finish(ctx,st,'guide consent change')
 
+ # ---- Privacy policy pages ----
+ import xml.etree.ElementTree as ET
+ sitemap=(ROOT/'sitemap.xml').read_text()
+ locations=[e.text for e in ET.fromstring(sitemap).iter() if e.tag.endswith('}loc')]
+ policies=['/confidentialite/','/privacy/']
+ for policy in policies:
+   ok('https://monsterbet.ai'+policy in locations,policy+': listed in sitemap')
+
+ for route in allpages+policies:
+   for location in ('#mb-consent','footer'):
+     ctx,page,st=new(route,consent=None)
+     target='/confidentialite/' if route=='/confidentialite/' else '/privacy/'
+     label='Politique de confidentialité' if target=='/confidentialite/' else 'Privacy Policy'
+     selector=location+(' .mbc-banner-privacy' if location=='#mb-consent' else ' .mbc-privacy')
+     link=page.locator(selector).first
+     ok(link.is_visible() and link.get_attribute('href')==target and link.inner_text()==label,route+': '+location+' policy link matches page language')
+     if location=='footer':
+       ok(page.locator('footer p').filter(has=page.locator('.mbc-preferences')).locator('.mbc-privacy').count()>=1,route+': footer policy link is next to cookie preferences')
+     with page.expect_navigation(wait_until='load') as nav:
+       link.click()
+     response=nav.value
+     ok(response.status==200 and urlparse(page.url).path==target,route+': '+location+' policy link opens '+target)
+     page.wait_for_timeout(100)
+     no_tracking(ctx,page,st,route+' -> '+location+' policy')
+     finish(ctx,st,route+' -> '+location+' policy')
+
+ for policy in policies:
+   ctx,page,st=new(policy,consent=None)
+   ok(page.locator('html').get_attribute('lang')==('fr' if policy==policies[0] else 'en'),policy+': correct language')
+   draft=page.get_by_text('Draft for legal review / Brouillon pour revue juridique',exact=True)
+   ok(draft.is_visible(),policy+': legal review draft banner visible')
+   ok(page.locator('#mb-consent').is_visible(),policy+': consent banner visible')
+   no_tracking(ctx,page,st,policy+' before consent')
+   ok(not any(k in storage(page) for k in ('mb_campaign','mb_fbclid','_fbc','_fbp')),policy+': no tracking storage before consent')
+   ok(page.evaluate("document.documentElement.scrollWidth<=window.innerWidth"),policy+': no horizontal overflow on mobile')
+   body=page.locator('article.policy').inner_text()
+   ok(all(x in body for x in ('G-5VBBKZWLYL','2068535187154357','CyberImpact','_fbc','_fbp','mb_consent','mb_guide_email','GitHub Pages','Google Fonts','Whop','21+')),policy+': inventory and age limit disclosed')
+   if os.environ.get('SCREENSHOT_DIR'):
+     page.screenshot(path=os.path.join(os.environ['SCREENSHOT_DIR'],'policy-'+policy.strip('/')+'-mobile.png'))
+     page.set_viewport_size({'width':1280,'height':900})
+     page.screenshot(path=os.path.join(os.environ['SCREENSHOT_DIR'],'policy-'+policy.strip('/')+'-desktop.png'))
+     page.set_viewport_size({'width':390,'height':664})
+   other='/privacy/' if policy==policies[0] else '/confidentialite/'
+   with page.expect_navigation(wait_until='load') as nav:
+     page.locator('header a[hreflang]').click()
+   ok(nav.value.status==200 and urlparse(page.url).path==other,policy+': language switch opens other policy')
+   page.wait_for_timeout(100)
+   no_tracking(ctx,page,st,policy+' language switch')
+   page.goto('https://monsterbet.ai'+policy+Q,wait_until='load')
+   page.click('#mb-consent [data-consent="granted"]')
+   page.wait_for_timeout(200)
+   ok(any('googletagmanager.com' in u for u in st['requests']) and any('connect.facebook.net' in u for u in st['requests']),policy+': accepting loads GA4 and Meta Pixel')
+   ok(len(ev(st,'page_view','ga-config'))==1 and len(ev(st,'PageView','meta'))==1,policy+': one GA4 and Meta page view after acceptance')
+   page.locator('[data-cookie-preferences]').click()
+   ok(page.locator('#mb-consent').is_visible(),policy+': in-page cookie preferences opens banner')
+   with page.expect_navigation(wait_until='load'):
+     page.click('#mb-consent [data-consent="denied"]')
+   page.wait_for_timeout(150)
+   ok(page.evaluate("JSON.parse(localStorage.getItem('mb_consent')).choice")=='denied' and not tracking_cookies(ctx),policy+': withdrawal removes tracking cookies')
+   st['requests'].clear();st['log'].clear()
+   page.reload(wait_until='load');page.wait_for_timeout(100)
+   no_tracking(ctx,page,st,policy+' after withdrawal')
+   finish(ctx,st,policy+' accept and withdraw')
+
+   ctx,page,st=new(policy,consent=None)
+   page.click('#mb-consent [data-consent="denied"]')
+   page.reload(wait_until='load');page.wait_for_timeout(100)
+   ok(page.locator('#mb-consent').count()==0,policy+': refusal remembered on reload')
+   no_tracking(ctx,page,st,policy+' refused reload')
+   finish(ctx,st,policy+' refusal')
+
  print('passed',checks)
  b.close()

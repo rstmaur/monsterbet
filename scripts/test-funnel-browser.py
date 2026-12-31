@@ -17,9 +17,9 @@ def ok(c,msg):
 
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),headless=True,args=['--no-sandbox'])
- def new(route='/b/',query=Q,saved=False,mode='success',pixel=True,callback=True):
+ def new(route='/b/',query=Q,saved=False,mode='success',pixel=True,callback=True,consent='granted'):
    ctx=b.new_context(viewport={'width':390,'height':664},service_workers='block')
-   st={'log':[],'mode':mode,'posts':[],'errors':[],'whop':[],'pixel':0}
+   st={'requests':[],'log':[],'mode':mode,'posts':[],'errors':[],'whop':[],'pixel':0}
    def record(source,entry):
      entry['t']=time.time()
      st['log'].append(entry)
@@ -32,6 +32,12 @@ with sync_playwright() as p:
      window.dataLayer.push=function(){
        for(const a of arguments){
          const v=Array.from(a);
+         if(v[0]==='consent'){
+           send({src:'ga-consent',name:v[1],params:v[2]||{}});
+         }
+         if(v[0]==='config'){
+           send({src:'ga-config',name:'page_view',params:v[2]||{}});
+         }
          if(v[0]==='event'){
            const p=v[2]||{};
            send({src:'ga',name:v[1],params:p});
@@ -41,6 +47,9 @@ with sync_playwright() as p:
        return origPush.apply(this,arguments);
      };
    })();""".replace("window.__callback","true" if callback else "false"))
+   if consent:
+     ctx.add_init_script("if(location.hostname==='monsterbet.ai'&&!localStorage.getItem('mb_consent'))localStorage.setItem('mb_consent',JSON.stringify({choice:"+json.dumps(consent)+",timestamp:new Date().toISOString()}));")
+   ctx.on('request',lambda q:st['requests'].append(q.url))
    if saved:
      ctx.add_init_script("if(location.hostname==='monsterbet.ai')localStorage.setItem('mb_guide_email','buyer+private@example.com');")
    def route_req(r):
@@ -54,11 +63,15 @@ with sync_playwright() as p:
        if rel=='js/funnel-tracking.js' and not pixel:
          data=data.replace(b"var META_PIXEL_ID = '2068535187154357';",b"var META_PIXEL_ID = '';")
        return r.fulfill(status=200,body=data,content_type=mimetypes.guess_type(str(f))[0] or 'application/octet-stream')
+     if u.hostname=='www.googletagmanager.com':
+       return r.fulfill(status=200,content_type='application/javascript',
+         body="document.cookie='_ga=GA1.1.test; Path=/; Secure';")
      if u.hostname=='connect.facebook.net':
        st['pixel']+=1
        return r.fulfill(status=200,content_type='application/javascript',body="""
        (function(){
          function log(a){var v=Array.from(a);window.captureEvent({src:'meta',name:v[0]==='track'?v[1]:v[0],params:v[2]||{},pixelId:v[0]==='init'?v[1]:null,id:v[3]&&v[3].eventID,href:location.href});}
+         document.cookie='_fbp=fb.1.test; Path=/; Secure';
          (window.fbq.queue||[]).forEach(log);
          window.fbq.callMethod=function(){log(arguments)};
        })();""")
@@ -242,5 +255,120 @@ with sync_playwright() as p:
  depths=[e['params']['percent_scrolled'] for e in ev(st,'scroll_depth')]
  ok(depths==[25,50,75,90],'scroll depth once each: '+str(depths))
  finish(ctx,st,'scroll')
+
+ # ---- Consent banner ----
+ def tracking_requests(st):
+   return [u for u in st['requests'] if any(d in (urlparse(u).hostname or '') for d in
+      ('googletagmanager.com','connect.facebook.net','google-analytics.com','facebook.com','doubleclick.net'))]
+ def tracking_cookies(ctx):
+   return [c['name'] for c in ctx.cookies() if c['name'].startswith(('_ga','_fbc','_fbp'))]
+ def storage(page):
+   return page.evaluate("JSON.stringify({local:Object.assign({},localStorage),session:Object.assign({},sessionStorage)})")
+ def no_tracking(ctx,page,st,label):
+   ok(not tracking_requests(st),label+': no Google or Meta tracking requests '+str(tracking_requests(st)))
+   ok(not tracking_cookies(ctx),label+': no _ga/_fbc/_fbp cookies')
+   ok(FB not in storage(page),label+': fbclid not persisted')
+   ok(not [e for e in st['log'] if e['src'] in ('ga','meta','ga-config')],label+': no analytics events')
+
+ for route in allpages:
+   ctx,page,st=new(route,consent=None)
+   banner=page.locator('#mb-consent')
+   ok(banner.is_visible(),route+': consent banner visible on first visit')
+   no_tracking(ctx,page,st,route+' before consent')
+   styles=page.eval_on_selector_all('#mb-consent button',"els=>els.map(e=>{const c=getComputedStyle(e);return {text:e.textContent,bg:c.backgroundColor,color:c.color,border:c.border,w:Math.round(e.getBoundingClientRect().width),h:Math.round(e.getBoundingClientRect().height)}})")
+   ok([x['text'] for x in styles]==['Refuser','Accepter'] and
+      all(styles[0][k]==styles[1][k] for k in ('bg','color','border','w','h')),route+': equal Accept and Refuse buttons')
+   box=banner.bounding_box()
+   ok(box['x']>=0 and box['x']+box['width']<=390 and box['y']+box['height']<=664,route+': banner fits mobile viewport')
+   if route!='/thank-you/':
+     links=page.eval_on_selector_all('a[href*="whop.com/checkout/"]','as=>as.map(a=>a.href)')
+     ok(all('fbclid=' not in x for x in links),route+': fbclid withheld from Whop before consent')
+     page.evaluate("""() => {const a=Array.from(document.querySelectorAll('a[href*="whop.com/checkout/"]')).find(a=>a.getClientRects().length&&getComputedStyle(a).visibility!=='hidden'&&!a.closest('.sticky-cta'));a.scrollIntoView({block:'center',behavior:'instant'});}""")
+     page.wait_for_timeout(100)
+     reachable=page.evaluate("""() => Array.from(document.querySelectorAll('a[href*="whop.com/checkout/"]')).some(a=>{if(!a.getClientRects().length)return false;const r=a.getBoundingClientRect();const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!e&&(e===a||a.contains(e));})""")
+     ok(reachable,route+': a Whop CTA remains reachable while banner is open')
+   if route=='/b/' and os.environ.get('SCREENSHOT_DIR'):
+     page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+     page.wait_for_timeout(100)
+     page.screenshot(path=os.path.join(os.environ['SCREENSHOT_DIR'],'consent-mobile.png'))
+     page.set_viewport_size({'width':1280,'height':800})
+     page.wait_for_timeout(100)
+     page.screenshot(path=os.path.join(os.environ['SCREENSHOT_DIR'],'consent-desktop.png'))
+     page.set_viewport_size({'width':390,'height':664})
+   page.click('#mb-consent [data-consent="granted"]')
+   page.wait_for_timeout(200)
+   stored=page.evaluate("JSON.parse(localStorage.getItem('mb_consent'))")
+   ok(stored['choice']=='granted' and bool(stored['timestamp']),route+': acceptance stored with timestamp')
+   ok(not banner.count(),route+': banner closes after acceptance')
+   ok(any('googletagmanager.com' in u for u in st['requests']) and any('connect.facebook.net' in u for u in st['requests']),route+': accepting loads GA4 and Meta Pixel')
+   ok(len(ev(st,'page_view','ga-config'))==1 and len(ev(st,'PageView','meta'))==1,route+': one GA4 and Meta page view after acceptance')
+   cm=[(e['name'],e['params']) for e in st['log'] if e['src']=='ga-consent']
+   keys=['ad_storage','analytics_storage','ad_user_data','ad_personalization']
+   ok(len(cm)==2 and cm[0][0]=='default' and all(cm[0][1].get(k)=='denied' for k in keys)
+      and cm[1][0]=='update' and all(cm[1][1].get(k)=='granted' for k in keys),route+': Consent Mode v2 defaults denied, then granted')
+   seq=[(e['src'],e['name']) for e in st['log']]
+   ok(seq.index(('ga-consent','default'))<seq.index(('ga-config','page_view')),route+': consent defaults precede GA4 configuration')
+   if route=='/thank-you/':
+     ok(len(ev(st,'whop_thank_you_view'))==1,'thank-you: initial event sent after acceptance')
+   if route=='/b/':
+     page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+     page.wait_for_timeout(80)
+     page.evaluate("window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})")
+     page.wait_for_timeout(150)
+     ok([e['params']['percent_scrolled'] for e in ev(st,'scroll_depth')]==[25,50,75,90],'consent accepted: scroll events work')
+     page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+     page.wait_for_timeout(100)
+     click(page);fill(page);waitwhop(page,st)
+     ok(len(ev(st,'generate_lead'))==1 and len(ev(st,'whop_cta_click'))==1 and len(ev(st,'begin_checkout'))==1,'consent accepted: lead and checkout events work')
+     checkurl(st['whop'][0],'accepted after first visit')
+   st['log'].clear();st['requests'].clear()
+   page.goto('https://monsterbet.ai'+route+Q,wait_until='load');page.wait_for_timeout(100)
+   ok(page.locator('#mb-consent').count()==0 and len(ev(st,'PageView','meta'))==1,route+': accepted choice remembered on later visit')
+
+   page.locator('footer .mbc-preferences').click()
+   ok(page.locator('#mb-consent').is_visible(),route+': footer reopens cookie preferences')
+   with page.expect_navigation(wait_until='load'):
+     page.click('#mb-consent [data-consent="denied"]')
+   page.wait_for_timeout(100)
+   ok(page.evaluate("JSON.parse(localStorage.getItem('mb_consent')).choice")=='denied',route+': withdrawal stored')
+   ok(not tracking_cookies(ctx) and FB not in storage(page),route+': withdrawal removes tracking cookies and fbclid')
+   finish(ctx,st,route+' consent')
+
+ for route in allpages:
+   ctx,page,st=new(route,consent=None)
+   page.click('#mb-consent [data-consent="denied"]')
+   no_tracking(ctx,page,st,route+' refused')
+   stored=page.evaluate("JSON.parse(localStorage.getItem('mb_consent'))")
+   ok(stored['choice']=='denied' and bool(stored['timestamp']),route+': refusal stored with timestamp')
+   page.reload(wait_until='load');page.wait_for_timeout(100)
+   ok(page.locator('#mb-consent').count()==0,route+': refusal remembered on reload')
+   no_tracking(ctx,page,st,route+' refused reload')
+   if route!='/thank-you/':
+     click(page)
+     ok(page.locator('#mb-precheckout').is_visible(),route+': refused visitor can open checkout modal')
+     fill(page);waitwhop(page,st)
+     ok(len(st['whop'])==1,route+': refused visitor reaches Whop')
+     q=parse_qs(urlparse(st['whop'][0]).query)
+     ok(q.get('a')==['xentraffic'] and q.get('utm_source')==['facebook'] and 'fbclid' not in q,route+': refused checkout keeps affiliate and current UTMs, without fbclid')
+     no_tracking(ctx,page,st,route+' refused checkout')
+   else:
+     page.locator('footer .mbc-preferences').click()
+     page.click('#mb-consent [data-consent="granted"]')
+     page.wait_for_timeout(150)
+     ok(any('googletagmanager.com' in u for u in st['requests']) and len(ev(st,'PageView','meta'))==1,route+': refused visitor can later accept')
+   finish(ctx,st,route+' refusal')
+
+ ctx,page,st=new('/verify-an-edge/',consent=None)
+ page.click('#mb-consent [data-consent="denied"]')
+ page.click('footer .mbc-preferences')
+ page.click('#mb-consent [data-consent="granted"]')
+ page.fill('#guideFirstName','PrivateFirstName')
+ page.fill('#guideEmail','buyer+private@example.com')
+ page.check('#guideConsent')
+ page.locator('#guideForm button[type=submit]').click()
+ page.wait_for_timeout(250)
+ ok(len(ev(st,'generate_lead'))==1 and len(ev(st,'Lead','meta'))==1,'changed refusal to acceptance: guide lead works')
+ finish(ctx,st,'guide consent change')
+
  print('passed',checks)
  b.close()

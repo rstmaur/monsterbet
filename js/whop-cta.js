@@ -19,13 +19,13 @@
      homepage and then opens a tool page still carries them to Whop. */
   var campaign = {};
   var handoffTs = null;
-  try { campaign = JSON.parse(sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { campaign = {}; }
+  try { campaign = JSON.parse((window.mbFunnel?window.mbFunnel.campaignStorage('sessionStorage'):sessionStorage).getItem(STORE) || '{}') || {}; } catch (e) { campaign = {}; }
   var fromUrl = {};
   linkKeys.forEach(function (k) { var v = query.get(k); if (v) fromUrl[k] = v.slice(0, 100); });
   /* Relais de 30 min : sessionStorage ne survit pas au saut navigateur in-app -> navigateur systeme
      que fait la caisse Whop. Fenetre fixe a la capture initiale : une visite directe ne la prolonge jamais. */
   try {
-    var h = JSON.parse(localStorage.getItem(HANDOFF) || 'null');
+    var h = JSON.parse((window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).getItem(HANDOFF) || 'null');
     if (h && h.t && (Date.now() - h.t) < HANDOFF_MAX_AGE && h.c) {
       /* Multi-onglets : localStorage est partage entre onglets. On ne reprend l horodatage du
          relais que si la session de CET onglet est vide ou porte la meme campagne que le relais.
@@ -36,7 +36,7 @@
       if (sessionEmpty || sameAsHandoff) handoffTs = h.t;
       if (sessionEmpty) campaign = Object.assign({}, h.c);
     } else if (h) {
-      localStorage.removeItem(HANDOFF);
+      (window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).removeItem(HANDOFF);
     }
   } catch (e) {}
   /* Nouveau contact de campagne -> remplace. URL qui ne porte qu une cle annexe -> complete. */
@@ -49,13 +49,13 @@
   if (window.mbFunnel) {
     var cleanedCampaign = window.mbFunnel.clean(campaign);
     if (nouveauContact && !Object.keys(cleanedCampaign).length) {
-      try { sessionStorage.removeItem(STORE); localStorage.removeItem(HANDOFF); } catch (e) {}
+      try { (window.mbFunnel?window.mbFunnel.campaignStorage('sessionStorage'):sessionStorage).removeItem(STORE); (window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).removeItem(HANDOFF); } catch (e) {}
     }
     campaign = cleanedCampaign;
     window.mbFunnel.setCampaign(campaign);
   }
   if (Object.keys(campaign).length) {
-    try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
+    try { (window.mbFunnel?window.mbFunnel.campaignStorage('sessionStorage'):sessionStorage).setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
     /* Une URL rejouée ne doit ni remplacer ni prolonger le relais partagé. */
     var perf = window.performance;
     var nav = perf && perf.getEntriesByType && perf.getEntriesByType('navigation')[0];
@@ -65,9 +65,9 @@
          Une cle annexe (ad_id seul) ne met a jour le relais que s il est encore actif,
          en gardant son horodatage initial ; elle ne ressuscite jamais un relais expire. */
       if (nouveauContact) {
-        try { localStorage.setItem(HANDOFF, JSON.stringify({ t: Date.now(), c: campaign })); } catch (e) {}
+        try { (window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).setItem(HANDOFF, JSON.stringify({ t: Date.now(), c: campaign })); } catch (e) {}
       } else if (handoffTs) {
-        try { localStorage.setItem(HANDOFF, JSON.stringify({ t: handoffTs, c: campaign })); } catch (e) {}
+        try { (window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).setItem(HANDOFF, JSON.stringify({ t: handoffTs, c: campaign })); } catch (e) {}
       }
     }
   }
@@ -107,16 +107,17 @@
     referrer: ref
   };
 
-  if (enabled) {
+  if(enabled){var startConsentedGA=function(){
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments); };
+    window.mbFunnel && window.mbFunnel.prepareConsentMode();
     gtag('js', new Date());
     gtag('config', GA);
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA);
     document.head.appendChild(s);
-  }
+  };if(window.mbFunnel)window.mbFunnel.whenGranted(startConsentedGA);}
 
   function ctaLocation(a) {
     return a.closest('header') ? 'header'

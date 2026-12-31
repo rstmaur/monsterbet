@@ -77,6 +77,9 @@ var mail = 'buyer+checkout@example.com';
     });
 
     var ctx = await browser.createBrowserContext(); var page = await ctx.newPage();
+    await page.evaluateOnNewDocument(function () {
+      try { localStorage.setItem('mb_consent', JSON.stringify({choice:'granted',timestamp:new Date().toISOString()})); } catch (e) {}
+    });
     await sleep(200);
     if (!page.__guarded) { page.__guarded = true; await guard(page); }
 

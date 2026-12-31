@@ -13,16 +13,17 @@
   var ref = '(direct)';
   try { if (document.referrer) ref = new URL(document.referrer).origin; } catch (e) {}
 
-  if (enabled) {
+  if(enabled){var startConsentedGA=function(){
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments); };
+    window.mbFunnel && window.mbFunnel.prepareConsentMode();
     gtag('js', new Date());
     gtag('config', GA, { page_location: cleanUrl, page_referrer: ref === '(direct)' ? '' : ref });
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA);
     document.head.appendChild(s);
-  }
+  };if(window.mbFunnel)window.mbFunnel.whenGranted(startConsentedGA);}
 
   var payload = {
     page_path: window.location.pathname,
@@ -31,5 +32,5 @@
     transport_type: 'beacon'
   };
   if (!enabled) { (window.mbAnalyticsDebug = window.mbAnalyticsDebug || []).push(['whop_thank_you_view', payload]); return; }
-  if (typeof window.gtag === 'function') window.gtag('event', 'whop_thank_you_view', payload);
+  if (window.mbFunnel) window.mbFunnel.send('whop_thank_you_view', payload);
 })();

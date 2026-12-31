@@ -25,6 +25,41 @@
     plan_H6s6AeCBGTVY1: 770
   };
 
+  var CONSENT_KEY = 'mb_consent';
+  var consent = '';
+  try {
+    var storedConsent = JSON.parse(window.localStorage.getItem(CONSENT_KEY) || 'null');
+    if (storedConsent && (storedConsent.choice === 'granted' || storedConsent.choice === 'denied') &&
+        typeof storedConsent.timestamp === 'string') consent = storedConsent.choice;
+  } catch (e) {}
+
+  function granted() { return consent === 'granted'; }
+  function removeTrackingData() {
+    try {
+      (document.cookie ? document.cookie.split(';') : []).forEach(function (part) {
+        var name = part.split('=')[0].replace(/^\s+|\s+$/g, '');
+        if (/^(_ga($|_)|_gid$|_gat($|_)|_gcl_|_fbc$|_fbp$)/.test(name)) {
+          var domains = ['', host];
+          var bits = host.split('.');
+          if (bits.length > 1) domains.push(bits.slice(-2).join('.'));
+          domains.forEach(function (d) {
+            document.cookie = name + '=; Max-Age=0; Path=/; SameSite=Lax' +
+              (d ? '; Domain=' + d : '') + (window.location.protocol === 'https:' ? '; Secure' : '');
+          });
+        }
+      });
+    } catch (e) {}
+    ['localStorage', 'sessionStorage'].forEach(function (type) {
+      try {
+        window[type].removeItem('mb_fbclid');
+        window[type].removeItem('mb_fbclid_handoff');
+        window[type].removeItem('mb_campaign');
+        window[type].removeItem('mb_campaign_handoff');
+      } catch (e) {}
+    });
+  }
+  if (!granted()) removeTrackingData();
+
   var KEYS = ['utm_id', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ad_id'];
 
   function unresolved(v) {
@@ -68,6 +103,8 @@
   var urlClick = query.get('fbclid') || '';
   if (unresolved(urlClick)) urlClick = '';
   var newCampaign = KEYS.slice(0, 4).some(function (k) { return !!query.get(k); });
+  function captureFbclid() {
+  fbclid = '';
   if (urlClick) {
     fbclid = urlClick;
     var existing = readCookie('_fbc');
@@ -92,6 +129,8 @@
     if (saved && saved.value && !unresolved(saved.value)) fbclid = String(saved.value);
   }
 
+  }
+  if (granted()) captureFbclid();
   var campaign = null;
   function setCampaign(c) { campaign = c; }
   function context() {
@@ -137,7 +176,13 @@
         }
         return true;
       });
-      if (fbclid && u.searchParams.get('fbclid') !== fbclid) {
+      if (!granted()) {
+        parts = parts.filter(function (part) {
+          if (part.split('=')[0] === 'fbclid') { changed = true; return false; }
+          return true;
+        });
+      }
+      if (granted() && fbclid && u.searchParams.get('fbclid') !== fbclid) {
         parts = parts.filter(function (part) { return part.split('=')[0] !== 'fbclid'; });
         parts.push('fbclid=' + encodeURIComponent(fbclid));
         changed = true;
@@ -158,6 +203,7 @@
 
   var metaEnabled = production && /^\d+$/.test(META_PIXEL_ID);
   function meta(name, params, id) {
+    if (!granted()) return;
     try {
       if (!production) {
         (window.mbMetaDebug = window.mbMetaDebug || []).push([name, params || {}, id]);
@@ -180,7 +226,42 @@
     return out;
   }
 
+  var pendingGA = [];
+  var gaStarts = [];
+  function whenGranted(fn) {
+    if (granted()) fn();
+    else gaStarts.push(fn);
+  }
+  function prepareConsentMode() {
+    window.dataLayer = window.dataLayer || [];
+    var g = window.gtag || function () {};
+    if (!window.gtag || !window.__mbGtagReady) {
+      g = function () { window.dataLayer.push(arguments); };
+      window.gtag = g;
+    }
+    window['ga-disable-G-5VBBKZWLYL'] = false;
+    window.gtag('consent', 'default', {
+      ad_storage: 'denied',
+      analytics_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
+    window.gtag('consent', 'update', {
+      ad_storage: 'granted',
+      analytics_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted'
+    });
+    window.__mbGtagReady = true;
+  }
+
   function send(name, params) {
+    if (!granted()) {
+      /* Only the thank-you page's initial view waits for consent.
+         Other activity before consent is not recorded. */
+      if (consent === '' && name === 'whop_thank_you_view') pendingGA.push([name, params]);
+      return;
+    }
     try {
       var payload = Object.assign(context(), sanitize(params), { transport_type: 'beacon' });
       if (!production) {
@@ -192,6 +273,7 @@
   }
 
   function lead(params) {
+    if (!granted()) return;
     var id = eventId('lead');
     send('generate_lead', Object.assign({}, params, { event_id: id }));
     var data = { content_name: params.lead_source || 'lead' };
@@ -233,6 +315,7 @@
   }
 
   function checkout(a, checkoutPath) {
+    if (!granted()) return function (go) { go(); };
     var i = ctaInfo(a);
     var id = eventId('checkout');
     var common = Object.assign({}, i.payload, {
@@ -297,6 +380,10 @@
     } catch (e) {}
   }
 
+  var trackingStarted = false;
+  function startTracking() {
+    if (trackingStarted || !granted()) return;
+    trackingStarted = true;
   var pageViewId = eventId('pageview');
   if (metaEnabled) {
     var f = window;
@@ -322,7 +409,30 @@
   }
   meta('PageView', {}, pageViewId);
 
+    var pending = pendingGA;
+    pendingGA = [];
+    pending.forEach(function (item) { send(item[0], item[1]); });
+  }
+  function campaignStorage(type) {
+    return {
+      getItem: function (key) {
+        if (!granted()) return null;
+        return window[type].getItem(key);
+      },
+      setItem: function (key, value) {
+        if (granted()) window[type].setItem(key, value);
+      },
+      removeItem: function (key) {
+        if (granted()) window[type].removeItem(key);
+      }
+    };
+  }
+
   window.mbFunnel = {
+    granted: granted,
+    whenGranted: whenGranted,
+    prepareConsentMode: prepareConsentMode,
+    campaignStorage: campaignStorage,
     unresolved: unresolved,
     clean: clean,
     setCampaign: setCampaign,
@@ -346,6 +456,7 @@
 
   var sentDepth = {};
   function onScroll() {
+    if (!granted()) return;
     var doc = document.documentElement;
     var body = document.body || doc;
     var height = Math.max(doc.scrollHeight, body.scrollHeight, doc.offsetHeight, body.offsetHeight);
@@ -363,4 +474,208 @@
   }
   window.addEventListener('scroll', onScroll, { passive: true });
 
+
+  /* ---- Consent banner ---- */
+  startTracking();
+
+  var style = document.createElement('style');
+  style.textContent =
+    '#mb-consent{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:900;max-width:760px;margin:0 auto;padding:14px 16px;box-sizing:border-box;background:#171023;color:#fff;border:1px solid #8b5cf6;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.38);font-family:Inter,Archivo,"Public Sans",Arial,sans-serif;text-align:left;max-height:60vh;overflow:auto}' +
+    '#mb-consent *{box-sizing:border-box}' +
+    '#mb-consent .mbc-row{display:flex;align-items:center;gap:16px}' +
+    '#mb-consent p{margin:0;flex:1;color:#f3edff;font-size:13px;line-height:1.45}' +
+    '#mb-consent .mbc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 0 240px}' +
+    '#mb-consent button{min-height:42px;padding:8px 14px;border:1px solid #b69cff;border-radius:9px;background:#6d3df0;color:#fff;font:700 14px Inter,Archivo,"Public Sans",Arial,sans-serif;cursor:pointer}' +
+    '#mb-consent button:hover{background:#7c4dff}' +
+    '#mb-consent button:focus-visible,.mbc-preferences:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #6d3df0}' +
+    'html.mb-consent-open .sticky-cta{visibility:hidden!important}' +
+    'body.mb-consent-pad{padding-bottom:var(--mb-consent-space,0px)!important;scroll-padding-bottom:var(--mb-consent-space,0px)}' +
+    'html.mb-consent-open{scroll-padding-bottom:var(--mb-consent-space,0px)}' +
+    '.mbc-preferences{display:inline;margin:10px 0 0;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}' +
+    '@media(max-width:600px){#mb-consent{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:11px 12px}#mb-consent .mbc-row{display:block}#mb-consent .mbc-actions{margin-top:9px;width:100%}#mb-consent button{min-height:40px}}';
+  document.head.appendChild(style);
+
+  var banner = null;
+  var returnFocus = null;
+  function resizeConsent() {
+    if (!banner) return;
+    var height = Math.ceil(banner.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--mb-consent-space', (height + 24) + 'px');
+  }
+  function hideBanner() {
+    if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+    banner = null;
+    document.documentElement.classList.remove('mb-consent-open');
+    if (document.body) document.body.classList.remove('mb-consent-pad');
+    document.documentElement.style.removeProperty('--mb-consent-space');
+  }
+
+  function saveChoice(choice) {
+    consent = choice;
+    try {
+      window.localStorage.setItem(CONSENT_KEY, JSON.stringify({
+        choice: choice,
+        timestamp: new Date().toISOString()
+      }));
+    } catch (e) {}
+  }
+
+  function activate() {
+    captureFbclid();
+    if (campaign && Object.keys(campaign).length) {
+      storeSet('sessionStorage', 'mb_campaign', campaign);
+      if (hasCampaignUrl()) {
+        storeSet('localStorage', 'mb_campaign_handoff', { t: now, c: campaign });
+      } else {
+        var existingHandoff = storeGet('localStorage', 'mb_campaign_handoff');
+        if (!existingHandoff || Date.now() - existingHandoff.t >= 1800000) {
+          storeSet('localStorage', 'mb_campaign_handoff', { t: now, c: campaign });
+        }
+      }
+    }
+    var starts = gaStarts;
+    gaStarts = [];
+    starts.forEach(function (fn) {
+      try { fn(); } catch (e) {}
+    });
+    startTracking();
+    decorateAll();
+  }
+  function hasCampaignUrl() {
+    return KEYS.some(function (k) { return !!query.get(k); });
+  }
+
+  function stopTracking(reload) {
+    pendingGA = [];
+    fbclid = '';
+    window['ga-disable-G-5VBBKZWLYL'] = true;
+    try {
+      if (typeof window.gtag === 'function') {
+        window.gtag('consent', 'update', {
+          ad_storage: 'denied',
+          analytics_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied'
+        });
+      }
+      if (typeof window.fbq === 'function') window.fbq('consent', 'revoke');
+    } catch (e) {}
+    removeTrackingData();
+    Array.prototype.forEach.call(document.querySelectorAll('a[href*="whop.com/checkout/"]'), function (a) {
+      var next = decorate(a.href);
+      if (next !== a.href) a.href = next;
+    });
+    /* Reload to unload tracking scripts that already ran. */
+    if (reload && trackingStarted) {
+      if (!persistedConsent()) return;
+      window.location.reload();
+    }
+  }
+  function persistedConsent() {
+    try {
+      var v = JSON.parse(window.localStorage.getItem(CONSENT_KEY) || 'null');
+      return !!v && v.choice === consent;
+    } catch (e) { return false; }
+  }
+
+  function choose(choice) {
+    var previous = consent;
+    saveChoice(choice);
+    hideBanner();
+    if (returnFocus && returnFocus.focus) {
+      try { returnFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    returnFocus = null;
+    if (choice === 'granted') {
+      if (!trackingStarted) activate();
+    } else {
+      stopTracking(previous === 'granted');
+    }
+  }
+
+  function showBanner(reopened) {
+    if (banner || !document.body) return;
+    returnFocus = reopened ? document.activeElement : null;
+    banner = document.createElement('div');
+    banner.id = 'mb-consent';
+    banner.lang = 'fr';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', 'Préférences cookies');
+
+    var row = document.createElement('div');
+    row.className = 'mbc-row';
+    var text = document.createElement('p');
+    text.textContent = 'Nous utilisons des cookies de Google Analytics et de Meta pour mesurer l’audience et nos publicités. Vous pouvez utiliser le site quel que soit votre choix.';
+    var actions = document.createElement('div');
+    actions.className = 'mbc-actions';
+
+    [['Refuser', 'denied'], ['Accepter', 'granted']].forEach(function (item) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item[0];
+      button.setAttribute('data-consent', item[1]);
+      button.addEventListener('click', function () { choose(item[1]); });
+      actions.appendChild(button);
+    });
+    row.appendChild(text);
+    row.appendChild(actions);
+    banner.appendChild(row);
+    document.body.appendChild(banner);
+    document.documentElement.classList.add('mb-consent-open');
+    document.body.classList.add('mb-consent-pad');
+    resizeConsent();
+    if (reopened) actions.querySelector('button').focus({ preventScroll: true });
+  }
+
+  function mountConsent() {
+    var footer = document.querySelector('footer');
+    var wrap = document.createElement('p');
+    wrap.style.margin = '12px 0 0';
+    var pref = document.createElement('button');
+    pref.type = 'button';
+    pref.className = 'mbc-preferences';
+    pref.lang = 'fr';
+    pref.textContent = 'Préférences cookies';
+    pref.style.margin = '0';
+    pref.addEventListener('click', function () { showBanner(true); });
+    wrap.appendChild(pref);
+    if (footer) (footer.querySelector('.wrap') || footer).appendChild(wrap);
+    else if (document.body) document.body.appendChild(wrap);
+    if (!consent) showBanner(false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountConsent);
+  else window.setTimeout(mountConsent, 0);
+  window.addEventListener('resize', resizeConsent);
+
+  window.addEventListener('storage', function (e) {
+    if (e.key !== CONSENT_KEY) return;
+    var next = '';
+    try {
+      var value = JSON.parse(e.newValue || 'null');
+      if (value && (value.choice === 'granted' || value.choice === 'denied')) next = value.choice;
+    } catch (err) {}
+    if (next === consent) return;
+    var previous = consent;
+    consent = next;
+    hideBanner();
+    if (next === 'granted') {
+      if (!trackingStarted) activate();
+    } else {
+      stopTracking(previous === 'granted');
+      if (!next) showBanner(false);
+    }
+  });
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    try {
+      var v = JSON.parse(window.localStorage.getItem(CONSENT_KEY) || 'null');
+      var current = v && v.choice ? v.choice : '';
+      if (current !== consent) {
+        consent = current;
+        if (trackingStarted && current !== 'granted') stopTracking(false);
+        window.location.reload();
+      }
+    } catch (err) {}
+  });
 })();

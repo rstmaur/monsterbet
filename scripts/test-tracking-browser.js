@@ -62,6 +62,9 @@ function serve() {
   }
   try {
     var page = await browser.newPage();
+    await page.evaluateOnNewDocument(function () {
+      try { localStorage.setItem('mb_consent', JSON.stringify({choice:'granted',timestamp:new Date().toISOString()})); } catch (e) {}
+    });
     await page.setRequestInterception(true);
     page.on('request', function (req) {
       if (isGa(req.url())) { attempted.push(req.url()); req.abort('blockedbyclient'); return; }

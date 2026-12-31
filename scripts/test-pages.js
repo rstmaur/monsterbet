@@ -60,6 +60,17 @@ assert(thanksJs.includes("G-5VBBKZWLYL") && thanksJs.includes('whop_thank_you_vi
 assert(/production\s*=\s*host\s*===\s*'monsterbet\.ai'\s*\|\|\s*host\s*===\s*'www\.monsterbet\.ai'/.test(thanksJs), 'thank-you analytics run only on production');
 assert(!/['"]purchase['"]|\bvalue\s*:/.test(thanksJs), 'thank-you page sends no purchase or revenue value');
 
+const precheckout = read('js/precheckout.js');
+for (const f of ['index.html', 'b/index.html', 'verify-an-edge/index.html', 'edge-calculator/index.html']) {
+  const html = read(f);
+  assert(html.includes('/js/precheckout.js'), f + ' includes pre-checkout email step');
+  assert(html.includes('21+') && !/\b18\+/.test(html), f + ' is consistently 21+');
+}
+assert(precheckout.includes("GROUP = '144'") && precheckout.includes("source: 'monsterbet-checkout'"), 'pre-checkout step uses CyberImpact group 144');
+assert(precheckout.includes('Skip, go to checkout') && precheckout.includes('mbpc-hp'), 'pre-checkout step is skippable and has a honeypot');
+assert(!/type\s*:\s*['"]tel['"]|name\s*:\s*['"]phone['"]/.test(precheckout), 'pre-checkout step asks for no phone number');
+assert(!/\b18\+/.test(precheckout), 'pre-checkout step has no 18+');
+
 const pdf = fs.readFileSync(path.join(root, 'guides/how-to-verify-an-edge.pdf'));
 assert(pdf.slice(0, 5).toString() === '%PDF-', 'PDF starts with %PDF-');
 assert(pdf.length > 50000 && pdf.length < 400000, 'PDF is present and reasonably light (' + pdf.length + ' bytes)');

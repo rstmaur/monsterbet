@@ -120,8 +120,11 @@ function serve() {
 
     await page.click('a[data-product="monstergpt_weekly"]');
     assert('one whop_cta_click after one click', (await count('whop_cta_click')) === 1);
+    assert('first checkout click opens the pre-checkout step', await page.$eval('#mb-precheckout', function (n) { return !!n; }).catch(function () { return false; }));
+    await page.click('#mb-precheckout .mbpc-close');
     await page.click('a[data-product="monstergpt_weekly"]');
     assert('a second click is a second event, still one per click', (await count('whop_cta_click')) === 2);
+    await page.click('#mb-precheckout .mbpc-close');
     var whopPayload = await page.evaluate(function () {
       return window.mbAnalyticsDebug.filter(function (row) { return row[0] === 'whop_cta_click'; })[0][1];
     });

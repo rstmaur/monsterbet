@@ -697,6 +697,244 @@ async function checkSignup(file, scenario) {
   }
 }
 
+
+/* Pre-checkout email step: run the real script with a minimal DOM. */
+var precheckoutSource = fs.readFileSync(path.join(root, 'js/precheckout.js'), 'utf8');
+async function precheckoutEnv(opts) {
+  opts = opts || {};
+  var local = opts.blocked ? brokenStore() : store();
+  if (opts.saved) local.setItem('mb_guide_email', opts.saved);
+  var timers = [], requests = [], navigations = [], popups = [];
+  var doc, win;
+
+  function Node(tag) {
+    this.tagName = tag.toUpperCase(); this.nodeType = tag === 'svg' ? 1 : 1;
+    this.attrs = {}; this.children = []; this.parentNode = null; this.parentElement = null;
+    this.listeners = {}; this.style = {}; this.value = ''; this.checked = false;
+    this.disabled = false; this.textContent = '';
+  }
+  Node.prototype.setAttribute = function (k, v) {
+    this.attrs[k] = String(v);
+    if (k === 'id') this.id = String(v);
+    if (k === 'href') this.href = String(v);
+  };
+  Node.prototype.getAttribute = function (k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; };
+  Node.prototype.removeAttribute = function (k) { delete this.attrs[k]; };
+  Node.prototype.appendChild = function (n) { n.parentNode = this; n.parentElement = this; this.children.push(n); return n; };
+  Node.prototype.removeChild = function (n) { this.children = this.children.filter(function (c) { return c !== n; }); n.parentNode = null; n.parentElement = null; };
+  Node.prototype.contains = function (n) { for (; n; n = n.parentNode) if (n === this) return true; return false; };
+  Node.prototype.closest = function (sel) {
+    for (var n = this; n; n = n.parentNode) {
+      if (sel === 'a[href]' && n.tagName === 'A' && n.getAttribute('href') !== null) return n;
+    }
+    return null;
+  };
+  Node.prototype.addEventListener = function (type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); };
+  Node.prototype.removeEventListener = function (type, fn) { this.listeners[type] = (this.listeners[type] || []).filter(function (f) { return f !== fn; }); };
+  Node.prototype.focus = function () { doc.activeElement = this; };
+  Node.prototype.find = function (pred) {
+    var out = [];
+    (function walk(n) { if (pred(n)) out.push(n); n.children.forEach(walk); })(this);
+    return out;
+  };
+  function emit(target, type, extra) {
+    var e = Object.assign({ type: type, target: target, button: 0, defaultPrevented: false,
+      preventDefault: function () { this.defaultPrevented = true; } }, extra || {});
+    var chain = [];
+    if (target === doc) chain = [doc];
+    else {
+      for (var n = target; n; n = n.parentNode) chain.push(n);
+      if (doc.body.contains(target)) chain.push(doc);
+    }
+    chain.forEach(function (n) { (n.listeners[type] || []).slice().forEach(function (fn) { fn(e); }); });
+    return e;
+  }
+  doc = new Node('document');
+  doc.head = new Node('head'); doc.body = new Node('body');
+  doc.addEventListener = Node.prototype.addEventListener.bind(doc);
+  doc.createElement = function (tag) { return new Node(tag); };
+  doc.getElementById = function (id) {
+    return doc.head.find(function (n) { return n.id === id; }).concat(doc.body.find(function (n) { return n.id === id; }))[0] || null;
+  };
+  var url = opts.url || 'https://monsterbet.ai/b/?utm_source=facebook&ad_id=42';
+  var loc = new URL(url);
+  win = {
+    location: { href: loc.href, hostname: loc.hostname, pathname: loc.pathname, search: loc.search,
+      assign: function (u) { navigations.push(u); } },
+    listeners: {},
+    addEventListener: Node.prototype.addEventListener,
+    dispatchEvent: function (e) { (this.listeners[e.type] || []).forEach(function (fn) { fn(e); }); return true; },
+    open: function () {
+      if (opts.popupBlocked) return null;
+      var p = { closed: false, opener: win, document: { title: '', body: { textContent: '' } },
+        location: { replace: function (u) { navigations.push(u); } } };
+      popups.push(p); return p;
+    },
+    fetch: function (endpoint, init) {
+      requests.push({ endpoint: endpoint, init: init, body: JSON.parse(init.body) });
+      if (opts.mode === 'throw') throw new Error('fetch failed');
+      if (opts.mode === 'network') return Promise.reject(new Error('offline'));
+      if (opts.mode === 'timeout') return new Promise(function () {});
+      return Promise.resolve({ ok: opts.mode !== 'server', status: opts.mode === 'server' ? 500 : 200 });
+    }
+  };
+  function setT(fn, ms) { timers.push({ fn: fn, ms: ms, cleared: false }); return timers.length; }
+  function clearT(id) { if (timers[id - 1]) timers[id - 1].cleared = true; }
+  new Function('window', 'document', 'localStorage', 'URL', 'CustomEvent', 'AbortController', 'setTimeout', 'clearTimeout', precheckoutSource)(
+    win, doc, local, URL, CustomEvent, AbortController, setT, clearT);
+
+  var href = opts.href || 'https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic&utm_source=facebook&utm_campaign=nfl+research&ad_id=42#checkout';
+  var a = new Node('a');
+  a.setAttribute('href', href);
+  a.setAttribute('target', opts.sameTab ? '_self' : '_blank');
+  a.setAttribute('data-product', 'arbitrage_pro');
+  a.setAttribute('data-plan-id', 'plan_doi8pWTmGnEFr');
+  var tracking = 0;
+  a.addEventListener('click', function () { tracking += 1; });
+  doc.body.appendChild(a);
+
+  function by(id) { return doc.getElementById(id); }
+  function cls(c) { return doc.body.find(function (n) { return (n.getAttribute('class') || '').split(' ').indexOf(c) !== -1; })[0] || null; }
+  async function flush() { for (var i = 0; i < 5; i++) await new Promise(function (r) { setImmediate(r); }); }
+  return {
+    doc: doc, win: win, local: local, a: a, requests: requests, navigations: navigations, popups: popups, timers: timers,
+    tracking: function () { return tracking; },
+    modal: function () { return by('mb-precheckout'); },
+    by: by, cls: cls, flush: flush,
+    click: function (type, extra) { return emit(a, type || 'click', extra); },
+    skip: function () { return emit(cls('mbpc-skip'), 'click'); },
+    close: function () { return emit(cls('mbpc-close'), 'click'); },
+    submit: async function (v) {
+      v = v || {};
+      by('mbpc-email').value = v.email === undefined ? ' buyer+checkout@example.com ' : v.email;
+      by('mbpc-firstname').value = v.firstname || '';
+      by('mbpc-consent').checked = v.consent !== false;
+      by('mbpc-website').value = v.honey || '';
+      emit(cls('mbpc-form'), 'submit');
+      await flush();
+    },
+    expire: async function () {
+      timers.filter(function (t) { return !t.cleared; }).forEach(function (t) { t.cleared = true; t.fn(); });
+      await flush();
+    }
+  };
+}
+
+async function checkPrecheckout() {
+  console.log('\njs/precheckout.js');
+  function assert(name, cond, detail) {
+    if (cond) { passed += 1; console.log('  ok  ' + name); }
+    else { failed += 1; console.log('  FAIL  ' + name + (detail !== undefined ? ' — ' + detail : '')); }
+  }
+  var mail = 'buyer+checkout@example.com';
+  function sameWithoutEmail(actual, original) {
+    var a = new URL(actual), b = new URL(original);
+    a.searchParams.delete('email');
+    return a.pathname === b.pathname && a.hostname === b.hostname && a.hash === b.hash &&
+      a.searchParams.toString() === b.searchParams.toString();
+  }
+
+  ['index.html', 'b/index.html', 'verify-an-edge/index.html', 'edge-calculator/index.html'].forEach(function (f) {
+    var html = fs.readFileSync(path.join(root, f), 'utf8');
+    assert(f + ' loads the pre-checkout step once', html.split('<script src="/js/precheckout.js" defer><\/script>').length === 2);
+  });
+
+  var e = await precheckoutEnv();
+  var click = e.click();
+  assert('unknown visitor sees the modal and one existing tracking event', !!e.modal() && click.defaultPrevented && e.tracking() === 1);
+  assert('consent starts unchecked and first name is optional',
+    !e.by('mbpc-consent').checked && e.by('mbpc-firstname').getAttribute('required') === null &&
+    e.by('mbpc-email').getAttribute('required') !== null);
+  assert('modal has no phone field and says 21+',
+    e.modal().find(function (n) { return n.getAttribute('type') === 'tel' || n.getAttribute('name') === 'phone'; }).length === 0 &&
+    e.modal().find(function (n) { return /21\+/.test(n.textContent); }).length > 0);
+
+  await e.submit({ email: 'invalid' });
+  assert('invalid email is rejected', e.requests.length === 0 && e.navigations.length === 0 && !!e.modal());
+  await e.submit({ consent: false });
+  assert('missing consent sends and stores nothing', e.requests.length === 0 && e.local.getItem('mb_guide_email') === null && e.navigations.length === 0);
+  await e.submit();
+  var req = e.requests[0], b = req && req.body;
+  assert('submit posts once to the subscription endpoint',
+    e.requests.length === 1 && req.endpoint === 'https://api.goechoxen.com/subscribe' && req.init.method === 'POST');
+  assert('payload matches the checkout contract', !!b &&
+    b.email === mail && b.firstname === '' && b.groupId === '144' && b.consent === true &&
+    b.source === 'monsterbet-checkout' && b.product === 'arbitrage_pro' &&
+    b.plan_id === 'plan_doi8pWTmGnEFr' && !isNaN(Date.parse(b.submittedAt)) && b.page === e.win.location.href,
+    JSON.stringify(b));
+  assert('email is saved for the existing prefill', e.local.getItem('mb_guide_email') === mail);
+  assert('checkout opens once with encoded, editable email',
+    e.navigations.length === 1 && e.navigations[0].indexOf('email=buyer%2Bcheckout%40example.com') !== -1 &&
+    !new URL(e.navigations[0]).searchParams.has('email.disabled') && e.popups.length === 1 && e.popups[0].opener === null,
+    e.navigations.join(','));
+  assert('affiliate, tracking parameters and fragment are preserved',
+    e.navigations.length === 1 && sameWithoutEmail(e.navigations[0], e.a.href) &&
+    e.navigations[0].indexOf('utm_campaign=nfl+research') !== -1);
+  assert('modal closes and tracking is not duplicated', !e.modal() && e.tracking() === 1 && !e.doc.body.style.overflow);
+  var again = e.click();
+  assert('next click goes directly to checkout', !e.modal() && !again.defaultPrevented && e.tracking() === 2);
+
+  e = await precheckoutEnv({ saved: mail });
+  click = e.click();
+  assert('visitor who gave an email earlier bypasses the modal', !e.modal() && !click.defaultPrevented && e.requests.length === 0);
+
+  e = await precheckoutEnv();
+  e.win.dispatchEvent(new CustomEvent('mb:guide-email', { detail: mail }));
+  click = e.click();
+  assert('guide signup on the same page bypasses the modal', !e.modal() && !click.defaultPrevented);
+
+  e = await precheckoutEnv();
+  e.click();
+  var skip = e.skip();
+  assert('skip follows the original checkout link without saving or sending',
+    !skip.defaultPrevented && !e.modal() && e.cls('mbpc-skip') === null &&
+    e.requests.length === 0 && e.local.getItem('mb_guide_email') === null);
+
+  e = await precheckoutEnv();
+  e.click();
+  var skipLink = e.cls('mbpc-skip');
+  assert('skip link keeps affiliate and tracking parameters', skipLink.href === e.a.href && skipLink.getAttribute('target') === '_blank');
+  e.close();
+  assert('closing the modal stays on the page and stores nothing', !e.modal() && e.requests.length === 0 && e.navigations.length === 0);
+
+  for (var mode of ['server', 'network', 'throw', 'timeout']) {
+    e = await precheckoutEnv({ mode: mode });
+    e.click();
+    await e.submit({ firstname: 'Alex' });
+    if (mode === 'timeout') {
+      assert('timeout waits three seconds before continuing',
+        e.navigations.length === 0 && e.timers.length === 1 && e.timers[0].ms === 3000);
+      await e.expire();
+    }
+    assert(mode + ': buyer still reaches checkout with email',
+      e.requests.length === 1 && e.requests[0].body.firstname === 'Alex' &&
+      e.navigations.length === 1 && new URL(e.navigations[0]).searchParams.get('email') === mail &&
+      sameWithoutEmail(e.navigations[0], e.a.href));
+  }
+
+  e = await precheckoutEnv();
+  e.click();
+  await e.submit({ honey: 'spam' });
+  assert('honeypot sends and stores nothing', e.requests.length === 0 && e.local.getItem('mb_guide_email') === null &&
+    e.navigations.length === 1 && e.navigations[0] === e.a.href);
+
+  e = await precheckoutEnv({ blocked: true, popupBlocked: true });
+  e.click();
+  await e.submit();
+  assert('blocked storage and blocked popup still continue to prefilled checkout',
+    e.navigations.length === 1 && new URL(e.navigations[0]).searchParams.get('email') === mail);
+  click = e.click();
+  assert('blocked storage still remembers the email for this page', !e.modal() && !click.defaultPrevented);
+
+  e = await precheckoutEnv({ href: 'https://example.com/checkout/plan_test/?a=xentraffic' });
+  click = e.click();
+  assert('non-Whop links are not intercepted', !e.modal() && !click.defaultPrevented);
+
+  e = await precheckoutEnv();
+  click = e.click('auxclick', { button: 1 });
+  assert('middle click also shows the pre-checkout step', !!e.modal() && click.defaultPrevented);
+}
+
 /* ---------------------------------------------------------------- main */
 var FILES = ['index.html', 'js/whop-cta.js', 'b/js/variant-b.js'];
 var failed = 0;
@@ -717,6 +955,7 @@ FILES.forEach(function (file) {
       await checkSignup(f, scenario);
     }
   }
+  await checkPrecheckout();
   console.log('\n' + passed + ' passed, ' + failed + ' failed, across ' + FILES.length + ' copies');
   if (failed) {
     console.log('The same logic lives in all three files; a failure in one is a drift between them.');

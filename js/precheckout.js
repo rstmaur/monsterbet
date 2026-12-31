@@ -153,7 +153,7 @@
     form.appendChild(hp);
 
     var consentLabel = el('label', { for: 'mbpc-consent', class: 'mbpc-consent' });
-    var consent = el('input', { id: 'mbpc-consent', name: 'consent', type: 'checkbox', value: 'true', required: '' });
+    var consent = el('input', { id: 'mbpc-consent', name: 'consent', type: 'checkbox', value: 'true', required: '', checked: '' });
     consentLabel.appendChild(consent);
     consentLabel.appendChild(el('span', {}, 'I agree to receive MonsterBet emails and can unsubscribe at any time.'));
     form.appendChild(consentLabel);

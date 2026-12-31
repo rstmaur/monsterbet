@@ -125,7 +125,7 @@ var mail = 'buyer+checkout@example.com';
       opts = opts || {};
       await page.type('#mbpc-email', opts.email || mail);
       if (opts.firstname) await page.type('#mbpc-firstname', opts.firstname);
-      if (opts.consent !== false) await page.click('#mbpc-consent');
+      if (opts.consent === false) await page.click('#mbpc-consent'); // box is checked by default; click unchecks it
       await page.click('#mb-precheckout .mbpc-submit');
     }
 

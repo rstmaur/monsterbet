@@ -14,7 +14,7 @@ assert(calc.includes('21+'), 'calculator says 21+');
 const guide = read('verify-an-edge/index.html');
 assert(guide.includes('id="guideFirstName"') && guide.includes('id="guideEmail"'), 'guide page asks for first name and email');
 assert(guide.includes('guide-signup.js'), 'guide page loads signup JS');
-assert(/id="guideConsent"[^>]*type="checkbox"/.test(guide) && !/id="guideConsent"[^>]*\schecked/.test(guide), 'guide consent checkbox exists and is unchecked by default');
+assert(/id="guideConsent"[^>]*type="checkbox"/.test(guide) && /id="guideConsent"[^>]*\schecked/.test(guide), 'guide consent checkbox exists and is checked by default (Rémi, Dec 30 2026)');
 assert(guide.includes('I agree to receive MonsterBet emails and can unsubscribe at any time.'), 'guide consent text mentions MonsterBet emails and unsubscribe');
 assert(!guide.includes('Leave your email'), 'guide page has no legacy email wording');
 assert(guide.includes('href="/guides/how-to-verify-an-edge.pdf" download>Download the PDF again'), 'guide thank-you state links the PDF');

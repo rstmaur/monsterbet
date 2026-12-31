@@ -399,8 +399,8 @@ with sync_playwright() as p:
  for policy in policies:
    ctx,page,st=new(policy,consent=None)
    ok(page.locator('html').get_attribute('lang')==('fr' if policy==policies[0] else 'en'),policy+': correct language')
-   draft=page.get_by_text('Draft for legal review / Brouillon pour revue juridique',exact=True)
-   ok(draft.is_visible(),policy+': legal review draft banner visible')
+   ok(page.locator('.draft-banner').count()==0 and 'Draft for legal review' not in page.content(),policy+': no draft banner')
+   ok(not re.search('|'.join(['À CONF'+'IRMER','TO CONF'+'IRM']),page.content()),policy+': no remaining placeholders')
    ok(page.locator('#mb-consent').is_visible(),policy+': consent banner visible')
    no_tracking(ctx,page,st,policy+' before consent')
    ok(not any(k in storage(page) for k in ('mb_campaign','mb_fbclid','_fbc','_fbp')),policy+': no tracking storage before consent')

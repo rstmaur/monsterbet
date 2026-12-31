@@ -65,9 +65,25 @@ function serve() {
     await page.evaluateOnNewDocument(function () {
       try { localStorage.setItem('mb_consent', JSON.stringify({choice:'granted',timestamp:new Date().toISOString()})); } catch (e) {}
     });
+    var whopRequests = [];
+    function installSkipGuard() {
+      window.addEventListener('click', function (e) {
+        var skip = e.target && e.target.closest ? e.target.closest('[data-precheckout-skip]') : null;
+        if (!skip) return;
+        window.__whopExits = window.__whopExits || [];
+        window.__whopExits.push(skip.href);
+        e.preventDefault();
+      });
+    }
+    await page.evaluateOnNewDocument(installSkipGuard);
     await page.setRequestInterception(true);
     page.on('request', function (req) {
       if (isGa(req.url())) { attempted.push(req.url()); req.abort('blockedbyclient'); return; }
+      if (/^https:\/\/(www\.)?whop\.com\//.test(req.url())) {
+        whopRequests.push(req.url());
+        req.abort('blockedbyclient');
+        return;
+      }
       req.continue();
     });
     page.on('response', function (res) {
@@ -121,13 +137,36 @@ function serve() {
     assert('gtag was not installed on localhost', home.gtag === 'undefined' && home.gaScript === false);
     await shot('home-desktop');
 
+    async function exits(target) {
+      await new Promise(function (r) { setTimeout(r, 350); });
+      return target.evaluate(function () { return window.__whopExits || []; });
+    }
     await page.click('a[data-product="monstergpt_weekly"]');
-    assert('one whop_cta_click after one click', (await count('whop_cta_click')) === 1);
+    assert('opening checkout fires no whop_cta_click or begin_checkout',
+      (await count('whop_cta_click')) === 0 && (await count('begin_checkout')) === 0);
     assert('first checkout click opens the pre-checkout step', await page.$eval('#mb-precheckout', function (n) { return !!n; }).catch(function () { return false; }));
     await page.click('#mb-precheckout .mbpc-close');
-    await page.click('a[data-product="monstergpt_weekly"]');
-    assert('a second click is a second event, still one per click', (await count('whop_cta_click')) === 2);
-    await page.click('#mb-precheckout .mbpc-close');
+    assert('closing checkout fires no whop_cta_click or begin_checkout',
+      (await count('whop_cta_click')) === 0 && (await count('begin_checkout')) === 0);
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      await page.click('a[data-product="monstergpt_weekly"]');
+      assert('checkout click ' + attempt + ' opens the modal without a checkout event',
+        (await count('begin_checkout')) === attempt - 1);
+      await page.click('#mb-precheckout .mbpc-skip');
+      var exited = await exits(page);
+      assert('Whop exit ' + attempt + ' fires one whop_cta_click and one begin_checkout per exit',
+        exited.length === attempt && exited[attempt - 1].indexOf('https://whop.com/checkout/') === 0 &&
+        (await count('whop_cta_click')) === attempt && (await count('begin_checkout')) === attempt);
+    }
+    var beginPayload = await page.evaluate(function () {
+      var rows = (window.mbAnalyticsDebug || []).filter(function (row) { return row[0] === 'begin_checkout'; });
+      return rows.length ? rows[0][1] : {};
+    });
+    assert('begin_checkout carries currency, value, items and checkout path',
+      beginPayload.currency === 'USD' && typeof beginPayload.value === 'number' &&
+      Array.isArray(beginPayload.items) && beginPayload.items.length > 0 &&
+      beginPayload.checkout_path === 'skip');
+
     var whopPayload = await page.evaluate(function () {
       return window.mbAnalyticsDebug.filter(function (row) { return row[0] === 'whop_cta_click'; })[0][1];
     });
@@ -200,6 +239,65 @@ function serve() {
       return fetch(p).then(function (r) { return r.status; });
     }, 'http://127.0.0.1:' + port + '/guides/how-to-verify-an-edge.pdf');
     assert('local PDF responds 200', pdfStatus === 200, String(pdfStatus));
+
+    /* A separate browser context has no saved consent. */
+    for (var choice of ['first visit', 'denied']) {
+      var context = await (browser.createBrowserContext ? browser.createBrowserContext() : browser.createIncognitoBrowserContext());
+      try {
+        var visitor = await context.newPage();
+        var visitorWhop = 0;
+        var visitorTracking = [];
+        await visitor.setRequestInterception(true);
+        visitor.on('request', function (req) {
+          var u = req.url();
+          if (isGa(u) || /connect\.facebook\.net|facebook\.com/.test(u)) {
+            visitorTracking.push(u); req.abort('blockedbyclient'); return;
+          }
+          if (/^https:\/\/(www\.)?whop\.com\//.test(u)) {
+            visitorWhop++; req.respond({ status: 204, body: '' }); return;
+          }
+          req.continue();
+        });
+        await visitor.evaluateOnNewDocument(installSkipGuard);
+        await visitor.goto(homeUrl, { waitUntil: 'networkidle0', timeout: 30000 });
+        assert(choice + ': consent banner is visible', !!(await visitor.$('#mb-consent')));
+        if (choice === 'denied') await visitor.click('#mb-consent [data-consent="denied"]');
+        await visitor.click('a[data-product="monstergpt_weekly"]');
+        await visitor.click('#mb-precheckout .mbpc-skip');
+        visitorWhop = (await exits(visitor)).length;
+        var visitorState = await visitor.evaluate(function () {
+          return {
+            checkout: (window.mbAnalyticsDebug || []).filter(function (row) {
+              return row[0] === 'whop_cta_click' || row[0] === 'begin_checkout';
+            }).length,
+            gtag: typeof window.gtag,
+            fbq: typeof window.fbq,
+            cookie: document.cookie
+          };
+        });
+        assert(choice + ': visitor reaches Whop without tracking',
+          visitorWhop === 1 && visitorState.checkout === 0 && visitorTracking.length === 0 &&
+          visitorState.gtag === 'undefined' && visitorState.fbq === 'undefined' &&
+          !/_(ga|fbc|fbp)/.test(visitorState.cookie));
+
+        if (choice === 'denied') await visitor.click('footer .mbc-preferences');
+        await visitor.click('#mb-consent [data-consent="granted"]');
+        await visitor.click('a[data-product="monstergpt_weekly"]');
+        await visitor.click('#mb-precheckout .mbpc-skip');
+        visitorWhop = (await exits(visitor)).length;
+        var accepted = await visitor.evaluate(function () {
+          var rows = window.mbAnalyticsDebug || [];
+          return {
+            click: rows.filter(function (row) { return row[0] === 'whop_cta_click'; }).length,
+            begin: rows.filter(function (row) { return row[0] === 'begin_checkout'; }).length
+          };
+        });
+        assert(choice + ': after accepting, the next Whop exit fires both checkout events',
+          visitorWhop === 2 && accepted.click === 1 && accepted.begin === 1);
+      } finally {
+        await context.close();
+      }
+    }
 
     var beforeProbe = attempted.length;
     await page.evaluate(function () {

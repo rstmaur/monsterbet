@@ -86,7 +86,9 @@ for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 
 }
 for (const file of ['confidentialite/index.html', 'privacy/index.html']) {
   const html = read(file);
-  assert(html.includes('Draft for legal review / Brouillon pour revue juridique'), file + ' is marked as draft');
+  assert(!html.includes('draft-banner') && !/draft for legal review|brouillon pour revue juridique/i.test(html), file + ' has no draft banner');
+  assert(!new RegExp(['À CONF' + 'IRMER', 'TO CONF' + 'IRM', 'mark-confirm'].join('|'), 'i').test(html), file + ' has no remaining placeholders');
+  assert(html.includes('XenTraffic Inc.') && html.includes('1200 McGill College') && html.includes('Rémi St-Maur') && html.includes('support@xentraffic.com'), file + ' contains the operator and privacy contact');
   assert(/mbFunnel\.whenGranted/.test(html) && html.includes('G-5VBBKZWLYL'), file + ' starts GA4 only after consent');
 }
 console.log('ok', checks.length, 'checks');

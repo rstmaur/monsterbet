@@ -51,14 +51,14 @@ with sync_playwright() as p:
        f=ROOT/rel
        if not f.is_file(): return r.fulfill(status=404,body='missing')
        data=f.read_bytes()
-       if rel=='js/funnel-tracking.js' and pixel:
-         data=data.replace(b"var META_PIXEL_ID = '';",b"var META_PIXEL_ID = '123456789';")
+       if rel=='js/funnel-tracking.js' and not pixel:
+         data=data.replace(b"var META_PIXEL_ID = '2068535187154357';",b"var META_PIXEL_ID = '';")
        return r.fulfill(status=200,body=data,content_type=mimetypes.guess_type(str(f))[0] or 'application/octet-stream')
      if u.hostname=='connect.facebook.net':
        st['pixel']+=1
        return r.fulfill(status=200,content_type='application/javascript',body="""
        (function(){
-         function log(a){var v=Array.from(a);window.captureEvent({src:'meta',name:v[0]==='track'?v[1]:v[0],params:v[2]||{},id:v[3]&&v[3].eventID,href:location.href});}
+         function log(a){var v=Array.from(a);window.captureEvent({src:'meta',name:v[0]==='track'?v[1]:v[0],params:v[2]||{},pixelId:v[0]==='init'?v[1]:null,id:v[3]&&v[3].eventID,href:location.href});}
          (window.fbq.queue||[]).forEach(log);
          window.fbq.callMethod=function(){log(arguments)};
        })();""")
@@ -117,6 +117,8 @@ with sync_playwright() as p:
    ctx,page,st=new(route,query=('?email=buyer%2Bprivate%40example.com' if route=='/thank-you/' else Q))
    pv=ev(st,'PageView','meta')
    ok(len(pv)==1 and bool(pv[0]['id']),route+': one Meta PageView with event ID')
+   init=ev(st,'init','meta')
+   ok(len(init)==1 and init[0]['pixelId']=='2068535187154357',route+": fbq('init','2068535187154357')")
    if route=='/thank-you/':ok('email=' not in pv[0]['href'],'thank-you URL cleaned before Meta PageView')
    finish(ctx,st,route)
 

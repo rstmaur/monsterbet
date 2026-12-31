@@ -3,10 +3,9 @@
   'use strict';
   if (window.mbFunnel) return;
 
-  /* TODO: Rémi must provide the Meta Pixel ID for monsterbet.ai.
-     XENHIVE10 currently has only pixels dedicated to other products.
-     Meta Pixel stays disabled while this value is empty. */
-  var META_PIXEL_ID = '';
+  /* Dedicated Meta Pixel "monster" for monsterbet.ai, XENHIVE10.
+     Meta Pixel stays disabled if this value is empty. */
+  var META_PIXEL_ID = '2068535187154357';
 
   var host = window.location.hostname;
   var production = host === 'monsterbet.ai' || host === 'www.monsterbet.ai';

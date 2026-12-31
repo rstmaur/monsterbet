@@ -77,6 +77,9 @@ var mail = 'buyer+checkout@example.com';
     });
 
     var ctx = await browser.createBrowserContext(); var page = await ctx.newPage();
+    await page.evaluateOnNewDocument(function () {
+      try { localStorage.setItem('mb_consent', JSON.stringify({choice:'granted',timestamp:new Date().toISOString()})); } catch (e) {}
+    });
     await sleep(200);
     if (!page.__guarded) { page.__guarded = true; await guard(page); }
 
@@ -141,7 +144,7 @@ var mail = 'buyer+checkout@example.com';
         if (await modal()) { allOpen = false; break; }
       }
       ok(count > 0 && allOpen, route + ': all ' + count + ' Whop CTAs open the step; Escape closes it');
-      ok((await events()).length === count && state.whop.length === 0, route + ': one whop_cta_click per CTA click');
+      ok((await events()).length === 0 && state.whop.length === 0, route + ': opening and closing the modal sends no whop_cta_click');
 
       if (route === '/b/') {
         var toggled = await page.evaluate(function () {
@@ -172,7 +175,7 @@ var mail = 'buyer+checkout@example.com';
       ok(state.posts.length === 1 && state.posts[0].groupId === '144' && state.posts[0].source === 'monsterbet-checkout' &&
         state.posts[0].product === info.product && state.posts[0].plan_id === info.plan, route + ': correct subscription payload');
       ok(JSON.stringify(await events()).indexOf('buyer') === -1 &&
-         (await events()).length === count + 1, route + ': no duplicate or personal data in GA4');
+         (await events()).length === 1, route + ': no duplicate or personal data in GA4');
     }
 
     await load('/');

@@ -20,7 +20,7 @@
   var campaign = {};
   var fromUrl = {};
   var handoffTs = null;
-  try { campaign = JSON.parse(sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { campaign = {}; }
+  try { campaign = JSON.parse((window.mbFunnel?window.mbFunnel.campaignStorage('sessionStorage'):sessionStorage).getItem(STORE) || '{}') || {}; } catch (e) { campaign = {}; }
   linkKeys.forEach(function (k) {
     var v = query.get(k);
     if (v) fromUrl[k] = v.slice(0, 100);
@@ -28,7 +28,7 @@
   /* Relais de 30 min : sessionStorage ne survit pas au saut navigateur in-app -> navigateur systeme.
      Horodatage fixe a la capture initiale : une visite directe ne prolonge jamais la fenetre. */
   try {
-    var h = JSON.parse(localStorage.getItem(HANDOFF) || 'null');
+    var h = JSON.parse((window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).getItem(HANDOFF) || 'null');
     if (h && h.t && (Date.now() - h.t) < HANDOFF_MAX_AGE && h.c) {
       /* Multi-onglets : localStorage est partage entre onglets. On ne reprend l horodatage du
          relais que si la session de CET onglet est vide ou porte la meme campagne que le relais.
@@ -39,7 +39,7 @@
       if (sessionEmpty || sameAsHandoff) handoffTs = h.t;
       if (sessionEmpty) campaign = Object.assign({}, h.c);
     } else if (h) {
-      localStorage.removeItem(HANDOFF);
+      (window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).removeItem(HANDOFF);
     }
   } catch (e) {}
   var hasUrl = Object.keys(fromUrl).length > 0;
@@ -48,8 +48,16 @@
     nouveauContact = ('utm_id' in fromUrl) || ('utm_campaign' in fromUrl) || ('utm_source' in fromUrl);
     campaign = nouveauContact ? fromUrl : Object.assign({}, campaign, fromUrl);
   }
+  if (window.mbFunnel) {
+    var cleanedCampaign = window.mbFunnel.clean(campaign);
+    if (nouveauContact && !Object.keys(cleanedCampaign).length) {
+      try { (window.mbFunnel?window.mbFunnel.campaignStorage('sessionStorage'):sessionStorage).removeItem(STORE); (window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).removeItem(HANDOFF); } catch (e) {}
+    }
+    campaign = cleanedCampaign;
+    window.mbFunnel.setCampaign(campaign);
+  }
   if (Object.keys(campaign).length) {
-    try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
+    try { (window.mbFunnel?window.mbFunnel.campaignStorage('sessionStorage'):sessionStorage).setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
     /* Une URL rejouée ne doit ni remplacer ni prolonger le relais partagé. */
     var perf = window.performance;
     var nav = perf && perf.getEntriesByType && perf.getEntriesByType('navigation')[0];
@@ -59,9 +67,9 @@
          Une cle annexe (ad_id seul) ne met a jour le relais que s il est encore actif,
          en gardant son horodatage initial ; elle ne ressuscite jamais un relais expire. */
       if (nouveauContact) {
-        try { localStorage.setItem(HANDOFF, JSON.stringify({ t: Date.now(), c: campaign })); } catch (e) {}
+        try { (window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).setItem(HANDOFF, JSON.stringify({ t: Date.now(), c: campaign })); } catch (e) {}
       } else if (handoffTs) {
-        try { localStorage.setItem(HANDOFF, JSON.stringify({ t: handoffTs, c: campaign })); } catch (e) {}
+        try { (window.mbFunnel?window.mbFunnel.campaignStorage('localStorage'):localStorage).setItem(HANDOFF, JSON.stringify({ t: handoffTs, c: campaign })); } catch (e) {}
       }
     }
   }
@@ -79,16 +87,17 @@
     referrer: ref
   };
 
-  if (enabled) {
+  if(enabled){var startConsentedGA=function(){
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments); };
+    window.mbFunnel && window.mbFunnel.prepareConsentMode();
     gtag('js', new Date());
     gtag('config', GA);
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA);
     document.head.appendChild(s);
-  }
+  };if(window.mbFunnel)window.mbFunnel.whenGranted(startConsentedGA);}
 
   function send(name, params) {
     var payload = Object.assign({}, context, params, { transport_type: 'beacon' });
@@ -193,7 +202,13 @@
     linkKeys.forEach(function (key) {
       if (campaign[key]) destination.searchParams.set(key, campaign[key]);
     });
+    if (window.mbFunnel) destination = new URL(window.mbFunnel.decorate(destination.toString()));
     return prefillEmail(destination.toString());
+  }
+
+  function bindCheckout(a, getPayload) {
+    if (window.mbFunnel) window.mbFunnel.bind(a, getPayload, send);
+    else a.addEventListener('click', function () { send('whop_cta_click', getPayload()); });
   }
 
   function decorateCta(a) {
@@ -201,9 +216,9 @@
     a.dataset.ctaBound = '1';
     a.href = decorateUrl(a.href);
     bindPrefill(a);
-    a.addEventListener('click', function () {
+    bindCheckout(a, function () {
       var priceNum = parseFloat(a.dataset.price || '0');
-      send('whop_cta_click', {
+      return {
         product: String(a.dataset.product || '(not set)'),
         plan_id: String(a.dataset.planId || '(not set)'),
         billing_period: String(a.dataset.billingPeriod || '(not set)'),
@@ -213,7 +228,7 @@
         cta_location: ctaLocation(a),
         landing_variant: LANDING_VARIANT,
         destination_path: new URL(a.href).pathname
-      });
+      };
     });
     return a;
   }

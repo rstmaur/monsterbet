@@ -104,6 +104,7 @@
       }).then(function (r) {
         btn.disabled = false;
         if (!(r.res.ok && r.body && r.body.ok)) {
+          if (window.mbFunnel) window.mbFunnel.send('form_error', { form_id: 'cyberimpact_143', form_location: source, error_type: 'server' });
           setStatus(form, 'err', 'We could not save your email right now. Please try again in a moment.');
           return;
         }
@@ -114,7 +115,18 @@
             window.dispatchEvent(new CustomEvent('mb:guide-email', { detail: emailVal }));
           }
         } catch (e) {}
-        track('generate_lead', { lead_source: 'guide_pdf', form_location: source });
+        if (window.mbFunnel) {
+          var ctx = window.mbFunnel.context();
+          window.mbFunnel.lead({
+            lead_source: 'guide_pdf',
+            form_id: 'cyberimpact_143',
+            form_location: source,
+            ad_id: ctx.ad_id,
+            landing_variant: ctx.landing_variant
+          });
+        } else {
+          track('generate_lead', { lead_source: 'guide_pdf', form_location: source });
+        }
         var thanks = form.parentNode.querySelector('.guide-thanks');
         form.hidden = true;
         if (thanks) {
@@ -125,6 +137,7 @@
         startDownload(form);
       }).catch(function () {
         btn.disabled = false;
+        if (window.mbFunnel) window.mbFunnel.send('form_error', { form_id: 'cyberimpact_143', form_location: source, error_type: 'network' });
         setStatus(form, 'err', 'We could not reach the signup service. Please check your connection and try again.');
       });
     });

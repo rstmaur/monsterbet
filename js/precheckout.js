@@ -49,6 +49,20 @@
     return path + '?' + parts.join('&') + hash;
   }
 
+  var F = window.mbFunnel || null;
+  function track(name, a, extra) {
+    if (F) F.send(name, Object.assign(F.modalParams(a), extra || {}));
+  }
+  function targetUrl(href) { return F ? F.decorate(href) : href; }
+
+  /* Returns a function that performs navigation after tracking.
+     New tabs open immediately to avoid popup blockers. */
+  function recordCheckout(a, path) {
+    if (!F) return function (go) { go(); };
+    try { return F.checkout(a, path); }
+    catch (e) { return function (go) { go(); }; }
+  }
+
   window.addEventListener('mb:guide-email', function (e) {
     if (e && validEmail(e.detail)) memoryEmail = String(e.detail).trim();
   });
@@ -91,7 +105,7 @@
 
   function open(anchor) {
     if (active) return;
-    var original = anchor.href;
+    var original = targetUrl(anchor.href);
     var u = checkoutUrl(anchor);
     if (!u) return;
     var match = u.pathname.match(/\/checkout\/(plan_[^/]+)/);
@@ -173,7 +187,8 @@
       document.body.style.overflow = previousOverflow;
       if (restoreFocus && anchor.focus) { try { anchor.focus({ preventScroll: true }); } catch (e) { anchor.focus(); } }
     }
-    function navigate(url) {
+    function navigate(url, afterTracking) {
+      var schedule = afterTracking || function (go) { go(); };
       var target = null;
       try { if (popup && !popup.closed) target = popup; } catch (e) {}
       if (target) {
@@ -184,29 +199,36 @@
         return;
       }
       cleanup(false);
-      window.location.assign(url);
+      schedule(function () { window.location.assign(url); });
     }
-    function finish(url) {
+    function finish(url, checkoutPath) {
       if (done) return;
       done = true;
       if (timer !== null) clearTimeout(timer);
-      navigate(url);
+      var afterTracking = null;
+      if (!(popup && popup.closed)) afterTracking = recordCheckout(anchor, checkoutPath || 'submit');
+      navigate(url, afterTracking);
     }
-    function cancel() {
+    function cancel(reason) {
       if (done) return;
       done = true;
       if (timer !== null) clearTimeout(timer);
+      track('precheckout_close', anchor, { close_method: typeof reason === 'string' ? reason : 'close' });
       cleanup(true);
     }
     function error(input, message) {
       input.setAttribute('aria-invalid', 'true');
       status.textContent = message;
       input.focus();
+      if (F) track('form_error', anchor, {
+        form_id: 'cyberimpact_144',
+        error_type: input === email ? 'invalid_email' : 'consent_required'
+      });
     }
     function onKey(e) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (!pending) cancel();
+        if (!pending) cancel('escape');
         return;
       }
       if (e.key !== 'Tab') return;
@@ -216,20 +238,33 @@
       else if (!e.shiftKey && (i === -1 || i === items.length - 1)) { e.preventDefault(); items[0].focus(); }
     }
 
-    closeBtn.addEventListener('click', function () { if (!pending) cancel(); });
-    overlay.addEventListener('click', function (e) { if (e.target === overlay && !pending) cancel(); });
+    closeBtn.addEventListener('click', function () { if (!pending) cancel('button'); });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay && !pending) cancel('backdrop'); });
 
-    skip.addEventListener('click', function (e) {
+    skip.addEventListener('click', onSkip);
+    skip.addEventListener('auxclick', function (e) { if (e.button === 1) onSkip(e); });
+    function onSkip(e) {
       if (pending && !done) {
         e.preventDefault();
-        finish(withEmail(original, chosenEmail));
+        track('precheckout_skip', anchor);
+        finish(withEmail(original, chosenEmail), 'skip');
         return;
       }
       if (done) { e.preventDefault(); return; }
       done = true;
-      /* Let the anchor itself open checkout; skipping stores and sends nothing. */
+      /* Let the anchor itself open checkout; skipping stores and sends no email. */
+      track('precheckout_skip', anchor);
+      var afterTracking = recordCheckout(anchor, 'skip');
+      if (F && !newTab && e.type === 'click' && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        cleanup(true);
+        var destination = skip.href;
+        if (typeof destination !== 'string' || !destination) destination = original;
+        afterTracking(function () { window.location.assign(destination); });
+        return;
+      }
       cleanup(true);
-    });
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -271,6 +306,8 @@
 
       var destination = withEmail(original, emailVal);
       timer = setTimeout(function () {
+        if (done) return;
+        track('form_error', anchor, { form_id: 'cyberimpact_144', error_type: 'timeout' });
         finish(destination);
         try { if (controller) controller.abort(); } catch (err) {}
       }, TIMEOUT);
@@ -294,12 +331,39 @@
           })
         };
         if (controller) init.signal = controller.signal;
-        Promise.resolve(window.fetch(ENDPOINT, init)).then(function () {
-          finish(destination);
-        }, function () {
-          finish(destination);
-        });
+        var request = Promise.resolve(window.fetch(ENDPOINT, init));
+        if (!F) {
+          request.then(function () { finish(destination); }, function () { finish(destination); });
+        } else {
+          request.then(function (res) {
+            if (done) return;
+            var parsed;
+            try { parsed = res && typeof res.json === 'function' ? res.json() : null; }
+            catch (err) { parsed = null; }
+            return Promise.resolve(parsed).then(function (body) {
+              if (done) return;
+              if (res && res.ok && body && body.ok) {
+                F.lead(Object.assign(F.modalParams(anchor), {
+                  lead_source: 'precheckout',
+                  form_id: 'cyberimpact_144'
+                }));
+              } else {
+                track('form_error', anchor, { form_id: 'cyberimpact_144', error_type: 'server' });
+              }
+              finish(destination);
+            }, function () {
+              if (done) return;
+              track('form_error', anchor, { form_id: 'cyberimpact_144', error_type: 'server' });
+              finish(destination);
+            });
+          }, function () {
+            if (done) return;
+            track('form_error', anchor, { form_id: 'cyberimpact_144', error_type: 'network' });
+            finish(destination);
+          });
+        }
       } catch (err) {
+        track('form_error', anchor, { form_id: 'cyberimpact_144', error_type: 'network' });
         finish(destination);
       }
     });
@@ -309,6 +373,8 @@
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey, true);
     email.focus();
+    if (!F) return;
+    track('precheckout_modal_view', anchor);
   }
 
   function onClick(e) {
@@ -320,13 +386,26 @@
     if (active && (a === active || (active.contains && active.contains(a)))) return;
     var u = checkoutUrl(a);
     if (!u) return;
-    if (savedEmail() || validEmail(u.searchParams.get('email'))) return;
+    function direct() {
+      if (!F) return;
+      var destination = targetUrl(a.href);
+      if (destination !== a.href) a.href = destination;
+      var afterTracking = recordCheckout(a, 'direct');
+      var modified = e.type === 'auxclick' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+      var target = a.getAttribute('target');
+      if (!modified && (!target || target === '_self') && !e.defaultPrevented) {
+        e.preventDefault();
+        afterTracking(function () { window.location.assign(destination); });
+      }
+    }
+    if (savedEmail() || validEmail(u.searchParams.get('email'))) { direct(); return; }
     try {
       open(a);
       e.preventDefault();
     } catch (err) {
       /* If the modal cannot open, allow the original link to work. */
       active = null;
+      if (!e.defaultPrevented) direct();
     }
   }
   document.addEventListener('click', onClick, false);

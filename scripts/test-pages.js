@@ -75,4 +75,8 @@ const pdf = fs.readFileSync(path.join(root, 'guides/how-to-verify-an-edge.pdf'))
 assert(pdf.slice(0, 5).toString() === '%PDF-', 'PDF starts with %PDF-');
 assert(pdf.length > 50000 && pdf.length < 400000, 'PDF is present and reasonably light (' + pdf.length + ' bytes)');
 
+for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html', 'thank-you/index.html']) {
+  assert(read(file).split('/js/funnel-tracking.js').length === 2, file + ' loads shared funnel tracking once');
+}
+
 console.log('ok', checks.length, 'checks');

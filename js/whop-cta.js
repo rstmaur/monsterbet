@@ -46,6 +46,14 @@
     nouveauContact = ('utm_id' in fromUrl) || ('utm_campaign' in fromUrl) || ('utm_source' in fromUrl);
     campaign = nouveauContact ? fromUrl : Object.assign({}, campaign, fromUrl);
   }
+  if (window.mbFunnel) {
+    var cleanedCampaign = window.mbFunnel.clean(campaign);
+    if (nouveauContact && !Object.keys(cleanedCampaign).length) {
+      try { sessionStorage.removeItem(STORE); localStorage.removeItem(HANDOFF); } catch (e) {}
+    }
+    campaign = cleanedCampaign;
+    window.mbFunnel.setCampaign(campaign);
+  }
   if (Object.keys(campaign).length) {
     try { sessionStorage.setItem(STORE, JSON.stringify(campaign)); } catch (e) {}
     /* Une URL rejouée ne doit ni remplacer ni prolonger le relais partagé. */
@@ -200,14 +208,19 @@
   }
 
   /* data-product is e.g. monstergpt_weekly or arbitrage_pro_weekly. */
+  function bindCheckout(a, getPayload) {
+    if (window.mbFunnel) window.mbFunnel.bind(a, getPayload, send);
+    else a.addEventListener('click', function () { send('whop_cta_click', getPayload()); });
+  }
+
   function decorateCta(a) {
     if (!a || a.dataset.ctaBound === '1') return a;
     a.dataset.ctaBound = '1';
     var destination = new URL(a.href);
     linkKeys.forEach(function (key) { if (campaign[key]) destination.searchParams.set(key, campaign[key]); });
-    a.href = destination.toString();
+    a.href = window.mbFunnel ? window.mbFunnel.decorate(destination.toString()) : destination.toString();
     bindPrefill(a);
-    a.addEventListener('click', function () {
+    bindCheckout(a, function () {
       var p = String(a.dataset.product || '');
       var cut = p.lastIndexOf('_');
       var destPath = new URL(a.href).pathname;
@@ -215,7 +228,7 @@
       var planId = String(a.dataset.planId || (m ? m[1] : '(not set)'));
       var rawPrice = a.dataset.price !== undefined && a.dataset.price !== '' ? parseFloat(a.dataset.price) : PLAN_PRICES[planId];
       var priceNum = (typeof rawPrice === 'number' && !isNaN(rawPrice)) ? rawPrice : 0;
-      send('whop_cta_click', {
+      return {
         product: p,
         product_family: cut > 0 ? p.slice(0, cut) : p,
         plan_id: planId,
@@ -226,7 +239,7 @@
         cta_location: ctaLocation(a),
         landing_variant: LANDING_VARIANT,
         destination_path: destPath
-      });
+      };
     });
     return a;
   }

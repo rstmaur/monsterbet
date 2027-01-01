@@ -75,11 +75,11 @@ const pdf = fs.readFileSync(path.join(root, 'guides/how-to-verify-an-edge.pdf'))
 assert(pdf.slice(0, 5).toString() === '%PDF-', 'PDF starts with %PDF-');
 assert(pdf.length > 50000 && pdf.length < 400000, 'PDF is present and reasonably light (' + pdf.length + ' bytes)');
 
-for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html', 'thank-you/index.html', 'confidentialite/index.html', 'privacy/index.html']) {
+for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html', 'thank-you/index.html', 'confidentialite/index.html', 'privacy/index.html', 'demos/index.html']) {
   assert(read(file).split('/js/funnel-tracking.js').length === 2, file + ' loads shared funnel tracking once');
 }
 
-for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html', 'thank-you/index.html', 'confidentialite/index.html', 'privacy/index.html']) {
+for (const file of ['index.html', 'b/index.html', 'edge-calculator/index.html', 'verify-an-edge/index.html', 'thank-you/index.html', 'confidentialite/index.html', 'privacy/index.html', 'demos/index.html']) {
   const footer = (read(file).match(/<footer\b[^>]*>[\s\S]*?<\/footer>/) || [''])[0];
   const target = file.startsWith('confidentialite/') ? '/confidentialite/' : '/privacy/';
   assert(footer.includes('href="' + target + '"'), file + ' footer links to privacy policy');
@@ -91,4 +91,26 @@ for (const file of ['confidentialite/index.html', 'privacy/index.html']) {
   assert(html.includes('XenTraffic Inc.') && html.includes('1200 McGill College') && html.includes('Rémi St-Maur') && html.includes('support@xentraffic.com'), file + ' contains the operator and privacy contact');
   assert(/mbFunnel\.whenGranted/.test(html) && html.includes('G-5VBBKZWLYL'), file + ' starts GA4 only after consent');
 }
+
+const demos = read('demos/index.html');
+assert(demos.includes('/js/precheckout.js') && demos.includes('/js/whop-cta.js'), 'demos page includes checkout and affiliate tracking');
+assert(demos.includes('Research tool only. No outcome is guaranteed. 21+.') && !/\b18\+/.test(demos), 'demos page has research and 21+ compliance line');
+assert((home.match(/href="\/demos\/"/g) || []).length === 2, 'homepage navigation and teaser link to demos');
+assert(read('sitemap.xml').includes('https://monsterbet.ai/demos/'), 'sitemap includes demos');
+const demoGroups = [...demos.matchAll(/<section class="demo-group" id="([^"]+)"/g)].map(m => m[1]);
+assert(JSON.stringify(demoGroups) === JSON.stringify(['monstergpt', 'lab', 'simulator', 'markets', 'funded', 'partners']), 'demos are grouped by product');
+const demoVideos = [...demos.matchAll(/<video\b([^>]*)><source data-src="([^"]+)" type="video\/mp4">/g)];
+assert(demoVideos.length === 24 && (demos.match(/<video\b/g) || []).length === 24, 'demos page has all 24 videos');
+for (const [, attrs, src] of demoVideos) {
+  const poster = (attrs.match(/\bposter="([^"]+)"/) || [])[1];
+  assert(/\bpreload="none"/.test(attrs) && /\bmuted\b/.test(attrs) && /\bloop\b/.test(attrs) && /\bplaysinline\b/.test(attrs) && !/\bautoplay\b/.test(attrs), src + ' is muted, looping and lazy');
+  for (const asset of [src, poster]) {
+    assert(asset && asset.startsWith('/assets/videos/') && fs.existsSync(path.join(root, asset.slice(1))), asset + ' exists');
+  }
+  assert(fs.statSync(path.join(root, src.slice(1))).size <= 3000000, src + ' is at most 3 MB');
+}
+const demoCtas = [...demos.matchAll(/<a\b[^>]*href="https:\/\/whop\.com\/checkout\/[^>]*>/g)].map(m => m[0]);
+assert(demoCtas.length > 0 && demoCtas.every(a => a.includes('href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic"') && a.includes('data-product="monstergpt_weekly"')), 'demos checkout links use MonsterGPT weekly affiliate plan');
+assert(!/href\s*=\s*["']tel:/i.test(demos) && !demos.includes('G-Q0M3Q5M1GZ'), 'demos page has no phone links or stray measurement ID');
+
 console.log('ok', checks.length, 'checks');

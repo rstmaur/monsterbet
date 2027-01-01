@@ -380,12 +380,12 @@ html{scroll-padding-top:85px}
 .mgpt-video-copy .text-link{color:#c4ff43}
 .mgpt-video-player{width:100%;max-width:360px;min-width:0;margin:0 auto}
 .mgpt-video-player video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#100d1c;border:1px solid #49345f;border-radius:12px}
-.mgpt-video-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.mgpt-video-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
 .mgpt-video-actions[hidden]{display:none !important}
 .mgpt-video-actions button{min-height:44px;padding:8px 10px;border:1px solid #6d548c;border-radius:9px;background:#251a37;color:#fff;font:700 14px var(--ui);cursor:pointer}
 .mgpt-video-actions .mgpt-video-sound{background:#c4ff43;border-color:#c4ff43;color:#171023}
 .mgpt-video-actions button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.mgpt-video-player:focus-visible{outline:3px solid #c4ff43}
+.mgpt-video-player:focus-visible,.mgpt-video-player video:focus-visible{outline:3px solid #c4ff43}
 @media(max-width:800px){.mgpt-video-panel{grid-template-columns:minmax(0,1fr);gap:22px;padding:21px 12px}.mgpt-video-copy{padding-inline:6px}}
 </style>
 <link rel="stylesheet" href="/css/guide-form.css?v=7b456b5f12">
@@ -445,7 +445,7 @@ html{scroll-padding-top:85px}
 <p class="xa-src" id="xaSrc"></p>
 </div></section>
 
-<!-- Approved MonsterGPT overview video. Sources load only near the viewport. -->
+<!-- Approved MonsterGPT overview video. -->
 <section class="sec" id="monstergpt-video" aria-labelledby="mgptVideoTitle"><div class="wrap">
 <div class="mgpt-video-panel">
 <div class="mgpt-video-copy">
@@ -456,12 +456,11 @@ html{scroll-padding-top:85px}
 <a class="text-link" href="#pricing">Compare subscription options</a>
 </div>
 <div class="mgpt-video-player">
-<video id="mgptVideo" autoplay muted loop playsinline preload="none" poster="/assets/monstergpt-v5-poster.webp" width="720" height="1280" aria-label="MonsterGPT overview video with English captions" aria-describedby="mgptVideoDescription">
+<video id="mgptVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="/assets/monstergpt-v5-poster.webp" width="720" height="1280" aria-label="MonsterGPT overview video with English captions" aria-describedby="mgptVideoDescription" tabindex="0" title="Tap or click to pause or play the video">
 <source data-src="/assets/monstergpt-v5.mp4" type="video/mp4">
 </video>
 <div class="mgpt-video-actions" id="mgptVideoActions" hidden>
-<button class="mgpt-video-sound" id="mgptVideoSound" type="button" aria-controls="mgptVideo" aria-pressed="false">Turn sound on</button>
-<button id="mgptVideoToggle" type="button" aria-controls="mgptVideo">Play video</button>
+<button class="mgpt-video-sound" id="mgptVideoSound" type="button" aria-controls="mgptVideo">Unmute</button>
 </div>
 <noscript><p><a class="text-link" href="/assets/monstergpt-v5.mp4">Watch the MonsterGPT video</a></p></noscript>
 <span id="mgptVideoDescription" hidden>A viewer describes researching football matchups across multiple browser tabs, then explains how MonsterGPT organizes injuries, player roles and situational trends into one brief. MonsterGPT is research software, not a pick service. Pricing is 27 dollars a week.</span>
@@ -921,7 +920,7 @@ html{scroll-padding-top:85px}
   });
 })();
 </script>
-<script src="/js/home-video.js" defer></script>
+<script src="/js/home-video.js?v=muted-autoplay" defer></script>
 <script src="/js/precheckout.js" defer></script>
 </body>
 </html>

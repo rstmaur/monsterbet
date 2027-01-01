@@ -521,32 +521,83 @@ html{scroll-padding-top:85px}
 
 <!-- Educational tools: calculator is client-side only; guide asks for first name and email before the PDF download.
      Landing header is intentionally unchanged so the approved Meta buying path stays intact. -->
-<section class="sec" id="tools"><div class="wrap">
+<section class="sec" id="tools">
+<style>
+#tools .sec-head p{font-size:17px;line-height:1.45;margin:10px 0 0}
+#tools .tools-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+#tools .tool-card{min-width:0;padding:0 0 18px}
+#tools .tool-visual{display:flex;align-items:center;justify-content:center;margin:0 0 16px;padding:16px;background:linear-gradient(140deg,#1c1330,#39206b);border-bottom:1px solid #dfd5f3}
+#tools .ft-result{width:100%;max-width:430px;box-sizing:border-box;padding:16px;border-radius:12px;background:#fff;color:#100d1c;font:400 14px/1.35 var(--txt);box-shadow:0 12px 28px -16px rgba(0,0,0,.65)}
+#tools .ft-label{font-size:14px;font-weight:700;color:#5927bf;margin-bottom:12px}
+#tools .ft-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#tools .ft-inputs div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;background:#f4f1fa;border-radius:8px}
+#tools .ft-inputs span{font-size:14px;color:#4a5c77}
+#tools .ft-inputs strong{font:800 20px/1.1 var(--ui)}
+#tools .ft-outcome{padding:12px;background:#f2edfd;border-radius:8px}
+#tools .ft-outcome-label{font-size:15px;font-weight:700;color:#100d1c}
+#tools .ft-outcome-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:3px}
+#tools .ft-outcome-value strong{font:800 44px/1.05 var(--ui);letter-spacing:-.03em;color:#5927bf}
+#tools .ft-outcome-value span{font-size:15px;color:#40364f}
+#tools .ft-detail{margin-top:10px;font-size:14px;color:#40364f}
+#tools .tool-visual.ft-guide{background:#ede5fc}
+#tools .ft-cover{position:relative;width:100%;max-width:310px;box-sizing:border-box;min-height:244px;padding:20px 22px 18px 26px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;background:#171023;color:#fff;border-radius:4px 12px 12px 4px;border-left:7px solid #8751ed;box-shadow:0 14px 24px -12px rgba(23,16,35,.55)}
+#tools .ft-cover-brand{font:800 14px/1.2 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#c4ff43}
+#tools .ft-cover-title{font:800 30px/1.08 var(--ui);letter-spacing:-.025em;color:#fff}
+#tools .ft-cover-foot{border-top:1px solid #514064;padding-top:10px;font:600 14px/1.3 var(--txt);color:#e9e0f7}
+#tools .tool-card h3{font-size:22px;line-height:1.2;margin:0 18px 6px}
+#tools .tool-card p{font-size:15px;color:var(--mid);line-height:1.45;margin:0 18px}
+#tools .tool-card a.ft-button{display:flex;align-self:stretch;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:auto!important;flex:0 0 auto;min-height:50px;margin:18px 18px 0;padding:12px 16px;border:0;border-radius:10px;background:#7041dc;color:#fff;font:800 16px/1.3 var(--ui);text-align:center;text-decoration:none;box-shadow:none;transform:none}
+#tools .tool-card a.ft-button:hover{background:#5927bf;color:#fff;text-decoration:none}
+#tools .tool-card a.ft-button:focus-visible{outline:3px solid #8751ed;outline-offset:3px}
+#tools .ft-compliance{font-size:13px;line-height:1.4;color:var(--mid);margin:14px 0 0}
+@media(min-width:801px){
+#tools .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#tools .tool-visual{padding:24px}
+#tools .tool-card h3{margin-left:24px;margin-right:24px}
+#tools .tool-card p{margin-left:24px;margin-right:24px;font-size:16px}
+#tools .tool-card a.ft-button{margin:auto 24px 0;width:auto!important}
+#tools .tool-card p{margin-bottom:18px}
+}
+</style>
+<div class="wrap">
 <div class="sec-head">
-<span class="kicker">Check the math first</span>
-<h2>Two free tools for researching an edge.</h2>
-<p>Use them to test a quoted gap before you trust it. They do not place bets, they do not promise returns, and they do not use live market data.</p>
+<h2>Two free tools to check an edge.</h2>
+<p>Test a quoted gap before you trust it.</p>
 </div>
 <div class="tools-grid">
 <article class="tool-card">
 <div class="tool-visual">
-<img src="/assets/tools/calculator-preview.webp" width="800" height="600" alt="The real-edge calculator: both prices, fees, and the result for the 48¢ / 50¢ illustration" loading="lazy">
+<div class="ft-result">
+<div class="ft-label">Illustrative example</div>
+<div class="ft-inputs">
+<div><span>Side A</span><strong>48¢</strong></div>
+<div><span>Side B</span><strong>50¢</strong></div>
 </div>
-<span class="step">CALCULATOR</span>
+<div class="ft-outcome">
+<div class="ft-outcome-label">Theoretical result after fees</div>
+<div class="ft-outcome-value"><strong>$1.03</strong><span>on a $100 stake</span></div>
+</div>
+<div class="ft-detail">1.03% net edge · 1% fees each side</div>
+</div>
+</div>
 <h3>Is this a real edge?</h3>
-<p>Enter both prices, fees, your stake and the days until settlement. See total cost, net edge after fees, profit if both sides fill, and a simple annualized view — plus the warnings that usually turn a headline gap into noise.</p>
-<a class="text-link" href="/edge-calculator/">Open the real-edge calculator</a>
+<p>Enter two prices, see the edge after fees.</p>
+<a class="ft-button" href="/edge-calculator/">Open calculator <span aria-hidden="true">→</span></a>
 </article>
 <article class="tool-card">
-<div class="tool-visual">
-<img src="/assets/tools/guide-mockup.webp" width="800" height="500" alt="The guide cover with two inside pages: How to verify an edge before you trust it" loading="lazy">
+<div class="tool-visual ft-guide">
+<div class="ft-cover">
+<div class="ft-cover-brand">MonsterBet</div>
+<div class="ft-cover-title">How to verify an edge before you trust it</div>
+<div class="ft-cover-foot">Free PDF guide</div>
 </div>
-<span class="step">FREE GUIDE</span>
-<h3>How to verify an edge before you trust it.</h3>
-<p>An 8-page checklist on cost, fees, liquidity, contract equivalence and capital lock. Free PDF — sent when you sign up with your email.</p>
-<a class="text-link guide-cta guide-cta-home" href="/verify-an-edge/">Get the free PDF guide</a>
+</div>
+<h3>Free verification guide</h3>
+<p>An 8-page checklist to verify an edge.</p>
+<a class="guide-cta guide-cta-home ft-button" href="/verify-an-edge/#guide-download">Download free PDF <span aria-hidden="true">↓</span></a>
 </article>
 </div>
+<p class="ft-compliance">They don't place bets or promise returns.</p>
 </div></section>
 
 <!-- ═══ PRICING ════════════════════════════════════════════════════════ -->

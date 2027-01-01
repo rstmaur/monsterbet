@@ -26,7 +26,8 @@ assert(guide.includes('21+'), 'guide page says 21+');
 
 const home = read('index.html');
 assert(!home.includes('Leave your email'), 'homepage has no email wording');
-assert(home.includes('calculator-preview.webp') && home.includes('guide-mockup.webp'), 'homepage tool cards have real preview images');
+const homeTools = home.slice(home.indexOf('<section class="sec" id="tools">'), home.indexOf('</section>', home.indexOf('<section class="sec" id="tools">')));
+assert(homeTools.includes('class="ft-result"') && homeTools.includes('Theoretical result after fees') && homeTools.includes('$1.03') && homeTools.includes('class="ft-cover"') && homeTools.includes('How to verify an edge before you trust it'), 'homepage tool cards have readable HTML calculator and guide previews');
 assert(!/no email required/i.test(home), 'homepage guide card no longer says no email required');
 assert(!/\b18\+/.test(home), 'homepage has no 18+');
 

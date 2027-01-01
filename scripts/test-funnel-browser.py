@@ -276,7 +276,7 @@ with sync_playwright() as p:
    ok(banner.is_visible(),route+': consent banner visible on first visit')
    no_tracking(ctx,page,st,route+' before consent')
    styles=page.eval_on_selector_all('#mb-consent button',"els=>els.map(e=>{const c=getComputedStyle(e);return {text:e.textContent,bg:c.backgroundColor,color:c.color,border:c.border,w:Math.round(e.getBoundingClientRect().width),h:Math.round(e.getBoundingClientRect().height)}})")
-   ok([x['text'] for x in styles]==['Refuser','Accepter'] and
+   ok([x['text'] for x in styles]==['Decline','Accept'] and
       all(styles[0][k]==styles[1][k] for k in ('bg','color','border','w','h')),route+': equal Accept and Refuse buttons')
    box=banner.bounding_box()
    ok(box['x']>=0 and box['x']+box['width']<=390 and box['y']+box['height']<=664,route+': banner fits mobile viewport')

@@ -490,21 +490,45 @@
     '#mb-consent button{min-height:42px;padding:8px 14px;border:1px solid #b69cff;border-radius:9px;background:#6d3df0;color:#fff;font:700 14px Inter,Archivo,"Public Sans",Arial,sans-serif;cursor:pointer}' +
     '#mb-consent button:hover{background:#7c4dff}' +
     '#mb-consent button:focus-visible,.mbc-preferences:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #6d3df0}' +
-    'html.mb-consent-open .sticky-cta{visibility:hidden!important}' +
+    '#mb-consent.mbc-above-sticky{bottom:calc(8px + var(--mb-sticky-height,0px))}' +
     'body.mb-consent-pad{padding-bottom:var(--mb-consent-space,0px)!important;scroll-padding-bottom:var(--mb-consent-space,0px)}' +
     'html.mb-consent-open{scroll-padding-bottom:var(--mb-consent-space,0px)}' +
     '.mbc-preferences{display:inline;margin:10px 0 0;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}' +
-    '@media(max-width:600px){#mb-consent{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:11px 12px}#mb-consent .mbc-row{display:block}#mb-consent .mbc-actions{margin-top:9px;width:100%}#mb-consent button{min-height:40px}}';
+    '@media(max-width:600px){#mb-consent{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:11px 12px}#mb-consent .mbc-row{display:flex;gap:10px}#mb-consent .mbc-actions{grid-template-columns:1fr;margin-top:0;width:88px;flex:0 0 88px;gap:4px}#mb-consent button{min-height:36px;padding:5px 8px;font-size:13px}}';
   document.head.appendChild(style);
 
   var banner = null;
   var returnFocus = null;
+  var stickyObserver = null;
+  var consentResizeObserver = null;
+  var observedSticky = null;
+
   function resizeConsent() {
     if (!banner) return;
+    var sticky = document.querySelector('.sticky-cta');
+    if (sticky && consentResizeObserver && observedSticky !== sticky) {
+      consentResizeObserver.observe(sticky);
+      observedSticky = sticky;
+    }
+    var offset = 0;
+    if (sticky && sticky.classList.contains('show')) {
+      var cs = window.getComputedStyle(sticky);
+      if (cs.display !== 'none') {
+        offset = Math.ceil(sticky.offsetHeight + (parseFloat(cs.bottom) || 0));
+      }
+    }
+    banner.classList.toggle('mbc-above-sticky', offset > 0);
+    document.documentElement.style.setProperty('--mb-sticky-height', offset + 'px');
     var height = Math.ceil(banner.getBoundingClientRect().height);
-    document.documentElement.style.setProperty('--mb-consent-space', (height + 24) + 'px');
+    document.documentElement.style.setProperty('--mb-consent-space', (height + 24 + offset) + 'px');
   }
   function hideBanner() {
+    if (stickyObserver) stickyObserver.disconnect();
+    if (consentResizeObserver) consentResizeObserver.disconnect();
+    stickyObserver = null;
+    consentResizeObserver = null;
+    observedSticky = null;
+    document.documentElement.style.removeProperty('--mb-sticky-height');
     if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
     banner = null;
     document.documentElement.classList.remove('mb-consent-open');
@@ -595,7 +619,7 @@
     }
   }
 
-  var english = String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  var english = !/^fr(?:-|$)/.test(String(document.documentElement.lang || '').toLowerCase());
   var privacyPath = english ? '/privacy/' : '/confidentialite/';
   var privacyLabel = english ? 'Privacy Policy' : 'Politique de confidentialité';
 
@@ -604,14 +628,15 @@
     returnFocus = reopened ? document.activeElement : null;
     banner = document.createElement('div');
     banner.id = 'mb-consent';
-    banner.lang = 'fr';
+    banner.lang = english ? 'en' : 'fr';
     banner.setAttribute('role', 'region');
-    banner.setAttribute('aria-label', 'Préférences cookies');
+    banner.setAttribute('aria-label', english ? 'Cookie preferences' : 'Préférences cookies');
 
     var row = document.createElement('div');
     row.className = 'mbc-row';
     var text = document.createElement('p');
-    text.textContent = 'Nous utilisons des cookies de Google Analytics et de Meta pour mesurer l’audience et nos publicités. Vous pouvez utiliser le site quel que soit votre choix.';
+    text.textContent = english ? 'We use cookies for analytics and ads.' :
+      'Nous utilisons des cookies de Google Analytics et de Meta pour mesurer l’audience et nos publicités. Vous pouvez utiliser le site quel que soit votre choix.';
     var privacy = document.createElement('a');
     privacy.href = privacyPath;
     privacy.className = 'mbc-banner-privacy';
@@ -622,7 +647,7 @@
     var actions = document.createElement('div');
     actions.className = 'mbc-actions';
 
-    [['Refuser', 'denied'], ['Accepter', 'granted']].forEach(function (item) {
+    [[english ? 'Decline' : 'Refuser', 'denied'], [english ? 'Accept' : 'Accepter', 'granted']].forEach(function (item) {
       var button = document.createElement('button');
       button.type = 'button';
       button.textContent = item[0];
@@ -636,6 +661,24 @@
     document.body.appendChild(banner);
     document.documentElement.classList.add('mb-consent-open');
     document.body.classList.add('mb-consent-pad');
+    if (window.MutationObserver) {
+      stickyObserver = new MutationObserver(function (changes) {
+        if (changes.some(function (change) {
+          return change.type === 'attributes'
+            ? change.target.classList && change.target.classList.contains('sticky-cta')
+            : Array.prototype.some.call(change.addedNodes, function (node) {
+                return node.nodeType === 1 && (node.matches('.sticky-cta') || node.querySelector('.sticky-cta'));
+              }) || Array.prototype.some.call(change.removedNodes, function (node) {
+                return node.nodeType === 1 && (node.matches('.sticky-cta') || node.querySelector('.sticky-cta'));
+              });
+        })) resizeConsent();
+      });
+      stickyObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+    }
+    if (window.ResizeObserver) {
+      consentResizeObserver = new ResizeObserver(resizeConsent);
+      consentResizeObserver.observe(banner);
+    }
     resizeConsent();
     if (reopened) actions.querySelector('button').focus({ preventScroll: true });
   }
@@ -647,8 +690,8 @@
     var pref = document.createElement('button');
     pref.type = 'button';
     pref.className = 'mbc-preferences';
-    pref.lang = 'fr';
-    pref.textContent = 'Préférences cookies';
+    pref.lang = english ? 'en' : 'fr';
+    pref.textContent = english ? 'Cookie preferences' : 'Préférences cookies';
     pref.style.margin = '0';
     pref.addEventListener('click', function () { showBanner(true); });
     var links = footer ? footer.querySelectorAll('.mbc-privacy') : [];

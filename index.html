@@ -6,13 +6,13 @@
 <script src="/js/funnel-tracking.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MonsterGPT — Research Before You Bet | Monster.bet</title>
-<meta name="description" content="Explore MonsterGPT: AI sports research, picks, player props and odds comparison. Start at $27/week. Review current plan details at Whop checkout.">
+<meta name="description" content="Explore MonsterGPT: AI sports research, picks, player props and odds comparison. $27/week, billed weekly. Review current plan details at Whop checkout.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#08152B">
 <link rel="canonical" href="https://monsterbet.ai/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Monster.bet"><meta property="og:url" content="https://monsterbet.ai/">
 <meta property="og:title" content="MonsterGPT — Research Before You Bet">
-<meta property="og:description" content="Before you bet, do your homework. Explore MonsterGPT sports research and tools. From $27/week.">
+<meta property="og:description" content="Before you bet, do your homework. Explore MonsterGPT sports research and tools. $27/week.">
 <meta property="og:image" content="https://monsterbet.ai/og-image.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -453,7 +453,7 @@ html{scroll-padding-top:85px}
 <h2 id="mgptVideoTitle">See how MonsterGPT helps with your research.</h2>
 <p>From injuries and line movement to one structured brief. Watch how a matchup question becomes a starting point for your own research.</p>
 <p style="margin-top:12px">Research software, not a pick service. Includes English captions.</p>
-<a class="text-link" href="#pricing">Compare subscription options</a>
+<a class="text-link" href="#pricing">See MonsterGPT pricing</a>
 </div>
 <div class="mgpt-video-player">
 <video id="mgptVideo" autoplay muted loop playsinline preload="none" poster="/assets/monstergpt-v5-poster.webp" width="720" height="1280" aria-label="MonsterGPT overview video with English captions" aria-describedby="mgptVideoDescription">
@@ -484,7 +484,7 @@ html{scroll-padding-top:85px}
 <ul><li>“Compare the model probability with the market price for this game.”</li><li>“What is the strongest case against this pick?”</li><li>“Which assumptions would change the analysis?”</li></ul>
 </div>
 <div class="offer-note"><strong>Know what you’re buying.</strong> The official offer combines MonsterGPT chat with Data Lab access. Review current AI usage limits, renewal terms and included features at checkout. Other Monster.bet packages may differ.</div>
-<a class="text-link" href="#pricing">Compare subscription options</a>
+<a class="text-link" href="#pricing">See MonsterGPT pricing</a>
 </div></section>
 <section class="sec grey" id="covers"><div class="wrap">
 <div class="sec-head" style="margin-bottom:18px">
@@ -551,80 +551,95 @@ html{scroll-padding-top:85px}
 
 <!-- ═══ PRICING ════════════════════════════════════════════════════════ -->
 <section class="pricing" id="pricing">
-<!-- Pricing comparisons use 52 weeks and list prices before fees and taxes.
-     Weekly: 27 × 52 = 1,404.
-     Monthly: 77 × 12 = 924; 924 / 52 = 17.769... → $17.77;
-       1 − 924 / 1,404 = 0.34188... → 34.2%. Displayed as 33% OFF,
-       the conservative label published at https://www.monster.bet/pricing.
-     Yearly: 770 / 52 = 14.80769... → $14.81;
-       1 − 770 / 1,404 = 0.45156... → 45.2%, displayed as 45% OFF. -->
 <style>
-#pricing .billing-toggle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:572px;margin:0 auto 30px;padding:5px;background:rgba(255,255,255,.08);border:1px solid rgba(196,177,255,.25);border-radius:16px}
-#pricing .billing-toggle[hidden],#pricing .plan[hidden]{display:none!important}
-#pricing .billing-toggle button{appearance:none;border:0;border-radius:11px;background:transparent;color:#E1DAF0;font-family:var(--ui);font-size:15px;font-weight:800;line-height:1.2;min-height:54px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:background .15s,color .15s}
-#pricing .billing-toggle button small{font-family:var(--txt);font-size:12px;font-weight:700;color:#6FE8A8}
-#pricing .billing-toggle button[aria-selected="true"]{background:linear-gradient(180deg,#8355eb,#6436ca);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.28)}
-#pricing .billing-toggle button[aria-selected="true"] small{color:#fff}
-#pricing .billing-toggle button:hover:not([aria-selected="true"]){background:rgba(255,255,255,.08)}
-#pricing .billing-toggle button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#pricing .billing-switch{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:24px;padding-block:2px 6px}
-#pricing .plan,#pricing .plan.best{width:100%;max-width:540px;order:0;background:linear-gradient(160deg,#251b3c,#171326 72%);color:#fff;border:1px solid rgba(177,148,240,.45);border-radius:20px;padding:28px 24px 20px;box-shadow:0 18px 42px -24px rgba(0,0,0,.95)}
-#pricing .plan.plan-yearly{background:radial-gradient(ellipse at top right,rgba(145,100,244,.38),transparent 65%),linear-gradient(160deg,#3b2168,#21143b 72%);border:2px solid #B69AFA;padding:27px 23px 19px;box-shadow:0 0 0 4px rgba(169,130,245,.16),0 0 42px rgba(145,100,244,.38),0 22px 48px -20px rgba(0,0,0,.9)}
-#pricing .plan h3{font-size:14px;color:#E4D7FF}
-#pricing .plan .flag{top:-14px;left:22px;padding:5px 12px;font-size:12px;background:#7041dc;color:#fff}
-#pricing .plan .flag.save-flag{background:#E7DDFB;color:#21143b}
-#pricing .plan.plan-yearly .flag{background:#6FE8A8;color:#08152B}
+#pricing .sec-head{text-align:center}
+#pricing .sec-head .kicker{justify-content:center}
+#pricing .billing-single{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:24px;padding-block:2px 6px;margin-top:32px}
+#pricing .plan,#pricing .plan.best{width:100%;max-width:572px;order:0;background:radial-gradient(ellipse at top right,rgba(145,100,244,.38),transparent 65%),linear-gradient(160deg,#3b2168,#21143b 72%);color:#fff;border:2px solid #B69AFA;border-radius:20px;padding:29px 27px 21px;box-shadow:0 0 0 4px rgba(169,130,245,.16),0 0 42px rgba(145,100,244,.38),0 22px 48px -20px rgba(0,0,0,.9)}
+#pricing .plan h3{font-size:20px;text-transform:none;letter-spacing:-.01em;color:#fff}
 #pricing .plan-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:29px}
-#pricing .plan-discount{display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;padding:4px 11px;background:rgba(111,232,168,.14);border:1px solid rgba(111,232,168,.4);color:#8AF3BD;font-family:var(--ui);font-size:14px;font-weight:800;line-height:1.25;white-space:nowrap}
-#pricing .plan .amt{margin-top:8px;gap:4px;line-height:1.1;flex-wrap:nowrap}
-#pricing .plan .amt b{font-size:64px;line-height:1.05;letter-spacing:-.045em;color:#fff}
-#pricing .plan .amt span{font-family:var(--ui);font-size:23px;font-weight:700;color:#E4DDF0;letter-spacing:-.02em}
+#pricing .plan .amt{margin-top:12px;gap:4px;line-height:1.1;flex-wrap:nowrap}
+#pricing .plan .amt b{font-size:72px;line-height:1.05;letter-spacing:-.045em;color:#fff}
+#pricing .plan .amt span{font-family:var(--ui);font-size:25px;font-weight:700;color:#E4DDF0;letter-spacing:-.02em}
 #pricing .plan .per{margin-top:8px;font-size:18px;line-height:1.4;font-weight:700;color:#fff;opacity:1}
 #pricing .plan-features{margin:20px 0 0;padding:18px 0 0;border-top:1px solid rgba(196,177,255,.22);display:grid;gap:11px;font-size:16px;line-height:1.35;color:#F1EEF8}
 #pricing .plan-features li{position:relative;padding-left:32px}
 #pricing .plan-features li::before{content:"✓";content:"✓" / "";position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(111,232,168,.14);font-size:13px;font-weight:800;color:#8AF3BD}
-#pricing .plan .plan-note{margin-top:14px;font-size:13px;line-height:1.4;color:#C5BED3}
-#pricing .plan .btn{margin-top:20px;padding:15px 10px;font-size:17px;border-radius:12px;min-height:54px}
-#pricing .plan.plan-yearly .btn{background:#6FE8A8;color:#08152B;box-shadow:0 8px 24px -10px rgba(111,232,168,.5)}
+#pricing .plan .plan-note{margin-top:14px;font-size:14px;line-height:1.4;color:#C5BED3}
+#pricing .plan .btn{margin-top:20px;padding:15px 10px;font-size:18px;border-radius:12px;min-height:54px}
 #pricing .plan .spacer{display:none}
 #pricing .plan .total{margin-top:10px;font-size:14px;color:#C5BED3}
-#pricing .price-foot{max-width:1000px;margin:24px auto 0;justify-content:center;color:#C5BED3;font-size:14px}
-@media(min-width:861px){
- #pricing .billing-switch .plan.plan-yearly{max-width:572px}
- #pricing .sec-head{text-align:center}
- #pricing .sec-head .kicker{justify-content:center}
-}
+#pricing .plan .plan-cancel{margin-top:12px;text-align:center;font-size:15px;line-height:1.45;color:#F1EEF8}
 @media(max-width:860px){
- #pricing .plan{padding:26px 20px 18px}
- #pricing .plan.plan-yearly{padding:25px 19px 17px}
- #pricing .plan .amt b{font-size:58px}
+ #pricing .billing-single{margin-top:20px}
+ #pricing .plan,#pricing .plan.best{padding:23px 19px 19px}
+ #pricing .plan .amt b{font-size:60px}
  #pricing .plan .amt span{font-size:21px}
- #pricing .price-foot{flex-direction:column;gap:6px}
+ #pricing .plan .btn{font-size:17px}
 }
 @media(max-width:360px){
- #pricing .plan{padding:25px 16px 16px}
- #pricing .plan.plan-yearly{padding:24px 15px 15px}
- #pricing .plan .amt b{font-size:50px}
- #pricing .plan .amt span{font-size:18px}
+ #pricing .plan,#pricing .plan.best{padding:21px 15px 17px}
  #pricing .plan .btn{font-size:15px;padding-inline:6px}
- #pricing .billing-toggle button{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){#pricing .billing-toggle button{transition:none}}
+#pricing .compare-plans{max-width:860px;margin:44px auto 0}
+#pricing .compare-plans .compare-card{background:#141418;border:1px solid rgba(196,177,255,.22);border-radius:20px;padding:24px 26px 14px}
+#pricing .compare-plans h3{font-size:28px;line-height:1.2;color:#fff;margin:0;letter-spacing:-.02em}
+#pricing .compare-subtitle{margin:5px 0 24px;color:#C5BED3;font-size:16px}
+#pricing .compare-plans table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.35;color:#EDE9F5}
+#pricing .compare-plans th,#pricing .compare-plans td{padding:12px 6px;text-align:center;vertical-align:middle;font-size:15px;overflow-wrap:normal}
+#pricing .compare-plans thead th{vertical-align:top;padding-top:0;padding-bottom:18px;text-align:left}
+#pricing .compare-name{display:block;font-family:var(--ui);font-size:20px;line-height:1.2;font-weight:800;color:#fff}
+#pricing .compare-price{display:block;margin:5px 0 12px;font-size:15px;font-weight:500;color:#D5CEE2}
+#pricing .compare-plans a.btn{display:flex;width:100%;min-height:44px;margin:0;padding:9px 6px;font-size:15px;line-height:1.2;text-align:center;white-space:nowrap}
+#pricing .compare-note{display:flex;align-items:center;justify-content:flex-start;min-height:44px;font-size:14px;line-height:1.3;font-weight:400;color:#BDB5CB}
+#pricing .compare-plans tbody th[scope="row"]{text-align:left;font-weight:400;padding-left:0}
+#pricing .compare-plans tbody tr{border-top:1px solid rgba(255,255,255,.09)}
+#pricing .compare-plans tbody td:first-child{text-align:left}
+#pricing .compare-plans td.compare-cell{text-align:left}
+#pricing .compare-plans tr.compare-group{border-top:0}
+#pricing .compare-plans .compare-group th{text-align:left;padding:22px 0 10px;font-family:var(--ui);font-size:18px;font-weight:800;color:#fff}
+#pricing .compare-yes{font-weight:800;font-size:18px;color:#fff}
+#pricing .compare-yes.pro{color:#D3B8FF}
+#pricing .compare-no{color:#BDB5CB}
+#pricing .compare-source{margin-top:12px;text-align:center;font-size:14px;line-height:1.45;color:#C5BED3}
+#pricing .compare-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:860px){
+ #pricing .compare-plans{margin-top:36px}
+ #pricing .compare-plans .compare-card{padding:20px 14px 8px;border-radius:16px}
+ #pricing .compare-plans h3{font-size:25px}
+ #pricing .compare-subtitle{font-size:15px;margin-bottom:20px}
+ #pricing .compare-plans col.compare-feature{width:44%!important}
+ #pricing .compare-plans col.compare-option{width:28%!important}
+ #pricing .compare-plans th,#pricing .compare-plans td{padding:11px 3px;font-size:14px}
+ #pricing .compare-plans thead th{padding-top:0;padding-bottom:14px}
+ #pricing .compare-plans tbody th[scope="row"]{padding-left:0;padding-right:4px}
+ #pricing .compare-name{font-size:17px;letter-spacing:-.02em}
+ #pricing .compare-price{font-size:14px;margin:4px 0 10px}
+ #pricing .compare-plans a.btn{padding:8px 4px;font-size:14px}
+ #pricing .compare-plans .compare-group th{padding:18px 0 9px;font-size:17px}
+}
+#pricing .compare-header{display:grid;grid-template-columns:40% 30% 30%;margin-bottom:4px;padding-bottom:14px}
+#pricing .compare-header-plan{min-width:0;padding:0 12px 0 6px;display:flex;flex-direction:column;text-align:left}
+#pricing .compare-header a.btn{margin-top:auto}
+#pricing .compare-note{margin-top:auto}
+@media(max-width:860px){
+ #pricing .compare-header{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #pricing .compare-header-space{display:none}
+ #pricing .compare-header-plan{padding:12px 8px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.04);text-align:center}
+ #pricing .compare-header-plan:last-child{border-color:rgba(211,184,255,.3)}
+ #pricing .compare-note{justify-content:center;text-align:center}
+ #pricing .compare-plans td.compare-cell{text-align:center}
+ #pricing .compare-plans tbody td:last-child{background:rgba(211,184,255,.04)}
+}
 </style>
 <div class="wrap">
 <div class="sec-head" style="margin-bottom:20px">
 <span class="kicker">Subscribe</span>
-<h2>Start with the weekly plan.</h2>
+<h2>One simple weekly plan.</h2>
 </div>
-<div class="billing-toggle" id="billingToggle" role="tablist" aria-label="Billing period" hidden>
-<button type="button" role="tab" id="billing-weekly" aria-controls="pricing-weekly" aria-selected="true" tabindex="0">Weekly</button>
-<button type="button" role="tab" id="billing-monthly" aria-controls="pricing-monthly" aria-selected="false" tabindex="-1">Monthly<small>33% OFF</small></button>
-<button type="button" role="tab" id="billing-yearly" aria-controls="pricing-yearly" aria-selected="false" tabindex="-1">Yearly<small>45% OFF</small></button>
-</div>
-<div class="plans billing-switch">
+<div class="plans billing-single">
 <article class="plan best" id="pricing-weekly">
-<span class="flag">Start here</span>
-<div class="plan-heading"><h3>Weekly</h3></div>
+<div class="plan-heading"><h3>MonsterGPT</h3></div>
 <div class="amt"><b>$27</b><span>/week</span></div>
 <p class="per">Billed $27 weekly</p>
 <ul class="plan-features" aria-label="What's included">
@@ -633,81 +648,43 @@ html{scroll-padding-top:85px}
 <li>Projections, hit rates and game logs</li>
 </ul>
 <p class="plan-note">Confirm limits at checkout.</p>
-<div class="spacer"></div>
-<a class="btn btn-primary" href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt_weekly">Get Weekly — $27/wk</a>
-<p class="total">Fees and applicable taxes shown at checkout</p>
-</article>
-<article class="plan" id="pricing-monthly">
-<div class="plan-heading"><h3>Monthly</h3><span class="plan-discount">33% OFF</span></div>
-<div class="amt"><b>$17.77</b><span>/week</span></div>
-<p class="per">Billed $77 monthly</p>
-<ul class="plan-features" aria-label="What's included">
-<li>MonsterGPT chat + Data Lab</li>
-<li>Player props and odds comparison</li>
-<li>Projections, hit rates and game logs</li>
-</ul>
-<p class="plan-note">Confirm limits at checkout.</p>
-<div class="spacer"></div>
-<a class="btn btn-primary" href="https://whop.com/checkout/plan_Ry7eiiyN731pS/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt_monthly">Get Monthly — $17.77/wk</a>
-<p class="total">Fees and applicable taxes shown at checkout</p>
-</article>
-<article class="plan plan-yearly" id="pricing-yearly">
-<span class="flag save-flag">Best value</span>
-<div class="plan-heading"><h3>Yearly</h3><span class="plan-discount">45% OFF</span></div>
-<div class="amt"><b>$14.81</b><span>/week</span></div>
-<p class="per">Billed $770 yearly</p>
-<ul class="plan-features" aria-label="What's included">
-<li>MonsterGPT chat + Data Lab</li>
-<li>Player props and odds comparison</li>
-<li>Projections, hit rates and game logs</li>
-</ul>
-<p class="plan-note">Confirm limits at checkout.</p>
-<div class="spacer"></div>
-<a class="btn btn-primary" href="https://whop.com/checkout/plan_H6s6AeCBGTVY1/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt_yearly">Get Yearly — $14.81/wk</a>
+<a class="btn btn-primary" href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt_weekly">Get MonsterGPT — $27/week</a>
+<p class="plan-cancel"><strong>Cancel anytime</strong> in your Whop account; keep access until your paid period ends.</p>
 <p class="total">Fees and applicable taxes shown at checkout</p>
 </article>
 </div>
-<div class="price-foot">
-<span><strong>Checkout:</strong> Final price, fees &amp; taxes shown.</span>
-<span><strong>Cancel anytime</strong> in your Whop account; keep access until your paid period ends.</span>
+<div class="compare-plans" id="compare-plans">
+<div class="compare-card">
+<h3 id="compare-plans-title">Compare plans</h3>
+<p class="compare-subtitle">See what each plan includes</p>
+<div class="compare-header"><div class="compare-header-space" aria-hidden="true"></div>
+<div class="compare-header-plan"><span class="compare-name">MonsterGPT</span><span class="compare-price">$27/week</span><a class="btn btn-primary" href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic" target="_blank" rel="noopener" data-product="monstergpt_weekly">Get Plan</a></div>
+<div class="compare-header-plan"><span class="compare-name">Monster Pro</span><span class="compare-price">$90/week</span><span class="compare-note">Available on monster.bet</span></div>
+</div>
+<table role="table" aria-labelledby="compare-plans-title">
+<colgroup><col class="compare-feature" style="width:40%"><col class="compare-option" style="width:30%"><col class="compare-option" style="width:30%"></colgroup>
+<thead role="rowgroup" class="compare-sr"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">MonsterGPT</th><th role="columnheader" scope="col">Monster Pro</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="compare-group"><th role="rowheader" scope="rowgroup" colspan="3">Trading</th></tr>
+<tr role="row"><th role="rowheader" scope="row">Kalshi &amp; Polymarket US trading</th><td role="cell" class="compare-cell"><span class="compare-yes" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td><td role="cell" class="compare-cell"><span class="compare-yes pro" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td></tr>
+<tr role="row"><th role="rowheader" scope="row">MonsterGPT agentic trading</th><td role="cell" class="compare-cell"><span class="compare-yes" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td><td role="cell" class="compare-cell"><span class="compare-yes pro" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td></tr>
+<tr role="row"><th role="rowheader" scope="row">Unrestricted mode</th><td role="cell" class="compare-cell"><span class="compare-yes" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td><td role="cell" class="compare-cell"><span class="compare-yes pro" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td></tr>
+<tr role="row"><th role="rowheader" scope="row">Qualify for up to $100K in trading capital</th><td role="cell" class="compare-cell"><span class="compare-no" aria-hidden="true">—</span><span class="compare-sr">Not included</span></td><td role="cell" class="compare-cell"><span class="compare-yes pro" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td></tr>
+</tbody>
+<tbody role="rowgroup">
+<tr role="row" class="compare-group"><th role="rowheader" scope="rowgroup" colspan="3">Credits</th></tr>
+<tr role="row"><th role="rowheader" scope="row">Credits / week</th><td role="cell" class="compare-cell">100</td><td role="cell" class="compare-cell">500</td></tr>
+</tbody>
+<tbody role="rowgroup">
+<tr role="row" class="compare-group"><th role="rowheader" scope="rowgroup" colspan="3">Research</th></tr>
+<tr role="row"><th role="rowheader" scope="row">MonsterGPT</th><td role="cell" class="compare-cell"><span class="compare-yes" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td><td role="cell" class="compare-cell"><span class="compare-yes pro" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td></tr>
+<tr role="row"><th role="rowheader" scope="row">Simulator</th><td role="cell" class="compare-cell"><span class="compare-yes" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td><td role="cell" class="compare-cell"><span class="compare-yes pro" aria-hidden="true">✓</span><span class="compare-sr">Included</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="compare-source">Plan details from monster.bet, checked Dec 31, 2026. Confirm at checkout.</p>
 </div>
 </div>
-<script>
-(function(){
-  'use strict';
-  var list=document.getElementById('billingToggle');
-  if(!list)return;
-  var tabs=Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
-  var panels=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'));});
-  if(panels.some(function(p){return !p;}))return;
-  function select(index,focus){
-    tabs.forEach(function(t,i){
-      var active=i===index;
-      t.setAttribute('aria-selected',active?'true':'false');
-      t.tabIndex=active?0:-1;
-      panels[i].hidden=!active;
-    });
-    if(focus)tabs[index].focus();
-  }
-  tabs.forEach(function(t,i){
-    panels[i].setAttribute('role','tabpanel');
-    panels[i].setAttribute('aria-labelledby',t.id);
-    t.addEventListener('click',function(){select(i,false);});
-    t.addEventListener('keydown',function(e){
-      var next=i;
-      if(e.key==='ArrowRight')next=(i+1)%tabs.length;
-      else if(e.key==='ArrowLeft')next=(i-1+tabs.length)%tabs.length;
-      else if(e.key==='Home')next=0;
-      else if(e.key==='End')next=tabs.length-1;
-      else return;
-      e.preventDefault();
-      select(next,true);
-    });
-  });
-  select(0,false);
-  list.hidden=false;
-})();
-</script>
 </section>
 
 <!-- ═══ FAQ ════════════════════════════════════════════════════════════ -->
@@ -756,7 +733,7 @@ html{scroll-padding-top:85px}
 
 <footer class="disclaimer"><div class="wrap">
 <p><strong>MonsterGPT · by Monster.bet</strong> <span class="age">21+</span></p>
-<p><strong>Pricing:</strong> $27 / week, $77 / month, $770 / year. Prices are listed in USD. Fees, taxes, renewal terms and current plan inclusions are shown at Whop checkout. Manage cancellation in your Whop account.</p>
+<p><strong>Pricing:</strong> $27 / week, billed weekly. Prices are listed in USD. Fees, taxes, renewal terms and current plan inclusions are shown at Whop checkout. Manage cancellation in your Whop account.</p>
 <p><strong>Product information:</strong> the overview describes the vendor’s listed MonsterGPT features. See the official Monster.bet product guide for current interface details; the question examples on this page are suggested prompts, not generated product results.</p>
 <p><strong>Affiliate disclosure:</strong> XenTraffic may earn a commission if you subscribe through a link on this page.</p>
 <p><strong>Independent guide:</strong> This independent product guide is operated by XenTraffic and is separate from the Monster.bet app and Whop checkout. Monster.bet is not affiliated with, endorsed by or sponsored by the NFL, any team, any player or any sportsbook. Football imagery depicts fictional athletes in unbranded uniforms.</p>

@@ -1,4 +1,4 @@
-/* Shared Whop CTA decoration + GA4 for the tool pages (/edge-calculator/, /verify-an-edge/).
+/* Shared Whop CTA decoration + GA4 for the tool pages (/edge-calculator/, /demos/).
    Same measurement ID, event names and parameters as the landing page (index.html). */
 (function () {
   'use strict';
@@ -87,7 +87,6 @@
   function resolveLandingVariant() {
     var pth = String(window.location.pathname || '').replace(/^\/+|\/+$/g, '');
     if (pth === 'edge-calculator') return 'tool_edge_calculator';
-    if (pth === 'verify-an-edge') return 'tool_verify_an_edge';
     return pth ? 'tool_' + pth.replace(/[^a-z0-9]+/gi, '_').toLowerCase() : 'tool';
   }
   var LANDING_VARIANT = resolveLandingVariant();
@@ -127,7 +126,6 @@
       : a.closest('#demo') ? 'product_demo'
       : a.closest('#tools') ? 'tools'
       : a.closest('#edge-calculator') ? 'edge_calculator'
-      : a.closest('#guide-download') ? 'guide_download'
       : a.closest('.final') ? 'final_cta'
       : 'other';
   }
@@ -138,8 +136,9 @@
     if (typeof gtag === 'function') gtag('event', name, payload);
   }
 
-  /* Checkout email prefill. Saved by js/guide-signup.js only after a successful
-     guide signup. The email is editable at checkout and is never sent to GA4. */
+  /* Checkout email prefill. Saved by js/precheckout.js. The legacy storage key
+     also preserves emails saved previously by returning visitors.
+     The email is editable at checkout and is never sent to GA4. */
   var signupEmail = '';
   function validPrefillEmail(value) {
     var v = String(value || '').trim();
@@ -247,27 +246,13 @@
   document.querySelectorAll('a[data-product]').forEach(decorateCta);
 
   /* One listener per link, so a second pass of this script cannot double-count a click. */
-  document.querySelectorAll('a[href$=".pdf"]').forEach(function (a) {
-    if (a.dataset.pdfBound === '1') return;
-    a.dataset.pdfBound = '1';
-    a.addEventListener('click', function () {
-      var url = new URL(a.href, window.location.href);
-      send('guide_pdf_download', {
-        file_name: url.pathname.split('/').pop(),
-        link_url: url.pathname,
-        cta_label: label(a),
-        cta_location: ctaLocation(a)
-      });
-    });
-  });
-
-  document.querySelectorAll('a[href^="/edge-calculator/"],a[href^="/verify-an-edge/"]').forEach(function (a) {
+  document.querySelectorAll('a[href^="/edge-calculator/"]').forEach(function (a) {
     if (a.dataset.toolBound === '1') return;
     a.dataset.toolBound = '1';
     a.addEventListener('click', function () {
       var href = a.getAttribute('href') || '';
       send('tool_link_click', {
-        tool: href.indexOf('/edge-calculator/') === 0 ? 'edge_calculator' : 'verify_an_edge_guide',
+        tool: 'edge_calculator',
         cta_label: label(a),
         cta_location: ctaLocation(a)
       });

@@ -577,16 +577,16 @@ function checkFile(file, assert) {
     var a16 = link('https://whop.com/checkout/plan_doi8pWTmGnEFr/?a=xentraffic');
     a16.dataset = { product: 'arbitrage_pro_weekly' };
     var r16 = fresh({
-      url: BASE + 'verify-an-edge/?utm_id=MBPO-CA-01&utm_source=facebook&utm_campaign=mb_playoffs_ca&ad_id=777',
+      url: BASE + 'edge-calculator/?utm_id=MBPO-CA-01&utm_source=facebook&utm_campaign=mb_playoffs_ca&ad_id=777',
       links: [a16]
     });
     a16.click();
     var e16 = (r16.window.mbAnalyticsDebug || []).filter(function (r) { return r[0] === 'whop_cta_click'; })[0];
     assert('tool fallback derives plan_id from Whop URL', !!e16 && e16[1].plan_id === 'plan_doi8pWTmGnEFr', e16 && e16[1].plan_id);
     assert('tool fallback derives numeric price from plan map', !!e16 && e16[1].price === 34, e16 && String(e16[1].price));
-    assert('tool fallback resolves verify-an-edge landing_variant', !!e16 && e16[1].landing_variant === 'tool_verify_an_edge', e16 && e16[1].landing_variant);
+    assert('tool fallback resolves edge-calculator landing_variant', !!e16 && e16[1].landing_variant === 'tool_edge_calculator', e16 && e16[1].landing_variant);
   }
-  /* 17. Email prefill after a successful guide signup. */
+  /* 17. Email prefill from a previously saved checkout email. */
   var mail = 'buyer+edge@example.com';
   var mailStore = store();
   mailStore.setItem('mb_guide_email', mail);
@@ -610,7 +610,7 @@ function checkFile(file, assert) {
 
   var em2 = link(CHECKOUT);
   var em2store = store();
-  var emr2 = fresh({ url: BASE + 'verify-an-edge/', links: [em2], local: em2store });
+  var emr2 = fresh({ url: BASE + 'edge-calculator/', links: [em2], local: em2store });
   assert('no email is added before a signup', !new URL(em2.href).searchParams.has('email'), em2.href);
   em2store.setItem('mb_guide_email', mail);
   emr2.window.dispatchEvent(new CustomEvent('mb:guide-email', { detail: mail }));
@@ -638,63 +638,6 @@ function checkFile(file, assert) {
   em6store.setItem('mb_guide_email', mail);
   em6.click();
   assert('click picks up an email saved after the page loaded', new URL(em6.href).searchParams.get('email') === mail, em6.href);
-}
-
-
-/* Run the real guide form and connect it to each real tracking script. */
-async function checkSignup(file, scenario) {
-  var cta = link(CHECKOUT);
-  var local = scenario === 'blocked storage' ? brokenStore() : store();
-  var r = run({ url: BASE + 'verify-an-edge/', source: sourceOf(file), links: [cta], local: local });
-  var fields = {
-    firstname: { value: 'Test', setAttribute: function () {}, removeAttribute: function () {} },
-    email: { value: '  buyer+edge@example.com  ', setAttribute: function () {}, removeAttribute: function () {} },
-    consent: { checked: scenario !== 'no consent', focus: function () {} },
-    website: { value: scenario === 'honeypot' ? 'spam' : '' }
-  };
-  var status = { className: '', textContent: '' };
-  var button = { disabled: false };
-  var submit;
-  var form = {
-    hidden: false,
-    getAttribute: function () { return 'verify-an-edge'; },
-    addEventListener: function (type, fn) { if (type === 'submit') submit = fn; },
-    querySelector: function (sel) {
-      if (sel === '.lead-status') return status;
-      if (sel === '[type="submit"]') return button;
-      var m = sel.match(/\[name="([^"]+)"\]/);
-      return m ? fields[m[1]] : null;
-    },
-    parentNode: { querySelector: function () { return { click: function () {} }; } }
-  };
-  r.window.MONSTERBET_GUIDE_SIGNUP = { endpoint: 'https://signup.example.test/subscribe' };
-  var doc = { querySelectorAll: function () { return [form]; } };
-  var requests = 0;
-  var fakeFetch = function () {
-    requests += 1;
-    if (scenario === 'network error') return Promise.reject(new Error('offline'));
-    var ok = scenario !== 'server error';
-    return Promise.resolve({ ok: ok, json: function () { return Promise.resolve({ ok: ok }); } });
-  };
-  new Function('window', 'document', 'location', 'localStorage', 'fetch', sourceOf('js/guide-signup.js'))(
-    r.window, doc, r.window.location, local, fakeFetch);
-  submit({ preventDefault: function () {} });
-  for (var i = 0; i < 20; i++) await new Promise(function (resolve) { setImmediate(resolve); });
-
-  function assert(name, cond, detail) {
-    if (cond) { passed += 1; console.log('  ok  signup (' + scenario + '): ' + name); }
-    else { failed += 1; console.log('  FAIL  signup (' + scenario + '): ' + name + (detail ? ' — ' + detail : '')); }
-  }
-  if (scenario === 'success' || scenario === 'blocked storage') {
-    assert('email reaches the Whop link and the guide is released',
-      new URL(cta.href).searchParams.get('email') === 'buyer+edge@example.com' && form.hidden === true, cta.href);
-    if (scenario === 'success') assert('normalized email is stored', local.getItem('mb_guide_email') === 'buyer+edge@example.com');
-    assert('signup analytics contain no email', JSON.stringify(r.window.mbAnalyticsDebug || []).indexOf('buyer') === -1);
-  } else {
-    assert('nothing is stored or added to the Whop link',
-      local.getItem('mb_guide_email') === null && !new URL(cta.href).searchParams.has('email') && !form.hidden, cta.href);
-    if (scenario === 'no consent' || scenario === 'honeypot') assert('no signup request is sent', requests === 0);
-  }
 }
 
 
@@ -834,7 +777,7 @@ async function checkPrecheckout() {
       a.searchParams.toString() === b.searchParams.toString();
   }
 
-  ['index.html', 'b/index.html', 'verify-an-edge/index.html', 'edge-calculator/index.html'].forEach(function (f) {
+  ['index.html', 'b/index.html', 'edge-calculator/index.html'].forEach(function (f) {
     var html = fs.readFileSync(path.join(root, f), 'utf8');
     assert(f + ' loads the pre-checkout step once', html.split('<script src="/js/precheckout.js" defer><\/script>').length === 2);
   });
@@ -881,7 +824,7 @@ async function checkPrecheckout() {
   e = await precheckoutEnv();
   e.win.dispatchEvent(new CustomEvent('mb:guide-email', { detail: mail }));
   click = e.click();
-  assert('guide signup on the same page bypasses the modal', !e.modal() && !click.defaultPrevented);
+  assert('saved email event on the same page bypasses the modal', !e.modal() && !click.defaultPrevented);
 
   e = await precheckoutEnv();
   e.click();
@@ -949,12 +892,6 @@ FILES.forEach(function (file) {
 });
 
 (async function () {
-  for (var f of FILES) {
-    console.log('\n'  + f + ' + js/guide-signup.js');
-    for (var scenario of ['success', 'blocked storage', 'server error', 'network error', 'no consent', 'honeypot']) {
-      await checkSignup(f, scenario);
-    }
-  }
   await checkPrecheckout();
   console.log('\n' + passed + ' passed, ' + failed + ' failed, across ' + FILES.length + ' copies');
   if (failed) {

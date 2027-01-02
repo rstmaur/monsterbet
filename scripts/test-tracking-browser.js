@@ -206,39 +206,20 @@ function serve() {
     await shot('calculator-mobile');
 
     await page.setViewport({ width: 1440, height: 900 });
-    await page.goto('http://127.0.0.1:' + port + '/verify-an-edge/', { waitUntil: 'networkidle0', timeout: 30000 });
+    var oldGuide = 'http://127.0.0.1:' + port + '/verify-an-edge/?' + QS;
+    await page.goto(oldGuide, { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForFunction(function () { return window.location.pathname === '/b/'; });
     await blockOutbound();
-    var guideLink = await page.evaluate(function () {
-      var a = document.querySelector('a[data-product]');
-      var u = new URL(a.href);
-      return { a: u.searchParams.get('a'), utm_medium: u.searchParams.get('utm_medium'), ad_id: u.searchParams.get('ad_id') };
-    });
-    assert('guide Whop link keeps a=xentraffic, utm_medium and ad_id',
-      guideLink.a === 'xentraffic' && guideLink.utm_medium === 'qa_med' && guideLink.ad_id === 'qa_ad');
-    var beforePdf = await count('guide_pdf_download');
-    /* The PDF link now lives in the thank-you state shown after a successful signup. */
-    await page.evaluate(function () {
-      document.getElementById('guideForm').hidden = true;
-      document.getElementById('guideThanks').hidden = false;
-    });
-    await page.click('a[href="/guides/how-to-verify-an-edge.pdf"]');
-    assert('one guide_pdf_download', (await count('guide_pdf_download')) === beforePdf + 1);
-    await page.click('a[href="/guides/how-to-verify-an-edge.pdf"]');
-    assert('second PDF click is one more event', (await count('guide_pdf_download')) === beforePdf + 2);
-    var pdfPayload = await page.evaluate(function () {
-      var rows = window.mbAnalyticsDebug.filter(function (row) { return row[0] === 'guide_pdf_download'; });
-      return rows[rows.length - 1][1];
-    });
-    console.log('  guide_pdf_download params: ' + JSON.stringify(pdfPayload));
-    assert('PDF event names the file', pdfPayload.file_name === 'how-to-verify-an-edge.pdf' && pdfPayload.utm_campaign === 'qa_cmp');
-    await shot('guide-desktop');
-    await page.setViewport({ width: 390, height: 844 });
-    await shot('guide-mobile');
+    var redirected = new URL(page.url());
+    assert('old guide URL redirects to /b/ with query string',
+      redirected.pathname === '/b/' && redirected.search === '?' + QS, page.url());
 
-    var pdfStatus = await page.evaluate(function (p) {
-      return fetch(p).then(function (r) { return r.status; });
-    }, 'http://127.0.0.1:' + port + '/guides/how-to-verify-an-edge.pdf');
-    assert('local PDF responds 200', pdfStatus === 200, String(pdfStatus));
+    for (var removed of ['/guides/how-to-verify-an-edge.pdf', '/js/guide-signup.js']) {
+      var removedStatus = await page.evaluate(function (p) {
+        return fetch(p).then(function (r) { return r.status; });
+      }, 'http://127.0.0.1:' + port + removed);
+      assert(removed + ' is no longer served', removedStatus === 404, String(removedStatus));
+    }
 
     /* A separate browser context has no saved consent. */
     for (var choice of ['first visit', 'denied']) {

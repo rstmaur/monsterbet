@@ -125,8 +125,9 @@
       : 'other';
   }
 
-  /* Checkout email prefill. Saved by js/guide-signup.js only after a successful
-     guide signup. The email is editable at checkout and is never sent to GA4. */
+  /* Checkout email prefill. Saved by js/precheckout.js. The legacy storage key
+     also preserves emails saved previously by returning visitors.
+     The email is editable at checkout and is never sent to GA4. */
   var signupEmail = '';
   function validPrefillEmail(value) {
     var v = String(value || '').trim();
@@ -235,28 +236,13 @@
 
   document.querySelectorAll('a[data-plan-id]').forEach(decorateCta);
 
-  document.querySelectorAll('a[href$=".pdf"]').forEach(function (a) {
-    if (a.dataset.pdfBound === '1') return;
-    a.dataset.pdfBound = '1';
-    a.addEventListener('click', function () {
-      var url = new URL(a.href, location.href);
-      send('guide_pdf_download', {
-        file_name: url.pathname.split('/').pop(),
-        link_url: url.pathname,
-        cta_label: label(a),
-        cta_location: ctaLocation(a),
-        landing_variant: LANDING_VARIANT
-      });
-    });
-  });
-
-  document.querySelectorAll('a[href^="/edge-calculator/"],a[href^="/verify-an-edge/"]').forEach(function (a) {
+  document.querySelectorAll('a[href^="/edge-calculator/"]').forEach(function (a) {
     if (a.dataset.toolBound === '1') return;
     a.dataset.toolBound = '1';
     a.addEventListener('click', function () {
       var href = a.getAttribute('href') || '';
       send('tool_link_click', {
-        tool: href.indexOf('/edge-calculator/') === 0 ? 'edge_calculator' : 'verify_an_edge_guide',
+        tool: 'edge_calculator',
         cta_label: label(a),
         cta_location: ctaLocation(a),
         landing_variant: LANDING_VARIANT

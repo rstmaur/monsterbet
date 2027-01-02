@@ -46,7 +46,8 @@ for (const file of ['.', 'b', 'demos', 'edge-calculator', 'thank-you', 'privacy'
 
 const home = read('index.html');
 assert(!home.includes('Leave your email'), 'homepage has no email wording');
-assert(home.includes('calculator-preview.webp') && calc.includes('id="edgeForm"'), 'homepage and calculator keep the calculator and its real preview image');
+const homeTools = home.slice(home.indexOf('<section class="sec" id="tools">'), home.indexOf('</section>', home.indexOf('<section class="sec" id="tools">')));
+assert(homeTools.includes('class="ft-result"') && homeTools.includes('Theoretical result after fees') && homeTools.includes('$1.03') && calc.includes('id="edgeForm"'), 'homepage calculator has a readable HTML preview');
 assert(!/no email required/i.test(home), 'homepage no longer says no email required');
 assert(!/\b18\+/.test(home), 'homepage has no 18+');
 

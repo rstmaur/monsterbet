@@ -45,6 +45,10 @@ for (const file of ['.', 'b', 'demos', 'edge-calculator', 'thank-you', 'privacy'
 }
 
 const home = read('index.html');
+const variantB = read('b/index.html');
+const homeCheckoutLinks = [...home.matchAll(/<a\b[^>]*href="(https:\/\/whop\.com\/checkout\/[^"]+)"/g)].map(m => m[1]);
+assert(!home.includes('plan_W6g9YbKpUMMMA'), 'homepage no longer uses the old checkout plan');
+assert(homeCheckoutLinks.length === 7 && homeCheckoutLinks.every(h => h === 'https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic' && variantB.includes('href="' + h + '"')), 'homepage checkout links use the same weekly plan as /b/');
 assert(!home.includes('Leave your email'), 'homepage has no email wording');
 const homeTools = home.slice(home.indexOf('<section class="sec" id="tools">'), home.indexOf('</section>', home.indexOf('<section class="sec" id="tools">')));
 assert(homeTools.includes('class="ft-result"') && homeTools.includes('Theoretical result after fees') && homeTools.includes('$1.03') && calc.includes('id="edgeForm"'), 'homepage calculator has a readable HTML preview');

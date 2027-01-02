@@ -2,11 +2,10 @@
   'use strict';
   var video = document.getElementById('mgptVideo');
   var sound = document.getElementById('mgptVideoSound');
-  var toggle = document.getElementById('mgptVideoToggle');
-  if (!video || !sound || !toggle) return;
+  if (!video || !sound) return;
 
   var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var loaded = false, visible = false, userPaused = false;
+  var loaded = false, userPaused = false, visible = false, seen = false, autoPausePending = false;
   var trackedPlay = false, trackedUnmute = false, wasMuted = true;
 
   function reduced() { return !!(motion && motion.matches); }
@@ -36,14 +35,16 @@
   }
 
   function sync() {
-    var muted = isMuted();
-    sound.textContent = muted ? 'Turn sound on' : 'Mute sound';
-    sound.setAttribute('aria-pressed', muted ? 'false' : 'true');
-    toggle.textContent = video.paused ? 'Play video' : 'Pause video';
+    sound.textContent = isMuted() ? 'Unmute' : 'Mute';
   }
 
-  function play() {
+  function play(withSound) {
+    if (!withSound) {
+      video.defaultMuted = true;
+      video.muted = true;
+    }
     load();
+    if (!withSound) video.muted = true;
     try {
       var p = video.play();
       if (p && typeof p.catch === 'function') {
@@ -59,17 +60,26 @@
     sync();
   }
 
-  function disableAutoplay() {
+  function pause() {
+    userPaused = true;
     video.autoplay = false;
     video.removeAttribute('autoplay');
     video.controls = true;
+    video.pause();
   }
 
   video.defaultMuted = true;
   video.muted = true;
-  if (reduced()) disableAutoplay();
+  video.playsInline = true;
+  if (reduced()) {
+    video.autoplay = false;
+    video.removeAttribute('autoplay');
+    video.controls = true;
+    load();
+  }
 
   video.addEventListener('play', function () {
+    userPaused = false;
     if (!loaded) load();
     sync();
   });
@@ -77,7 +87,16 @@
     if (!trackedPlay) trackedPlay = track('video_play');
     sync();
   });
-  video.addEventListener('pause', sync);
+  video.addEventListener('pause', function () {
+    if (autoPausePending) {
+      autoPausePending = false;
+    } else {
+      userPaused = true;
+      video.autoplay = false;
+      video.removeAttribute('autoplay');
+    }
+    sync();
+  });
   video.addEventListener('volumechange', function () {
     var muted = isMuted();
     if (wasMuted && !muted) {
@@ -94,24 +113,28 @@
       if (video.volume === 0) video.volume = 1;
       video.controls = true;
       userPaused = false;
-      if (video.paused) play();
+      if (video.paused) play(true);
     } else {
       video.muted = true;
     }
     sync();
   });
 
-  toggle.addEventListener('click', function () {
-    if (video.paused) {
-      userPaused = false;
-      play();
-    } else {
-      userPaused = true;
-      video.autoplay = false;
-      video.removeAttribute('autoplay');
-      video.pause();
+  /* Tap or click the video, or focus it and press Enter or Space, to pause.
+     Native controls remain available after pausing. */
+  video.addEventListener('click', function () {
+    if (!video.controls) {
+      if (video.paused) play(false);
+      else pause();
     }
-    sync();
+  });
+  video.addEventListener('keydown', function (e) {
+    if (video.controls || e.target !== video) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (video.paused) play(false);
+      else pause();
+    }
   });
 
   if ('IntersectionObserver' in window) {
@@ -119,31 +142,30 @@
       var entry = entries[entries.length - 1];
       visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
       if (visible) {
-        /* Native controls need a source; preload=none keeps it unloaded
-           until the visitor presses play when reduced motion is preferred. */
+        seen = true;
         if (reduced()) load();
-        else if (!userPaused && video.paused) play();
-      } else if (!video.paused) {
+        else if (!userPaused && video.paused) play(false);
+      } else if (seen && !video.paused) {
+        /* Playback starts on page load, even below the fold.
+           Preserve pausing off screen after the visitor has seen the video. */
+        autoPausePending = true;
         video.autoplay = false;
         video.removeAttribute('autoplay');
         video.pause();
       }
     }, { threshold: [0, 0.25] });
     observer.observe(video);
-  } else {
-    /* Older browsers: leave the poster and let the visitor start playback. */
-    load();
-    disableAutoplay();
   }
 
   if (motion) {
     var changed = function () {
       if (reduced()) {
-        disableAutoplay();
-        video.pause();
-        if (visible) load();
-      } else if (visible && !userPaused) {
-        play();
+        if (!video.paused) autoPausePending = true;
+        pause();
+        load();
+        userPaused = false;
+      } else if (!userPaused && video.paused && (visible || !seen)) {
+        play(false);
       }
       sync();
     };
@@ -154,4 +176,5 @@
   var actions = document.getElementById('mgptVideoActions');
   if (actions) actions.hidden = false;
   sync();
+  if (!reduced()) play(false);
 })();

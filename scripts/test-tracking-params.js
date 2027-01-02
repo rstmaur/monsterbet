@@ -17,7 +17,7 @@ var fs = require('fs');
 var path = require('path');
 
 var root = path.join(__dirname, '..');
-var CHECKOUT = 'https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic';
+var CHECKOUT = 'https://whop.com/checkout/plan_zRyg7Gq4PH7X6/?a=xentraffic';
 var BASE = 'https://preview.monsterbet.test/';
 
 /* ---------------------------------------------------------------- harness */
@@ -46,7 +46,7 @@ function link(href) {
     href: href,
     dataset: {
       product: 'monstergpt_weekly',
-      planId: 'plan_W6g9YbKpUMMMA',
+      planId: 'plan_zRyg7Gq4PH7X6',
       billingPeriod: 'weekly',
       price: '27'
     },
@@ -236,7 +236,7 @@ function checkFile(file, assert) {
   assert('a=xentraffic is preserved', q9.get('a') === 'xentraffic', a9.href);
   assert('a=xentraffic is not duplicated', (a9.href.match(/[?&]a=/g) || []).length === 1, a9.href);
   assert('the plan path is untouched',
-    new URL(a9.href).pathname === '/checkout/plan_W6g9YbKpUMMMA/', new URL(a9.href).pathname);
+    new URL(a9.href).pathname === '/checkout/plan_zRyg7Gq4PH7X6/', new URL(a9.href).pathname);
 
   /* 10. With no campaign at all, the affiliate reference still survives. */
   var a10 = link(CHECKOUT);

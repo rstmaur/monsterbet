@@ -109,8 +109,15 @@ for (const [, attrs, src] of demoVideos) {
   }
   assert(fs.statSync(path.join(root, src.slice(1))).size <= 3000000, src + ' is at most 3 MB');
 }
-const demoCtas = [...demos.matchAll(/<a\b[^>]*href="https:\/\/whop\.com\/checkout\/[^>]*>/g)].map(m => m[0]);
-assert(demoCtas.length > 0 && demoCtas.every(a => a.includes('href="https://whop.com/checkout/plan_W6g9YbKpUMMMA/?a=xentraffic"') && a.includes('data-product="monstergpt_weekly"')), 'demos checkout links use MonsterGPT weekly affiliate plan');
+const demoCtas = [...demos.matchAll(/<a\b[^>]*\bdata-demo-link\b[^>]*>/g)].map(m => m[0]);
+const weeklyB = read('b/index.html').match(/<a[^>]*id="mgptCta"[^>]*>/)[0];
+const weeklyPrice = weeklyB.match(/data-price="([^"]+)"/)[1];
+assert(read('b/index.html').includes('<section id="pricing">'), '/b/ has the pricing anchor');
+assert(demoCtas.length === 28 && demoCtas.every(a => a.includes('href="/b/#pricing"') && a.includes('data-demo-product="monstergpt_weekly"') && a.includes('data-price="' + weeklyPrice + '"') && !a.includes('target=') && !a.includes(' data-product=')), 'all demos CTAs open /b/ pricing in the same tab');
+assert(!/https?:\/\/(?:www\.)?whop\.com\/checkout/.test(demos), 'demos page has no direct checkout links');
+const demoCards = [...demos.matchAll(/<article class="demo-card">([\s\S]*?)<\/article>/g)].map(m => m[1]);
+assert(demoCards.length === 24 && demoCards.every(c => (c.match(/<a[^>]*class="btn btn-primary demo-cta"/g) || []).length === 1 && c.includes('<strong>$27/week</strong>') && c.includes('class="demo-expand"')), 'every demo card has one checkout CTA, its price and a large-player control');
+assert(!/demo-toggle|demoPauseAll|Pause video|Pause all videos/.test(demos), 'demos cards have no pause controls');
 assert(!/href\s*=\s*["']tel:/i.test(demos) && !demos.includes('G-Q0M3Q5M1GZ'), 'demos page has no phone links or stray measurement ID');
 
 console.log('ok', checks.length, 'checks');

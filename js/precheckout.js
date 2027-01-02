@@ -82,6 +82,7 @@
     '#mb-precheckout .mbpc-card{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(150deg,#faf7ff,#fff);border:1px solid #dfd5f3;border-radius:14px;padding:24px;box-shadow:0 20px 60px rgba(8,21,43,.3);color:#0B1B33;font:400 16px/1.5 "Public Sans","Helvetica Neue",Arial,sans-serif}' +
     '#mb-precheckout h2{margin:0;padding-right:32px;font:800 23px/1.2 "Archivo","Helvetica Neue",Arial,sans-serif;letter-spacing:-.022em;color:#0B1B33}' +
     '#mb-precheckout p{margin:0}' +
+    '#mb-precheckout .mbpc-plan{margin:12px 0 0;padding:10px 12px;border-radius:9px;background:#f2edfd;color:#171023;font:800 17px/1.4 "Archivo","Helvetica Neue",Arial,sans-serif}' +
     '#mb-precheckout .mbpc-intro{margin:8px 0 18px;color:#4A5C77;font-size:14px}' +
     '#mb-precheckout .mbpc-close{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#4A5C77;font-size:25px;line-height:1;cursor:pointer;padding:0}' +
     '#mb-precheckout form{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;margin:0;padding:0;border:0}' +
@@ -103,6 +104,66 @@
     '#mb-precheckout :focus-visible{outline:3px solid #8751ed;outline-offset:2px}' +
     '@media(max-width:480px){#mb-precheckout{padding:12px}#mb-precheckout .mbpc-card{padding:20px 16px;max-height:calc(100dvh - 24px)}}';
 
+  function selectedPlan(anchor) {
+    var names = { monstergpt: 'MonsterGPT', monster_pro: 'Monster Pro', arbitrage_pro: 'Arbitrage Pro' };
+    var units = { weekly: '/week', monthly: '/month', yearly: '/year' };
+    function attr(n, key) { return n && n.getAttribute ? String(n.getAttribute(key) || '').trim() : ''; }
+    function text(n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+    function fromData(n) {
+      var raw = attr(n, 'data-price');
+      var product = attr(n, 'data-product');
+      var period = attr(n, 'data-billing-period');
+      var family = product.replace(/_(weekly|monthly|yearly)$/, '');
+      if (!period && family !== product) period = product.slice(family.length + 1);
+      var currency = attr(n, 'data-currency') || 'USD';
+      if (raw === '' || !isFinite(Number(raw)) || Number(raw) < 0 || !units[period]) return null;
+      var parts = String(Number(raw)).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      var number = parts.join('.');
+      return {
+        name: names[family] || product,
+        price: (currency === 'USD' ? '$' + number : number + ' ' + currency) + units[period]
+      };
+    }
+    function fromVisible(n) {
+      var container = n.closest ? n.closest('.tier-card, article.plan') : null;
+      if (!container || !container.querySelector) return null;
+      var tier = container.querySelector('.tier-name');
+      var value = tier ? container.querySelector('.price-val') : container.querySelector('.amt b');
+      var unit = tier ? container.querySelector('.price-unit') : container.querySelector('.amt span');
+      if (!text(value) || !text(unit)) return null;
+      var product = attr(n, 'data-product');
+      var family = product.replace(/_(weekly|monthly|yearly)$/, '');
+      return { name: text(tier) || names[family] || product, price: text(value) + text(unit).replace(/\s+/g, '') };
+    }
+    function fromLabel(n) {
+      var m = text(n).match(/\$([0-9][0-9,]*(?:\.[0-9]+)?)\s*\/\s*(week|wk|month|mo|year|yr)\b/i);
+      if (!m) return null;
+      var unit = { week: 'week', wk: 'week', month: 'month', mo: 'month', year: 'year', yr: 'year' }[m[2].toLowerCase()];
+      var product = attr(n, 'data-product');
+      var family = product.replace(/_(weekly|monthly|yearly)$/, '');
+      return { name: names[family] || product, price: '$' + m[1] + '/' + unit };
+    }
+    try {
+      var result = fromVisible(anchor) || fromData(anchor) || fromLabel(anchor);
+      if (result) return result;
+      var target = checkoutUrl(anchor);
+      if (!target || !document.querySelectorAll) return null;
+      var links = Array.prototype.filter.call(document.querySelectorAll('a[href]'), function (n) {
+        var u = checkoutUrl(n);
+        return u && n !== anchor && u.pathname === target.pathname;
+      });
+      var readers = [fromVisible, fromData, fromLabel];
+      for (var i = 0; i < readers.length; i++) {
+        for (var j = 0; j < links.length; j++) {
+          result = readers[i](links[j]);
+          if (result) return result;
+        }
+      }
+    } catch (e) { /* Keep the standard modal if plan details cannot be read. */ }
+    return null;
+  }
+
   function open(anchor) {
     if (active) return;
     var original = targetUrl(anchor.href);
@@ -112,6 +173,8 @@
     var product = String(anchor.getAttribute('data-product') || '');
     var planId = String((match && match[1]) || anchor.getAttribute('data-plan-id') || '');
     var newTab = anchor.getAttribute('target') === '_blank';
+    var plan = selectedPlan(anchor);
+    var submitLabel = 'Continue to checkout' + (plan ? ' — ' + plan.price : '');
 
     if (!document.getElementById('mb-precheckout-style')) {
       var style = el('style', { id: 'mb-precheckout-style' });
@@ -159,7 +222,7 @@
     form.appendChild(consentLabel);
 
     var status = el('p', { class: 'mbpc-status', role: 'alert', 'aria-live': 'polite' });
-    var submit = el('button', { type: 'submit', class: 'mbpc-submit' }, 'Continue to checkout');
+    var submit = el('button', { type: 'submit', class: 'mbpc-submit' }, submitLabel);
     form.appendChild(status);
     form.appendChild(submit);
 
@@ -169,6 +232,10 @@
 
     card.appendChild(closeBtn);
     card.appendChild(title);
+    if (plan) {
+      card.appendChild(el('p', { id: 'mbpc-plan', class: 'mbpc-plan' }, plan.name ? plan.name + ' — ' + plan.price : plan.price));
+      card.setAttribute('aria-describedby', 'mbpc-plan mbpc-intro');
+    }
     card.appendChild(intro);
     card.appendChild(form);
     card.appendChild(skip);

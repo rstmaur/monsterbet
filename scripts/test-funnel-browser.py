@@ -125,7 +125,7 @@ with sync_playwright() as p:
    ok(not st['errors'],label+': no page errors '+str(st['errors']))
    ctx.close()
 
- allpages=['/','/b/','/verify-an-edge/','/edge-calculator/','/thank-you/']
+ allpages=['/','/b/','/edge-calculator/','/thank-you/']
  for route in allpages:
    ctx,page,st=new(route,query=('?email=buyer%2Bprivate%40example.com' if route=='/thank-you/' else Q))
    pv=ev(st,'PageView','meta')
@@ -181,7 +181,7 @@ with sync_playwright() as p:
    ok(order.index('begin_checkout')<order.index('whop'),mode+': checkout tracked before Whop request')
    finish(ctx,st,mode)
 
- for route in allpages[:4]:
+ for route in allpages[:3]:
    for kind in ['skip','direct']:
      ctx,page,st=new(route,saved=(kind=='direct'))
      click(page)
@@ -215,22 +215,18 @@ with sync_playwright() as p:
  ok(bool(re.fullmatch(r'fb\.1\.\d+\.'+re.escape(FB),fbc)),'_fbc cookie has Meta format')
  page.reload(wait_until='load')
  ok(unquote({c['name']:c['value'] for c in ctx.cookies()}.get('_fbc',''))==fbc,'_fbc keeps original timestamp on reload')
- page.goto('https://monsterbet.ai/verify-an-edge/',wait_until='load')
+ page.goto('https://monsterbet.ai/edge-calculator/',wait_until='load')
  checkurl(page.locator('a[href*="whop.com/checkout/"]').first.get_attribute('href'),'internal page')
- page.fill('#guideFirstName','PrivateFirstName')
- page.fill('#guideEmail','buyer+private@example.com')
- page.check('#guideConsent')
- page.locator('#guideForm button[type=submit]').click()
- page.wait_for_timeout(300)
- leads=ev(st,'generate_lead')
- ok(len(leads)==1,'guide form sends one generate_lead')
- lp=leads[0]['params']
- ok(lp['lead_source']=='guide_pdf' and lp['form_id']=='cyberimpact_143' and lp['ad_id']=='120255207494160020'
-    and lp['landing_variant']=='tool_verify_an_edge','guide group 143 includes ad_id and landing_variant')
- ok(ev(st,'Lead','meta')[0]['id']==lp['event_id'],'guide Lead shares event ID')
- finish(ctx,st,'persistence and guide')
+ for old in ['/verify-an-edge/','/verify-an-edge/#guide-download']:
+   page.goto('https://monsterbet.ai/verify-an-edge/'+Q+('#guide-download' if old.endswith('#guide-download') else ''),wait_until='load')
+   page.wait_for_url(lambda u: urlparse(u).path=='/b/')
+   target=urlparse(page.url)
+   ok(target.path=='/b/' and target.query==Q.lstrip('?'),'old guide URL redirects to /b/ with campaign parameters')
+   ok(page.locator('#guideForm').count()==0,'removed guide form is absent')
+ ok(not ev(st,'generate_lead'),'old guide redirect sends no generate_lead')
+ finish(ctx,st,'persistence and removed guide redirect')
 
- for route in allpages[:4]:
+ for route in allpages[:3]:
    ctx,page,st=new(route,query='?utm_source=facebook&utm_medium=paid_social&utm_campaign=%7B%7Bcampaign.name%7D%7D&utm_id=%7B%7Bcampaign.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&fbclid=%7B%7Bfbclid%7D%7D')
    links=page.eval_on_selector_all('a[href*="whop.com/checkout/"]','as=>as.map(a=>a.href)')
    stored=page.evaluate("JSON.stringify(sessionStorage)+JSON.stringify(localStorage)")
@@ -358,17 +354,13 @@ with sync_playwright() as p:
      ok(any('googletagmanager.com' in u for u in st['requests']) and len(ev(st,'PageView','meta'))==1,route+': refused visitor can later accept')
    finish(ctx,st,route+' refusal')
 
- ctx,page,st=new('/verify-an-edge/',consent=None)
+ ctx,page,st=new('/edge-calculator/',consent=None)
  page.click('#mb-consent [data-consent="denied"]')
  page.click('footer .mbc-preferences')
  page.click('#mb-consent [data-consent="granted"]')
- page.fill('#guideFirstName','PrivateFirstName')
- page.fill('#guideEmail','buyer+private@example.com')
- page.check('#guideConsent')
- page.locator('#guideForm button[type=submit]').click()
- page.wait_for_timeout(250)
- ok(len(ev(st,'generate_lead'))==1 and len(ev(st,'Lead','meta'))==1,'changed refusal to acceptance: guide lead works')
- finish(ctx,st,'guide consent change')
+ click(page);fill(page);waitwhop(page,st)
+ ok(len(ev(st,'generate_lead'))==1 and len(ev(st,'Lead','meta'))==1,'changed refusal to acceptance: checkout lead works')
+ finish(ctx,st,'checkout consent change')
 
  # ---- Privacy policy pages ----
  import xml.etree.ElementTree as ET

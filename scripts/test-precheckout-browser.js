@@ -130,7 +130,7 @@ var mail = 'buyer+checkout@example.com';
     }
 
     await page.setViewport({ width:1280, height:900 });
-    var routes = ['/', '/b/', '/verify-an-edge/', '/edge-calculator/'];
+    var routes = ['/', '/b/', '/edge-calculator/'];
     for (var route of routes) {
       await load(route);
       var count = await page.$$eval('a[href*="whop.com/checkout/"]', function (as) { return as.length; });
@@ -188,7 +188,7 @@ var mail = 'buyer+checkout@example.com';
        state.posts.length === 0 && await page.evaluate(function () { return localStorage.getItem('mb_guide_email') === null; }) &&
        !(await modal()), 'skip sends and stores nothing');
 
-    await load('/verify-an-edge/', mail);
+    await load('/edge-calculator/', mail);
     await clickCta();
     ok(await waitFor(function () { return state.whop.length === 1; }) && !(await modal()) &&
        new URL(state.whop[0]).searchParams.get('email') === mail && state.posts.length === 0,
@@ -210,7 +210,7 @@ var mail = 'buyer+checkout@example.com';
 
     for (var view of [{name:'desktop',width:1280,height:900},{name:'mobile',width:390,height:844}]) {
       await page.setViewport({ width:view.width, height:view.height, isMobile:view.name === 'mobile', deviceScaleFactor:1 });
-      for (var r of ['/', '/b/', '/verify-an-edge/', '/edge-calculator/']) {
+      for (var r of ['/', '/b/', '/edge-calculator/']) {
         await load(r);
         await page.evaluate(function () { document.documentElement.style.scrollBehavior = 'auto'; });
         var beforeLayout = await page.evaluate(function () { return { w:document.documentElement.scrollWidth, h:document.body.scrollHeight }; });

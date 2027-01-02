@@ -15,7 +15,6 @@
     : pathName === '' || pathName === 'index.html' ? 'home'
     : pathName === 'thank-you' ? 'thank_you'
     : pathName === 'edge-calculator' ? 'tool_edge_calculator'
-    : pathName === 'verify-an-edge' ? 'tool_verify_an_edge'
     : 'tool_' + pathName.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
 
   var PRICES = {
